@@ -1,16 +1,9 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
+import { ADMIN_STYLESHEETS } from '../lib/admin-stylesheets';
 
-/** Bump al cambiar estilos admin para evitar caché del navegador. */
-const ADMIN_CSS_V = '20261030aa';
 /** Bump al cambiar CSS de plantillas (preview mockup, etc.). */
 const MENU_CSS_V = '20261030z';
-
-const ADMIN_STYLES = [
-  `/css/admin.css?v=${ADMIN_CSS_V}`,
-  '/css/print-menu.css',
-  '/css/menu-schedule.css',
-] as const;
 
 const MENU_STYLES = [
   `/css/templates.css?v=${MENU_CSS_V}`,
@@ -60,16 +53,22 @@ export default function RouteScopedStylesheets() {
 
   const admin = needsAdminStyles(pathname);
   const menus = needsMenuStyles(pathname, asPath);
+  const preloadAdmin = pathname === '/login' || pathname === '/verify-email';
 
-  if (!admin && !menus) return null;
+  if (!admin && !menus && !preloadAdmin) return null;
 
   const hrefs = [
-    ...(admin ? ADMIN_STYLES : []),
+    ...(admin ? ADMIN_STYLESHEETS : []),
     ...(menus ? MENU_STYLES : []),
   ];
 
   return (
     <Head>
+      {preloadAdmin
+        ? ADMIN_STYLESHEETS.map((href) => (
+            <link key={`preload-${href}`} rel="preload" as="style" href={href} />
+          ))
+        : null}
       {hrefs.map((href) => (
         <link key={href} rel="stylesheet" href={href} />
       ))}

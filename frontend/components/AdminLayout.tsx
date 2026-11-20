@@ -1,4 +1,9 @@
 import { useState, useEffect } from 'react';
+import {
+  adminStylesheetsReady,
+  ensureAdminStylesheets,
+  useIsomorphicLayoutEffect,
+} from '../lib/admin-stylesheets';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -17,12 +22,43 @@ interface AdminLayoutProps {
 
 const SIDEBAR_COLLAPSED_KEY = 'admin-sidebar-collapsed';
 
+function AdminBootScreen() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#f8fafc',
+        color: '#1e293b',
+        fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <img
+          src="/images/app-menu-qr-logo.png"
+          alt=""
+          width={64}
+          height={64}
+          style={{ width: 64, height: 64 }}
+        />
+        <span style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>App Menu QR</span>
+      </div>
+      <span className="visually-hidden">Cargando</span>
+    </div>
+  );
+}
+
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [currentPlan, setCurrentPlan] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [stylesReady, setStylesReady] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -38,24 +74,34 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [dashboardConfigMenuOpen, setDashboardConfigMenuOpen] = useState(isDashboardConfigSection);
   const [metricsMenuOpen, setMetricsMenuOpen] = useState(isMetricsSection);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const token = localStorage.getItem('accessToken');
     const userData = localStorage.getItem('user');
 
     if (!token || !userData) {
       setLoading(false);
       router.push('/login');
-      return;
+    } else {
+      try {
+        setUser(JSON.parse(userData));
+        setLoading(false);
+      } catch {
+        setLoading(false);
+        router.push('/login');
+      }
     }
 
-    try {
-      setUser(JSON.parse(userData));
-    } catch (err) {
-      setLoading(false);
-      router.push('/login');
+    if (adminStylesheetsReady()) {
+      setStylesReady(true);
       return;
     }
-    setLoading(false);
+    let cancelled = false;
+    void ensureAdminStylesheets().then(() => {
+      if (!cancelled) setStylesReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   // Si el perfil guarda un nuevo idioma, actualizar estado local (evita revertir al locale viejo).
@@ -223,16 +269,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     router.push('/login');
   };
 
-  if (loading) {
-    return (
-      <div className="container mt-5">
-        <div className="text-center">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Cargando...</span>
-          </div>
-        </div>
-      </div>
-    );
+  if (loading || !stylesReady) {
+    return <AdminBootScreen />;
   }
 
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
