@@ -3,6 +3,7 @@ import type { GetServerSideProps } from 'next';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import axios from 'axios';
 import { getApiBaseUrl } from '../../../lib/config';
+import { trackMenuView } from '../../../lib/track-menu-view';
 import { getApiErrorMessage } from '../../../lib/api-error-message';
 import { iconLabelsForLocale } from '../../../lib/allergen-icon-labels';
 import { PublicHtmlSeoHead } from '../../../components/PublicHtmlSeoHead';
@@ -279,18 +280,16 @@ export default function MenuPage({
           whatsapp,
         });
 
-        // Registrar vista del menú (solo en carga inicial, no al cambiar idioma)
-        if (!softRefresh && menuResponse.data?.id && restaurantData?.tenantId) {
-          try {
-            await axios.post(`${getApiBaseUrl()}/tracking/menu-view`, {
-              menuId: menuResponse.data.id,
-              restaurantId: restaurantData.id,
-              tenantId: restaurantData.tenantId,
-            });
-          } catch (trackingErr) {
-            // No mostrar error al usuario, solo loguear
-            console.error('Error registrando vista:', trackingErr);
-          }
+        // Un acceso por apertura. El cambio de idioma deja softRefresh en true y no vuelve a contar.
+        if (!softRefresh && menuResponse.data?.id && restaurantData?.id) {
+          const qr = router.query.qr === 'true' || router.query.qr === '1';
+          const qrCodeId = typeof router.query.qrCodeId === 'string' ? router.query.qrCodeId : undefined;
+          trackMenuView({
+            menuId: menuResponse.data.id,
+            restaurantId: restaurantData.id,
+            qr,
+            ...(qrCodeId ? { qrCodeId } : {}),
+          });
         }
       } catch (err: any) {
         if (cancelled) return;

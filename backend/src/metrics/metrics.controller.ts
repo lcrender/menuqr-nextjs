@@ -17,6 +17,20 @@ export class MetricsController {
     return this.metricsService.getSystemMetrics();
   }
 
+  @Get('restaurants')
+  @ApiOperation({ summary: 'Accesos públicos por comercio (solo Super Admin)' })
+  getRestaurantAccess(
+    @Query('q') q?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.metricsService.getRestaurantAccess({
+      q,
+      page: page ? parseInt(page, 10) : undefined,
+      limit: limit ? parseInt(limit, 10) : undefined,
+    });
+  }
+
   @Get('subscriptions/overview')
   @ApiOperation({ summary: 'Resumen de intentos de suscripción paga (Super Admin)' })
   getSubscriptionOverview() {

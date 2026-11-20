@@ -35,6 +35,8 @@ model Tenant {
   translations Translation[]
   auditLogs    AuditLog[]
   promoCodeRedemptions PromoCodeRedemption[]
+  menuViews            MenuView[]
+  qrScans              QrScan[]
 
   @@map("tenants")
 }
@@ -249,8 +251,10 @@ model Restaurant {
   deletedAt   DateTime? @map("deleted_at")
 
   // Relaciones
-  tenant Tenant    @relation(fields: [tenantId], references: [id])
-  menus  Menu[]
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  menus     Menu[]
+  menuViews MenuView[]
+  qrScans   QrScan[]
 
   // Índices y constraints
   @@unique([tenantId, slug])
@@ -293,6 +297,8 @@ model Menu {
   sections    MenuSection[]
   items       MenuItem[]
   qrCodes     QRCode[]
+  menuViews   MenuView[]
+  qrScans     QrScan[]
 
   // Índices y constraints
   // El constraint único se maneja a nivel de base de datos con índices parciales
@@ -430,7 +436,8 @@ model QRCode {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relaciones
-  menu Menu @relation(fields: [menuId], references: [id])
+  menu  Menu     @relation(fields: [menuId], references: [id])
+  scans QrScan[]
 
   // Índices y constraints
   @@map("qr_codes")
@@ -508,6 +515,55 @@ model AuditLog {
 
   // Índices y constraints
   @@map("audit_logs")
+}
+
+model MenuView {
+  id           String   @id
+  menuId       String?  @map("menu_id")
+  restaurantId String?  @map("restaurant_id")
+  tenantId     String   @map("tenant_id")
+  deviceId     String?  @map("device_id")
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  referer      String?
+  viewedAt     DateTime @default(now()) @map("viewed_at")
+
+  menu       Menu?       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([menuId])
+  @@index([restaurantId, viewedAt])
+  @@index([tenantId])
+  @@index([viewedAt])
+  @@index([deviceId, viewedAt])
+  @@index([ipAddress, viewedAt])
+  @@map("menu_views")
+}
+
+model QrScan {
+  id           String   @id
+  qrCodeId     String?  @map("qr_code_id")
+  menuId       String   @map("menu_id")
+  restaurantId String?  @map("restaurant_id")
+  tenantId     String   @map("tenant_id")
+  deviceId     String?  @map("device_id")
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  scannedAt    DateTime @default(now()) @map("scanned_at")
+
+  qrCode     QRCode?     @relation(fields: [qrCodeId], references: [id], onDelete: SetNull)
+  menu       Menu        @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([qrCodeId])
+  @@index([menuId])
+  @@index([restaurantId, scannedAt])
+  @@index([tenantId])
+  @@index([scannedAt])
+  @@index([deviceId, scannedAt])
+  @@map("qr_scans")
 }
 
 // ========================================

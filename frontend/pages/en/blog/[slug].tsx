@@ -6,6 +6,7 @@ import BlogArticleCrearMenuQrGratis from '../../../components/blog/BlogArticleCr
 import BlogArticleMenuQrVsPdf from '../../../components/blog/BlogArticleMenuQrVsPdf';
 import BlogArticlePersonalizacion from '../../../components/blog/BlogArticlePersonalizacion';
 import BlogArticleVentajasMenuQr from '../../../components/blog/BlogArticleVentajasMenuQr';
+import BlogArticleVisualBuilder from '../../../components/blog/BlogArticleVisualBuilder';
 import {
   BLOG_ARTICLES,
   blogCanonicalSlug,
@@ -16,6 +17,9 @@ import {
 type Props = { slug: string };
 
 export default function BlogSlugEnPage({ slug }: Props) {
+  if (slug === 'constructor-visual-menu-digital') {
+    return <BlogArticleVisualBuilder locale="en" />;
+  }
   if (slug === 'nuevas-opciones-personalizacion-menu-digital') {
     return <BlogArticlePersonalizacion locale="en" />;
   }

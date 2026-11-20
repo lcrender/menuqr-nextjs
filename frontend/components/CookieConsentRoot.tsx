@@ -37,15 +37,15 @@ function readStoredConsent(): CookieConsentChoice | null {
   return null;
 }
 
-/** Menú público por QR: sin GTM ni banner (solo lectura del carta). */
+/** Menú público por QR: sin banner de cookies. GTM igual se carga. */
 function isPublicRestaurantMenuRoute(pathname: string): boolean {
   return pathname === '/r/[restaurantSlug]/[menuSlug]';
 }
 
 /**
  * Consentimiento de cookies: un solo banner para todos los visitantes.
- * GTM solo se carga si el usuario elige "Aceptar" y el contenedor está habilitado por entorno.
- * En la URL pública del menú (/r/...) no se ofrece GTM ni banner para quien entra por QR.
+ * GTM se carga en cada visita, sin esperar el clic del banner, si el contenedor está habilitado.
+ * En la URL pública del menú (/r/...) no se muestra el banner.
  */
 export default function CookieConsentRoot() {
   const router = useRouter();
@@ -76,13 +76,9 @@ export default function CookieConsentRoot() {
   }, []);
 
   const gtmId = (process.env.NEXT_PUBLIC_GTM_CONTAINER_ID || GTM_DEFAULT_ID).trim();
-  const loadGtm = shouldOfferGtm() && choice === 'all' && !isPublicMenu;
+  const loadGtm = shouldOfferGtm();
 
   const showBanner = mounted && router.isReady && choice === null && !isPublicMenu;
-
-  if (isPublicMenu) {
-    return null;
-  }
 
   return (
     <>

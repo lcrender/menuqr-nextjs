@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useRef } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
 import { getApiBaseUrl } from '../../lib/config';
+import { trackRestaurantView } from '../../lib/track-menu-view';
 import { getApiErrorMessage } from '../../lib/api-error-message';
 import { iconLabelsForLocale } from '../../lib/allergen-icon-labels';
 import { templateFooterLabelsForLocale } from '../../lib/template-footer-labels';
@@ -346,6 +347,10 @@ export default function RestaurantPage({
           return sortA - sortB;
         });
         setMenuList(sortedMenus);
+
+        if (!softRefresh && data?.id) {
+          trackRestaurantView(data.id);
+        }
         
         if (sortedMenus.length > 0) {
           const prefer = selectedMenuSlugRef.current;

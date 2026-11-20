@@ -782,7 +782,140 @@ export class MetricsService {
 
     return { whereSql: `WHERE ${where.join(' AND ')}`, params };
   }
+
+  async getRestaurantAccess(query: { q?: string; page?: number; limit?: number }) {
+    const page = clampPage(query.page);
+    const limit = clampLimit(query.limit, 50);
+    const offset = (page - 1) * limit;
+    const rawQ = query.q?.trim().slice(0, 80) ?? '';
+    const like = rawQ ? `%${rawQ.replace(/[\\%_]/g, '')}%` : null;
+    const hidden = this.tenantInMetrics('r.tenant_id');
+    const from = `
+      FROM restaurants r
+      JOIN tenants t ON t.id = r.tenant_id AND t.deleted_at IS NULL
+      LEFT JOIN (
+        SELECT
+          restaurant_id,
+          COUNT(*)::int AS views_total,
+          COUNT(*) FILTER (WHERE viewed_at >= NOW() - INTERVAL '7 days')::int AS views_7d,
+          COUNT(*) FILTER (WHERE viewed_at >= NOW() - INTERVAL '30 days')::int AS views_30d,
+          MAX(viewed_at) AS last_viewed_at
+        FROM menu_views
+        WHERE restaurant_id IS NOT NULL
+        GROUP BY restaurant_id
+      ) v ON v.restaurant_id = r.id
+      LEFT JOIN (
+        SELECT restaurant_id, COUNT(*)::int AS qr_scans
+        FROM qr_scans
+        WHERE restaurant_id IS NOT NULL
+        GROUP BY restaurant_id
+      ) s ON s.restaurant_id = r.id
+      WHERE r.deleted_at IS NULL
+        AND ${hidden}
+        AND (
+          $1::text IS NULL
+          OR r.name ILIKE $1
+          OR r.slug ILIKE $1
+          OR EXISTS (
+            SELECT 1 FROM users ou
+            WHERE ou.tenant_id = r.tenant_id
+              AND ou.deleted_at IS NULL
+              AND ou.email ILIKE $1
+          )
+        )
+    `;
+    const empty = {
+      ready: false,
+      page,
+      limit,
+      totals: { restaurants: 0, viewsTotal: 0, views7d: 0, views30d: 0, qrScans: 0 },
+      items: [] as RestaurantAccessRow[],
+    };
+
+    try {
+      const [totalsRows, items] = await Promise.all([
+        this.postgres.queryRaw<{
+          restaurants: number;
+          viewsTotal: number;
+          views7d: number;
+          views30d: number;
+          qrScans: number;
+        }>(
+          `SELECT
+             COUNT(*)::int AS restaurants,
+             COALESCE(SUM(COALESCE(v.views_total, 0)), 0)::int AS "viewsTotal",
+             COALESCE(SUM(COALESCE(v.views_7d, 0)), 0)::int AS "views7d",
+             COALESCE(SUM(COALESCE(v.views_30d, 0)), 0)::int AS "views30d",
+             COALESCE(SUM(COALESCE(s.qr_scans, 0)), 0)::int AS "qrScans"
+           ${from}`,
+          [like],
+        ),
+        this.postgres.queryRaw<RestaurantAccessRow>(
+          `SELECT
+             r.id,
+             r.name,
+             r.slug,
+             r.is_active AS "isActive",
+             t.name AS "tenantName",
+             t.plan AS "tenantPlan",
+             (
+               SELECT u.email
+               FROM users u
+               WHERE u.tenant_id = r.tenant_id AND u.deleted_at IS NULL
+               ORDER BY u.created_at ASC
+               LIMIT 1
+             ) AS "ownerEmail",
+             COALESCE(v.views_total, 0)::int AS "viewsTotal",
+             COALESCE(v.views_7d, 0)::int AS "views7d",
+             COALESCE(v.views_30d, 0)::int AS "views30d",
+             COALESCE(s.qr_scans, 0)::int AS "qrScans",
+             v.last_viewed_at AS "lastViewedAt"
+           ${from}
+           ORDER BY COALESCE(v.views_total, 0) DESC, r.name ASC
+           LIMIT $2 OFFSET $3`,
+          [like, limit, offset],
+        ),
+      ]);
+
+      const totals = totalsRows[0] ?? empty.totals;
+      return {
+        ready: true,
+        page,
+        limit,
+        totals: {
+          restaurants: Number(totals.restaurants) || 0,
+          viewsTotal: Number(totals.viewsTotal) || 0,
+          views7d: Number(totals.views7d) || 0,
+          views30d: Number(totals.views30d) || 0,
+          qrScans: Number(totals.qrScans) || 0,
+        },
+        items,
+      };
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+      if (code === '42P01' || code === '42703') {
+        this.logger.warn('Tablas de accesos no disponibles');
+        return empty;
+      }
+      throw error;
+    }
+  }
 }
+
+type RestaurantAccessRow = {
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+  tenantName: string;
+  tenantPlan: string | null;
+  ownerEmail: string | null;
+  viewsTotal: number;
+  views7d: number;
+  views30d: number;
+  qrScans: number;
+  lastViewedAt: string | null;
+};
 
 const PAID_ATTEMPT_SQL = `NOT (
   s.payment_provider = 'internal'::"PaymentProvider"

@@ -4,6 +4,7 @@ import axios from 'axios';
 import Link from 'next/link';
 import PublicMenuStatus from '../../components/PublicMenuStatus';
 import { getApiBaseUrl } from '../../lib/config';
+import { trackMenuView } from '../../lib/track-menu-view';
 import { getApiErrorMessage } from '../../lib/api-error-message';
 import { iconLabelsForLocale } from '../../lib/allergen-icon-labels';
 
@@ -59,6 +60,12 @@ export default function MenuPage() {
           `${getApiBaseUrl()}/public/menus/${id}`,
         );
         setMenu(response.data);
+        if (response.data?.id) {
+          trackMenuView({
+            menuId: response.data.id,
+            restaurantId: response.data.restaurantId,
+          });
+        }
       } catch (err: any) {
         if (err.response?.status === 404) {
           setError('Menú no encontrado');

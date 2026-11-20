@@ -93,6 +93,45 @@ export const BLOG_INDEX = {
 
 export const BLOG_ARTICLES: BlogArticleMeta[] = [
   {
+    slug: 'constructor-visual-menu-digital',
+    enSlug: 'visual-menu-builder',
+    publishedAt: '2026-11-19',
+    category: 'nuevas-funciones',
+    thumbnail: '/blog/constructor-visual-menu-digital.jpg',
+    thumbnailAlign: 'center',
+    ogImage: '/blog/constructor-visual-cambiar-portada.jpg',
+    ogImageAlt: {
+      es: 'Constructor visual de App Menu QR cambiando la portada de la carta digital',
+      en: 'App Menu QR visual builder changing the digital menu cover',
+    },
+    ogImageWidth: 1024,
+    ogImageHeight: 743,
+    thumbnailAlt: {
+      es: 'Carta digital con categorías, fotos de platos y precios',
+      en: 'Digital menu with categories, dish photos, and prices',
+    },
+    title: {
+      es: 'Nuevo constructor visual: diseñá y editá la carta viendo el resultado',
+      en: 'New visual builder: design and edit your menu while you see the result',
+    },
+    excerpt: {
+      es: 'Presentamos el nuevo Constructor Visual de AppMenuQR, una forma más fácil e intuitiva de diseñar tu carta digital con el estilo de tu negocio. Personalizá colores, tipografías y elementos visuales, agregá o editá productos y observá todos los cambios en tiempo real, directamente desde la vista previa.',
+      en: 'Meet the new AppMenuQR Visual Builder, an easier way to design a digital menu that looks like your business. Customize colors, type, and products, and watch every change in real time in the preview.',
+    },
+    metaTitle: {
+      es: 'Constructor visual para tu menú digital QR | App Menu QR',
+      en: 'Visual builder for your digital QR menu | App Menu QR',
+    },
+    metaDescription: {
+      es: 'Presentamos el Constructor Visual de AppMenuQR: diseñá la carta con tu estilo, editá productos y mirá los cambios en la vista previa antes de publicar.',
+      en: 'Meet the App Menu QR visual builder: phone preview, styles, fonts, colors, products, categories, and publishing without changing the QR code.',
+    },
+    tags: {
+      es: ['Constructor visual', 'Diseño de menú', 'Novedades'],
+      en: ['Visual builder', 'Menu design', 'Product updates'],
+    },
+  },
+  {
     slug: 'ventajas-menu-qr-dinamico',
     enSlug: 'benefits-of-a-dynamic-qr-menu',
     publishedAt: '2026-10-26',

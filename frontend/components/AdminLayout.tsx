@@ -366,6 +366,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                           </li>
                           <li className="admin-nav-item">
                             <Link
+                              href="/admin/metrics/comercios"
+                              className={`admin-nav-link ${currentPath.startsWith('/admin/metrics/comercios') ? 'active' : ''}`}
+                              style={{ fontSize: '0.9rem', paddingLeft: '30px' }}
+                              onClick={() => setMobileNavOpen(false)}
+                            >
+                              {t("navigation.metricsRestaurants")}
+                            </Link>
+                          </li>
+                          <li className="admin-nav-item">
+                            <Link
                               href="/admin/metrics/suscripciones"
                               className={`admin-nav-link ${currentPath.startsWith('/admin/metrics/suscripciones') ? 'active' : ''}`}
                               style={{ fontSize: '0.9rem', paddingLeft: '30px' }}
