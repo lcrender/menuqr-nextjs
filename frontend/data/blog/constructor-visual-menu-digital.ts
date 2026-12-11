@@ -6,6 +6,9 @@ import type { BlogUiLocale } from '../../lib/blog-nav';
 
 export const BLOG_ARTICLE_VISUAL_BUILDER_SLUG = 'constructor-visual-menu-digital' as const;
 
+/** Tutorial YouTube del constructor / editor visual. */
+export const VISUAL_BUILDER_YOUTUBE_VIDEO_ID = 'K-1-9eHz7js' as const;
+
 type ArticleImage = {
   src: string;
   width: number;
@@ -17,6 +20,10 @@ type ArticleImage = {
 type ArticleCopy = {
   lead: string;
   intro: string[];
+  videoHeading: string;
+  videoCaption: string;
+  videoIframeTitle: string;
+  openYoutube: string;
   sections: Array<{ heading: string; paragraphs: string[]; image?: ArticleImage }>;
   ctaLabel: string;
   ctaHref: string;
@@ -29,6 +36,11 @@ const ES: ArticleCopy = {
     'La carta deja de armarse en pantallas separadas. Elegís el comercio, ves cómo va a quedar en el teléfono y tocás lo que querés cambiar.',
     'Tus clientes siguen viendo la versión publicada. Probás colores, fotos y precios con tranquilidad, y recién cuando te convence la compartís.',
   ],
+  videoHeading: 'Video tutorial: constructor visual',
+  videoCaption:
+    'Mirá cómo diseñar y editar tu carta digital con el constructor visual de App Menu QR.',
+  videoIframeTitle: 'Tutorial del constructor visual de App Menu QR',
+  openYoutube: 'Abrir en YouTube',
   sections: [
     {
       image: {
@@ -77,6 +89,11 @@ const EN: ArticleCopy = {
     'The menu is no longer assembled across separate screens. Pick the venue, see how it will look on a phone, and tap what you want to change.',
     'Guests keep seeing the published version. You can try colors, photos, and prices freely, and share the menu only when you are happy with it.',
   ],
+  videoHeading: 'Video tutorial: visual builder',
+  videoCaption:
+    'See how to design and edit your digital menu with the App Menu QR visual builder.',
+  videoIframeTitle: 'App Menu QR visual builder tutorial',
+  openYoutube: 'Watch on YouTube',
   sections: [
     {
       image: {
@@ -121,6 +138,7 @@ const EN: ArticleCopy = {
 export function getBlogArticleVisualBuilder(locale: BlogUiLocale) {
   return {
     slug: BLOG_ARTICLE_VISUAL_BUILDER_SLUG,
+    youtubeVideoId: VISUAL_BUILDER_YOUTUBE_VIDEO_ID,
     ...(locale === 'en' ? EN : ES),
   };
 }

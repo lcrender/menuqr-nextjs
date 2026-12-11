@@ -20,6 +20,32 @@ export default function BlogArticleVisualBuilder({ locale = 'es' }: Props) {
         <p key={paragraph}>{paragraph}</p>
       ))}
 
+      <div className="blog-video card border-0 bg-light mb-4">
+        <div className="card-body">
+          <h2 className="h5 mb-2">{c.videoHeading}</h2>
+          <p className="mb-3 text-muted small">
+            {c.videoCaption}{' '}
+            <a
+              href={`https://youtu.be/${c.youtubeVideoId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {c.openYoutube}
+            </a>
+          </p>
+          <div className="ratio ratio-16x9 rounded overflow-hidden bg-dark">
+            <iframe
+              src={`https://www.youtube.com/embed/${c.youtubeVideoId}`}
+              title={c.videoIframeTitle}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        </div>
+      </div>
+
       {c.sections.map((section, index) => (
         <section key={section.heading}>
           {section.image ? (
