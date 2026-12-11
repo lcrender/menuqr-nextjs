@@ -12,6 +12,11 @@
     "description": "Cómo agregar idiomas, editar textos y usar la traducción automática en el panel.",
     "iframeTitle": "Traducciones de menú en App Menu QR: idiomas y traducción automática"
   },
+  "editorVisualVideo": {
+    "title": "Video: editor visual",
+    "description": "Cómo personalizar tipografías, tamaños y colores de tu carta digital con el editor visual.",
+    "iframeTitle": "Tutorial del editor visual de App Menu QR"
+  },
   "intro": {
     "p1": "Antes de crear tu comercio y tus menús, necesitás <strong>registrarte</strong> en AppMenuQR, <strong>verificar tu correo electrónico</strong> (revisá también la carpeta de spam si no ves el mensaje) e <strong>iniciar sesión</strong>. Solo así podrás guardar cambios y publicar tu carta digital.",
     "summaryCardTitle": "📋 Resumen del Flujo Completo",
@@ -22,6 +27,7 @@
     "step5": "<link>Reordenar Productos</link> → Usa drag and drop para organizar el orden de los productos en cada sección",
     "step6": "<link>Importar menú con CSV</link> → Cargá secciones y productos desde un archivo CSV (alternativa al flujo paso a paso)",
     "step7": "<link>Plantillas de diseño</link> → Aspecto visual del comercio; podés cambiarlas cuando quieras",
+    "stepEditorVisual": "<link>Editor visual</link> → Personalizá tipografías, tamaños y colores con vista previa en vivo",
     "step8": "<link>Publicar Menú</link> → Cambia el estado del menú a \"Publicado\" para que esté visible",
     "step9": "<link>Programar menú</link> → Define días y horarios de visibilidad (planes Pro y Premium)",
     "step10": "<link>Descargar QR</link> → Genera y descarga el código QR para compartir con tus clientes",
@@ -204,7 +210,7 @@
     "p1": "Cuando <strong>creás un comercio</strong>, seleccionás una <strong>plantilla por defecto</strong> para la carta online. Esa elección solo define el aspecto visual: <strong>podés cambiar de plantilla las veces que necesites sin perder los datos</strong> de tus menús, secciones ni productos (precios, textos, etc. se mantienen).",
     "p2": "Para <strong>previsualizar</strong> cómo se verá tu carta con otra plantilla y/o <strong>cambiarla</strong>, usá la opción <strong>Menú plantillas</strong> (o equivalente en la app) desde el panel: ahí podés explorar los diseños disponibles antes de aplicar uno.",
     "p3": "<strong>Cómo se aplica una plantilla al comercio:</strong> una vez elegida la plantilla para ese negocio, el mismo diseño se aplica a la vista pública de <strong>todos los menús</strong> de ese comercio. Si cambiás de plantilla, la carta se actualiza visualmente de inmediato para tus clientes.",
-    "p4": "Muchas plantillas permiten <strong>editar detalles del aspecto</strong> después de aplicarlas: por ejemplo activar o desactivar la visualización del <strong>nombre del negocio</strong>, del <strong>logo</strong>, de la <strong>descripción</strong>, y ajustar <strong>colores primarios y secundarios</strong> u otras opciones según el diseño. Revisá en el configurador de plantillas qué interruptores y colores están disponibles para tu plantilla activa.",
+    "p4": "Muchas plantillas permiten <strong>editar detalles del aspecto</strong> después de aplicarlas: por ejemplo activar o desactivar la visualización del <strong>nombre del negocio</strong>, del <strong>logo</strong>, de la <strong>descripción</strong>, y ajustar <strong>colores primarios y secundarios</strong> u otras opciones según el diseño. Revisá en el configurador de plantillas qué interruptores y colores están disponibles para tu plantilla activa. Para un ajuste más fino, usá el <link>editor visual</link>.",
     "p5": "<strong>Coherencia de marca:</strong> conviene que el logo, los colores de la plantilla y la foto de portada del comercio cuenten la misma historia visual. Si cambiás solo la plantilla pero dejás fotos con otra estética, la carta puede verse desalineada; ajustá portada o colores hasta que el conjunto te cierre.",
     "p6": "<strong>Rendimiento y lectura:</strong> plantillas con muchas imágenes o fondos muy oscuros pueden afectar contraste o velocidad en redes móviles débiles. Siempre probá el enlace público en un celular con brillo medio y con modo oscuro del sistema si tus clientes lo usan.",
     "tip": "<strong>💡 Tip:</strong> Si probás varios estilos, publicá el menú y abrís el enlace público del comercio para ver el resultado real que verán los clientes. El QR apunta al mismo espacio público descrito en <link>Descargar código QR</link>.",
@@ -216,6 +222,34 @@
       "1": {
         "q": "¿Cada menú puede tener una plantilla distinta?",
         "a": "En AppMenuQR la plantilla suele aplicarse a <strong>nivel comercio</strong>: todos los menús publicados de ese local comparten el mismo diseño. Si necesitás estilos distintos, evaluá crear otro comercio en la cuenta (según límites del plan) o contactá soporte según vuestra política comercial."
+      }
+    }
+  },
+  "editorVisual": {
+    "audienceTitle": "Qué cubre esta guía",
+    "audienceP1": "El <strong>editor visual</strong> te permite personalizar tipografías, tamaños de texto y colores de la carta digital con una <strong>vista previa en vivo</strong>, sin tocar código ni contratar un diseñador. Se usa después de elegir una <link>plantilla</link>.",
+    "cardTitle": "Editor visual",
+    "p1": "Desde el panel de App Menu QR, entrá a <strong>Diseño</strong> y abrí el <strong>editor visual</strong> del comercio que querés personalizar.",
+    "p2": "En el editor podés ajustar, entre otras opciones:",
+    "item1": "Tipografías de Google Fonts para títulos, productos y textos.",
+    "item2": "Tamaños de texto del nombre del comercio, categorías, productos, descripciones y precios.",
+    "item3": "Colores de distintos elementos, incluido el color de los precios.",
+    "item4": "Visibilidad de logo, nombre y descripción, según lo que permita la plantilla.",
+    "p3": "Los cambios se ven en la vista previa mientras editás. Cuando estés conforme, <strong>guardá</strong> para que la carta pública use la nueva configuración.",
+    "p4": "Si todavía no elegiste plantilla, primero seguí la guía de <link>Plantillas de diseño</link>. El editor visual trabaja sobre la plantilla activa del comercio.",
+    "tip": "<strong>💡 Tip:</strong> Después de guardar, abrí el enlace público o escaneá el <link>código QR</link> en un celular para confirmar tipografías y contraste en una pantalla real.",
+    "faq": {
+      "0": {
+        "q": "No encuentro el editor visual en el panel.",
+        "a": "Necesitás tener al menos un <strong>comercio</strong> creado. Entrá a <strong>Diseño</strong> y elegí el comercio; desde ahí se abre el editor visual."
+      },
+      "1": {
+        "q": "¿Los cambios del editor afectan precios o productos?",
+        "a": "No. Solo modifican el <strong>aspecto</strong> (fuentes, tamaños y colores). Los textos, precios y fotos de los productos se siguen editando desde Productos o el menú."
+      },
+      "2": {
+        "q": "¿Hay un video que muestre el editor?",
+        "a": "Sí. En esta misma página tenés el tutorial embebido y también podés abrirlo en YouTube."
       }
     }
   },

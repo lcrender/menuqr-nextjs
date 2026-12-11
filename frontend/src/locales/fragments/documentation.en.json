@@ -95,6 +95,16 @@
       "keywords": "template design preview colors logo name classic foodie",
       "searchText": "business template edit enable disable primary secondary"
     },
+    "editor-visual": {
+      "title": "Visual editor",
+      "shortTitle": "Visual editor",
+      "group": "Design",
+      "metaTitlePublic": "Digital menu visual editor | AppMenuQR Documentation",
+      "metaTitleAdmin": "Visual editor | Help",
+      "metaDescription": "How to customize fonts, text sizes, and colors on your digital menu with the App Menu QR visual editor, including a video tutorial.",
+      "keywords": "visual editor fonts google fonts colors text sizes template video tutorial youtube",
+      "searchText": "customize design typography colors prices live preview visual editor beta"
+    },
     "publicar-menu": {
       "title": "Publish the menu",
       "shortTitle": "Publish",

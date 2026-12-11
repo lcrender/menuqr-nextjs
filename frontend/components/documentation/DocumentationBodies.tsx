@@ -73,6 +73,10 @@ const TRADUCCIONES_VIDEO_ID = 'j3hupAJNHmI';
 const TRADUCCIONES_VIDEO_URL = `https://www.youtube.com/embed/${TRADUCCIONES_VIDEO_ID}`;
 const TRADUCCIONES_VIDEO_WATCH = `https://youtu.be/${TRADUCCIONES_VIDEO_ID}`;
 
+const EDITOR_VISUAL_VIDEO_ID = 'K-1-9eHz7js';
+const EDITOR_VISUAL_VIDEO_URL = `https://www.youtube.com/embed/${EDITOR_VISUAL_VIDEO_ID}`;
+const EDITOR_VISUAL_VIDEO_WATCH = `https://youtu.be/${EDITOR_VISUAL_VIDEO_ID}`;
+
 /** Video tutorial del flujo inicial (comercio → menú → secciones → productos → plantilla). */
 function DocPrimerosPasosVideo(): ReactNode {
   const { t } = useTranslation();
@@ -118,6 +122,34 @@ function DocTraduccionesVideo(): ReactNode {
           <iframe
             src={TRADUCCIONES_VIDEO_URL}
             title={t('documentationBodies.traduccionesVideo.iframeTitle')}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Video tutorial del editor visual. */
+function DocEditorVisualVideo(): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <div className="card mb-4 border-0 bg-light">
+      <div className="card-body">
+        <h2 className="h5 mb-2">{t('documentationBodies.editorVisualVideo.title')}</h2>
+        <p className="mb-3 text-muted small">
+          {t('documentationBodies.editorVisualVideo.description')}{' '}
+          <a href={EDITOR_VISUAL_VIDEO_WATCH} target="_blank" rel="noopener noreferrer">
+            {t('documentationBodies.common.watchOnYoutube')}
+          </a>
+        </p>
+        <div className="ratio ratio-16x9 rounded overflow-hidden bg-dark">
+          <iframe
+            src={EDITOR_VISUAL_VIDEO_URL}
+            title={t('documentationBodies.editorVisualVideo.iframeTitle')}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             loading="lazy"
@@ -183,6 +215,12 @@ export function DocIntroBody({ basePath }: BodyProps): ReactNode {
               <Trans
                 i18nKey="documentationBodies.intro.step7"
                 components={{ link: <Link href={docHref(basePath, 'plantillas')} className="fw-bold text-decoration-underline" /> }}
+              />
+            </li>
+            <li className="mb-2">
+              <Trans
+                i18nKey="documentationBodies.intro.stepEditorVisual"
+                components={{ link: <Link href={docHref(basePath, 'editor-visual')} className="fw-bold text-decoration-underline" /> }}
               />
             </li>
             <li className="mb-2">
@@ -739,7 +777,10 @@ export function DocPlantillasBody({ basePath }: BodyProps): ReactNode {
             <Trans i18nKey="documentationBodies.plantillas.p3" components={{ strong: <strong /> }} />
           </p>
           <p className="mb-3">
-            <Trans i18nKey="documentationBodies.plantillas.p4" components={{ strong: <strong /> }} />
+            <Trans
+              i18nKey="documentationBodies.plantillas.p4"
+              components={{ strong: <strong />, link: <Link href={docHref(basePath, 'editor-visual')} /> }}
+            />
           </p>
           <p className="mb-3">
             <Trans i18nKey="documentationBodies.plantillas.p5" components={{ strong: <strong /> }} />
@@ -756,7 +797,10 @@ export function DocPlantillasBody({ basePath }: BodyProps): ReactNode {
         </div>
       </div>
 
-      <DocSeeAlso basePath={basePath} slugs={['catalogo-plantillas', 'crear-restaurante', 'publicar-menu', 'descargar-qr', 'crear-menu']} />
+      <DocSeeAlso
+        basePath={basePath}
+        slugs={['editor-visual', 'catalogo-plantillas', 'crear-restaurante', 'publicar-menu', 'descargar-qr', 'crear-menu']}
+      />
 
       <DocFaqBlock
         items={[
@@ -772,6 +816,76 @@ export function DocPlantillasBody({ basePath }: BodyProps): ReactNode {
           {
             q: t('documentationBodies.plantillas.faq.1.q'),
             a: <Trans i18nKey="documentationBodies.plantillas.faq.1.a" components={{ strong: <strong /> }} />,
+          },
+        ]}
+      />
+    </>
+  );
+}
+
+export function DocEditorVisualBody({ basePath }: BodyProps): ReactNode {
+  const { t } = useTranslation();
+  return (
+    <>
+      <DocAudienceBlock title={t('documentationBodies.editorVisual.audienceTitle')}>
+        <p className="mb-0">
+          <Trans
+            i18nKey="documentationBodies.editorVisual.audienceP1"
+            components={{ strong: <strong />, link: <Link href={docHref(basePath, 'plantillas')} /> }}
+          />
+        </p>
+      </DocAudienceBlock>
+
+      <DocEditorVisualVideo />
+
+      <div className="card mb-4">
+        <div className="card-header bg-secondary text-white">
+          <h2 className="h4 mb-0">{t('documentationBodies.editorVisual.cardTitle')}</h2>
+        </div>
+        <div className="card-body">
+          <p className="mb-3">
+            <Trans i18nKey="documentationBodies.editorVisual.p1" components={{ strong: <strong /> }} />
+          </p>
+          <p className="mb-2">{t('documentationBodies.editorVisual.p2')}</p>
+          <ul className="mb-3 ps-3">
+            <li className="mb-2">{t('documentationBodies.editorVisual.item1')}</li>
+            <li className="mb-2">{t('documentationBodies.editorVisual.item2')}</li>
+            <li className="mb-2">{t('documentationBodies.editorVisual.item3')}</li>
+            <li className="mb-2">{t('documentationBodies.editorVisual.item4')}</li>
+          </ul>
+          <p className="mb-3">
+            <Trans i18nKey="documentationBodies.editorVisual.p3" components={{ strong: <strong /> }} />
+          </p>
+          <p className="mb-3">
+            <Trans
+              i18nKey="documentationBodies.editorVisual.p4"
+              components={{ link: <Link href={docHref(basePath, 'plantillas')} /> }}
+            />
+          </p>
+          <div className="alert alert-info mb-0">
+            <Trans
+              i18nKey="documentationBodies.editorVisual.tip"
+              components={{ strong: <strong />, link: <Link href={docHref(basePath, 'descargar-qr')} /> }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <DocSeeAlso basePath={basePath} slugs={['plantillas', 'catalogo-plantillas', 'publicar-menu', 'descargar-qr']} />
+
+      <DocFaqBlock
+        items={[
+          {
+            q: t('documentationBodies.editorVisual.faq.0.q'),
+            a: <Trans i18nKey="documentationBodies.editorVisual.faq.0.a" components={{ strong: <strong /> }} />,
+          },
+          {
+            q: t('documentationBodies.editorVisual.faq.1.q'),
+            a: <Trans i18nKey="documentationBodies.editorVisual.faq.1.a" components={{ strong: <strong /> }} />,
+          },
+          {
+            q: t('documentationBodies.editorVisual.faq.2.q'),
+            a: t('documentationBodies.editorVisual.faq.2.a'),
           },
         ]}
       />
@@ -1623,6 +1737,7 @@ export const DOC_BODY_BY_SLUG: Record<
   'crear-productos': () => <DocCrearProductosBody />,
   'reordenar-productos': (p) => <DocReordenarProductosBody {...p} />,
   plantillas: (p) => <DocPlantillasBody {...p} />,
+  'editor-visual': (p) => <DocEditorVisualBody {...p} />,
   'publicar-menu': (p) => <DocPublicarMenuBody {...p} />,
   'programar-menu': (p) => <DocProgramarMenuBody {...p} />,
   'descargar-qr': () => <DocDescargarQrBody />,

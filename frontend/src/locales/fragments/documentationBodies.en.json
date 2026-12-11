@@ -12,6 +12,11 @@
     "description": "How to add languages, edit text and use auto-translation in the dashboard.",
     "iframeTitle": "Menu translations in AppMenuQR: languages and auto-translation"
   },
+  "editorVisualVideo": {
+    "title": "Video: visual editor",
+    "description": "How to customize fonts, text sizes, and colors on your digital menu with the visual editor.",
+    "iframeTitle": "App Menu QR visual editor tutorial"
+  },
   "intro": {
     "p1": "Before creating your business and menus, you need to <strong>sign up</strong> for AppMenuQR, <strong>verify your email address</strong> (check your spam folder too if you don't see the message), and <strong>log in</strong>. Only then can you save changes and publish your digital menu.",
     "summaryCardTitle": "📋 Full Flow Summary",
@@ -22,6 +27,7 @@
     "step5": "<link>Reorder Products</link> → Use drag and drop to organize the order of products within each section",
     "step6": "<link>Import menu with CSV</link> → Load sections and products from a CSV file (an alternative to the step-by-step flow)",
     "step7": "<link>Design templates</link> → Visual look of the business; you can change it whenever you want",
+    "stepEditorVisual": "<link>Visual editor</link> → Customize fonts, sizes, and colors with a live preview",
     "step8": "<link>Publish Menu</link> → Change the menu status to \"Published\" so it becomes visible",
     "step9": "<link>Schedule menu</link> → Define visibility days and times (Pro and Premium plans)",
     "step10": "<link>Download QR</link> → Generate and download the QR code to share with your customers",
@@ -204,7 +210,7 @@
     "p1": "When you <strong>create a business</strong>, you select a <strong>default template</strong> for the online menu. That choice only defines the visual look: <strong>you can change templates as many times as you need without losing the data</strong> of your menus, sections or products (prices, texts, etc. are kept).",
     "p2": "To <strong>preview</strong> how your menu will look with another template and/or <strong>change it</strong>, use the <strong>Menu templates</strong> option (or equivalent in the app) from the dashboard: there you can explore the available designs before applying one.",
     "p3": "<strong>How a template is applied to the business:</strong> once you choose a template for that business, the same design is applied to the public view of <strong>all menus</strong> at that business. If you change templates, the menu updates visually right away for your customers.",
-    "p4": "Many templates let you <strong>edit visual details</strong> after applying them: for example, turning the display of the <strong>business name</strong>, <strong>logo</strong> or <strong>description</strong> on or off, and adjusting <strong>primary and secondary colors</strong> or other options depending on the design. Check the template configurator for which toggles and colors are available for your active template.",
+    "p4": "Many templates let you <strong>edit visual details</strong> after applying them: for example, turning the display of the <strong>business name</strong>, <strong>logo</strong> or <strong>description</strong> on or off, and adjusting <strong>primary and secondary colors</strong> or other options depending on the design. Check the template configurator for which toggles and colors are available for your active template. For finer control, use the <link>visual editor</link>.",
     "p5": "<strong>Brand consistency:</strong> it helps if the logo, template colors and business cover photo tell the same visual story. If you only change the template but keep photos with a different style, the menu may look mismatched; adjust the cover or colors until everything fits together.",
     "p6": "<strong>Performance and readability:</strong> templates with lots of images or very dark backgrounds can affect contrast or speed on weak mobile networks. Always test the public link on a phone with medium brightness and with the system's dark mode if your customers use it.",
     "tip": "<strong>💡 Tip:</strong> If you try out several styles, publish the menu and open the business's public link to see the real result your customers will see. The QR points to the same public page described in <link>Download QR code</link>.",
@@ -216,6 +222,34 @@
       "1": {
         "q": "Can each menu have a different template?",
         "a": "In AppMenuQR the template is usually applied at the <strong>business level</strong>: all published menus at that venue share the same design. If you need different styles, consider creating another business on the account (subject to plan limits) or contacting support about your commercial options."
+      }
+    }
+  },
+  "editorVisual": {
+    "audienceTitle": "What this guide covers",
+    "audienceP1": "The <strong>visual editor</strong> lets you customize fonts, text sizes, and colors on the digital menu with a <strong>live preview</strong>, without coding or hiring a designer. Use it after choosing a <link>template</link>.",
+    "cardTitle": "Visual editor",
+    "p1": "From the App Menu QR dashboard, go to <strong>Design</strong> and open the <strong>visual editor</strong> for the business you want to customize.",
+    "p2": "In the editor you can adjust, among other options:",
+    "item1": "Google Fonts typefaces for titles, products, and body text.",
+    "item2": "Text sizes for the business name, categories, products, descriptions, and prices.",
+    "item3": "Colors for different elements, including the price color.",
+    "item4": "Visibility of logo, name, and description, depending on what the template allows.",
+    "p3": "Changes show in the preview while you edit. When you're happy, <strong>save</strong> so the public menu uses the new settings.",
+    "p4": "If you haven't chosen a template yet, follow the <link>Design templates</link> guide first. The visual editor works on the business's active template.",
+    "tip": "<strong>💡 Tip:</strong> After saving, open the public link or scan the <link>QR code</link> on a phone to check fonts and contrast on a real screen.",
+    "faq": {
+      "0": {
+        "q": "I can't find the visual editor in the dashboard.",
+        "a": "You need at least one <strong>business</strong> created. Go to <strong>Design</strong> and choose the business; the visual editor opens from there."
+      },
+      "1": {
+        "q": "Do editor changes affect prices or products?",
+        "a": "No. They only change the <strong>look</strong> (fonts, sizes, and colors). Product texts, prices, and photos are still edited from Products or the menu."
+      },
+      "2": {
+        "q": "Is there a video that shows the editor?",
+        "a": "Yes. This page includes the embedded tutorial, and you can also open it on YouTube."
       }
     }
   },

@@ -140,6 +140,20 @@ export const DOCUMENTATION_SECTIONS: DocSection[] = [
     searchText: 'plantilla comercio editar activar desactivar primarios secundarios',
   },
   {
+    slug: 'editor-visual',
+    title: 'Editor visual',
+    shortTitle: 'Editor visual',
+    metaTitlePublic: 'Editor visual de la carta digital | Documentación AppMenuQR',
+    metaTitleAdmin: 'Editor visual | Ayuda',
+    metaDescription:
+      'Cómo personalizar tipografías, tamaños y colores de tu carta digital con el editor visual de App Menu QR, con video tutorial.',
+    group: 'Diseño',
+    keywords:
+      'editor visual tipografías fuentes google fonts colores tamaños texto plantilla video tutorial youtube',
+    searchText:
+      'personalizar diseño tipografia colores precios vista previa editor visual beta',
+  },
+  {
     slug: 'publicar-menu',
     title: 'Publicar el menú',
     shortTitle: 'Publicar',

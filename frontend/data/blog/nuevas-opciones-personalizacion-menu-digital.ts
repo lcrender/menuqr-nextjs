@@ -7,6 +7,9 @@ import type { BlogUiLocale } from '../../lib/blog-nav';
 export const BLOG_ARTICLE_PERSONALIZACION_SLUG =
   'nuevas-opciones-personalizacion-menu-digital' as const;
 
+/** Tutorial YouTube del editor visual. */
+export const PERSONALIZACION_YOUTUBE_VIDEO_ID = 'K-1-9eHz7js' as const;
+
 const IMAGE = {
   src: '/blog/nuevas-opciones-personalizacion-menu-digital.jpg',
   width: 507,
@@ -18,6 +21,10 @@ type ArticleCopy = {
   intro: string[];
   imageAlt: string;
   imageCaption: string;
+  videoHeading: string;
+  videoCaption: string;
+  videoIframeTitle: string;
+  openYoutube: string;
   sections: Array<{ heading: string; paragraphs: string[] }>;
   closingHeading: string;
   closing: string[];
@@ -35,6 +42,11 @@ const ES: ArticleCopy = {
     'Panel de configuración de plantilla en AppMenuQR con selector de Google Fonts y colores principal, de fondo y de precios.',
   imageCaption:
     'Nueva configuración de plantillas: tipografías, tamaños y colores personalizados.',
+  videoHeading: 'Video tutorial: editor visual',
+  videoCaption:
+    'Mirá cómo personalizar tipografías, tamaños y colores de tu carta digital con el editor visual de App Menu QR.',
+  videoIframeTitle: 'Tutorial del editor visual de App Menu QR',
+  openYoutube: 'Abrir en YouTube',
   sections: [
     {
       heading: 'Nuevas tipografías de Google Fonts',
@@ -81,6 +93,11 @@ const EN: ArticleCopy = {
     'AppMenuQR template settings panel with Google Fonts picker and main, background, and price color controls.',
   imageCaption:
     'New template settings: custom fonts, sizes, and colors.',
+  videoHeading: 'Video tutorial: visual editor',
+  videoCaption:
+    'See how to customize fonts, text sizes, and colors on your digital menu with the App Menu QR visual editor.',
+  videoIframeTitle: 'App Menu QR visual editor tutorial',
+  openYoutube: 'Watch on YouTube',
   sections: [
     {
       heading: 'New Google Fonts typefaces',
@@ -121,6 +138,7 @@ export function getBlogArticlePersonalizacion(locale: BlogUiLocale) {
   return {
     slug: BLOG_ARTICLE_PERSONALIZACION_SLUG,
     image: IMAGE,
+    youtubeVideoId: PERSONALIZACION_YOUTUBE_VIDEO_ID,
     ...(locale === 'en' ? EN : ES),
   };
 }
