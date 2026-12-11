@@ -63,6 +63,9 @@ export type HomeLandingCopy = {
   ctaNote: string;
   /** CTA secundario del bloque final (plantillas). */
   templatesCta: string;
+  /** Título de las últimas novedades del blog, debajo del CTA. */
+  newsTitle: string;
+  newsIntro: string;
 };
 
 const ES_FAQ: HomeLandingFaqItem[] = [
@@ -245,6 +248,9 @@ export const HOME_LANDING_ES: HomeLandingCopy = {
   ],
   faqTitle: 'Preguntas frecuentes sobre carta digital y código QR',
   faq: ES_FAQ,
+  newsTitle: 'Novedades',
+  newsIntro:
+    'Entérate de las funciones nuevas para diseñar la carta, actualizar platos y publicar los cambios sin reimprimir el QR.',
   ctaTitle: 'Pon en marcha tu carta digital con código QR',
   ctaSubtitle:
     'Centraliza la gestión de tu menú, publica cambios en tiempo real y ofrece a tus clientes una carta digital profesional desde el primer día.',
@@ -425,6 +431,9 @@ export const HOME_LANDING_AR: HomeLandingCopy = {
         'Creás un menú para cada momento (día, noche o especial) y, con la programación disponible en planes Pro o Premium, definís días y horarios de visibilidad. El código QR no cambia: se muestra el menú correcto según el horario del local.',
     },
   ],
+  newsTitle: 'Novedades',
+  newsIntro:
+    'Enterate de las funciones nuevas para diseñar la carta, actualizar platos y publicar los cambios sin reimprimir el QR.',
   ctaTitle: 'Poné en marcha tu menú QR hoy',
   ctaSubtitle:
     'Centralizá la gestión de tu menú, publicá cambios en tiempo real y ofrecé a tus clientes una carta digital profesional desde el primer día.',
@@ -615,6 +624,9 @@ export const HOME_LANDING_EN: HomeLandingCopy = {
   ],
   faqTitle: 'FAQ: digital menus and QR codes',
   faq: EN_FAQ,
+  newsTitle: 'What\'s new',
+  newsIntro:
+    'See the latest features for designing your menu, updating dishes, and publishing changes without reprinting the QR code.',
   ctaTitle: 'Launch your digital QR menu',
   ctaSubtitle:
     'Centralize menu management, publish real-time updates, and offer guests a professional digital menu from day one.',

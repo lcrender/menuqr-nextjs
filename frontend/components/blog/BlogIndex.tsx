@@ -3,16 +3,14 @@ import Head from 'next/head';
 import Link from 'next/link';
 import LandingFooter from '../LandingFooter';
 import LandingNav from '../LandingNav';
-import OptimizedPicture from '../OptimizedPicture';
+import BlogArticleCard from './BlogArticleCard';
 import {
   BLOG_CATEGORY_IDS,
   BLOG_INDEX,
-  blogArticleHref,
   blogCategoryLabel,
   blogMetaForLocale,
   blogPath,
   buildBlogHreflangLinks,
-  formatBlogDate,
   getBlogArticlesNewestFirst,
   type BlogCategoryId,
   type BlogUiLocale,
@@ -130,52 +128,15 @@ export default function BlogIndex({ locale = 'es' }: Props) {
               <p className="blog-empty-filter">{index.emptyFilter}</p>
             ) : (
               <ul className="blog-card-list">
-                {articles.map((article) => {
-                  const m = blogMetaForLocale(article, locale);
-                  const href = blogArticleHref(article.slug, locale);
-                  return (
+                {articles.map((article) => (
                     <li key={article.slug}>
-                      <article className="blog-card">
-                        <Link
-                          href={href}
-                          className={`blog-card-thumb${article.thumbnailAlign === 'center' ? ' is-center' : ''}`}
-                          aria-hidden="true"
-                          tabIndex={-1}
-                        >
-                          <OptimizedPicture
-                            src={m.thumbnail}
-                            alt=""
-                            width={320}
-                            height={240}
-                            loading="lazy"
-                          />
-                        </Link>
-                        <div className="blog-card-body">
-                          <div className="blog-card-meta">
-                            <span className="blog-category-badge">{m.categoryLabel}</span>
-                            <time className="blog-card-date" dateTime={article.publishedAt}>
-                              {formatBlogDate(article.publishedAt, locale)}
-                            </time>
-                          </div>
-                          <h2 className="blog-card-title">
-                            <Link href={href}>{m.title}</Link>
-                          </h2>
-                          <p className="blog-card-excerpt">{m.excerpt}</p>
-                          {m.tags.length > 0 ? (
-                            <ul className="blog-tags">
-                              {m.tags.map((tag) => (
-                                <li key={tag}>{tag}</li>
-                              ))}
-                            </ul>
-                          ) : null}
-                          <Link href={href} className="blog-card-link">
-                            {index.readMore}
-                          </Link>
-                        </div>
-                      </article>
+                      <BlogArticleCard
+                        article={article}
+                        locale={locale}
+                        readMore={index.readMore}
+                      />
                     </li>
-                  );
-                })}
+                  ))}
               </ul>
             )}
           </div>

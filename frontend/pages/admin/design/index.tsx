@@ -309,9 +309,6 @@ export default function Templates() {
           </div>
           <button type="button" className="admin-btn admin-btn-primary" onClick={() => openVisualEditor()}>
             {t('adminTemplates.visualEditor', { defaultValue: 'Editor visual' })}
-            <span className="admin-beta-badge">
-              {t('adminTemplates.visualEditorBeta', { defaultValue: 'Beta' })}
-            </span>
           </button>
         </div>
 
@@ -399,8 +396,6 @@ export default function Templates() {
                           onClick={() => openVisualEditor(r.id)}
                         >
                           {t('adminTemplates.visualEditor', { defaultValue: 'Editor visual' })}
-                          {' '}
-                          <span className="admin-beta-badge">{t('adminTemplates.visualEditorBeta', { defaultValue: 'Beta' })}</span>
                         </button>
                       </div>
                     </div>

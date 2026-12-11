@@ -2086,6 +2086,49 @@
   align-items: center;
 }
 
+.landing-news {
+  padding: 88px 0 100px;
+  background: #f8fafc;
+}
+
+.landing-news .landing-section-title {
+  margin-bottom: 0.75rem;
+}
+
+.landing-news-intro {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--landing-text-secondary);
+}
+
+.landing-news-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.landing-news-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.landing-news-grid .blog-card {
+  width: 100%;
+}
+
+@media (min-width: 992px) {
+  .landing-news-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 /* Botón secundario sobre fondo morado del CTA final */
 .landing-cta .landing-btn-secondary.landing-btn-cta-outline {
   background: transparent;

@@ -12,6 +12,8 @@ import { preferredImageSrc } from '../lib/optimized-image';
 import { buildLandingJsonLd, siteJsonLdBaseUrl } from '../lib/json-ld-appmenuqr';
 import { plantillasCatalogPathForRegion } from '../lib/plantillas-catalog-url';
 import { getHomeLandingCopy, homeStepsVideoSrc } from '../lib/home-landing-copy';
+import BlogArticleCard from './blog/BlogArticleCard';
+import { BLOG_INDEX, getBlogArticlesNewestFirst, type BlogUiLocale } from '../lib/blog-nav';
 import {
   buildLandingHreflangLinks,
   landingHomePath,
@@ -323,8 +325,47 @@ export default function HomeLanding({ region }: HomeLandingProps) {
           </div>
         </section>
 
+        <HomeNewsSection region={region} title={copy.newsTitle} intro={copy.newsIntro} />
+
         <LandingFooter />
       </div>
     </>
+  );
+}
+
+function HomeNewsSection({
+  region,
+  title,
+  intro,
+}: {
+  region: LandingRegion;
+  title: string;
+  intro: string;
+}) {
+  const locale: BlogUiLocale = region === 'EN' ? 'en' : 'es';
+  const articles = getBlogArticlesNewestFirst('nuevas-funciones').slice(0, 4);
+  if (articles.length === 0) return null;
+
+  return (
+    <section className="landing-news" aria-labelledby={`landing-news-title-${region}`}>
+      <div className="container">
+        <h2 id={`landing-news-title-${region}`} className="landing-section-title">
+          {title}
+        </h2>
+        <p className="landing-news-intro">{intro}</p>
+        <ul className="landing-news-grid">
+          {articles.map((article) => (
+            <li key={article.slug}>
+              <BlogArticleCard
+                article={article}
+                locale={locale}
+                readMore={BLOG_INDEX[locale].readMore}
+                titleAs="h3"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

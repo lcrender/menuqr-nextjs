@@ -142,7 +142,6 @@ function DashboardRestaurantTemplateBlock({
             style={{ padding: '8px 16px', fontSize: '0.875rem', textDecoration: 'none', textAlign: 'center' }}
           >
             {t('dashboardPage.template.visualEditor', { defaultValue: 'Editor visual' })}
-            <span className="admin-beta-badge">{t('adminTemplates.visualEditorBeta', { defaultValue: 'Beta' })}</span>
           </Link>
         </div>
       </div>

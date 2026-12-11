@@ -13,6 +13,7 @@ import {
   TEMPLATE_GOOGLE_FONT_DEFAULT,
 } from '../../../../lib/template-google-fonts';
 import FontPicker from '../../../../components/visual-editor/FontPicker';
+import ColorSwatchPicker from '../../../../components/preview/ColorSwatchPicker';
 import {
   translateTemplateConfigOptionDescription,
   translateTemplateConfigOptionLabel,
@@ -411,12 +412,19 @@ function Field({
         <label htmlFor={id} className="form-label">{label}</label>
         {description && <p style={{ fontSize: '0.875rem', color: 'var(--admin-text-muted)', marginBottom: '8px' }}>{description}</p>}
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
+          <ColorSwatchPicker
             id={id}
-            type="color"
+            label={label}
             value={validHex}
-            onChange={(e) => onChange(e.target.value)}
-            style={{ width: '48px', height: '40px', border: '1px solid var(--admin-border)', borderRadius: '8px', cursor: 'pointer', padding: 0 }}
+            onChange={(next) => onChange(next)}
+            style={{
+              width: '48px',
+              height: '40px',
+              border: '1px solid var(--admin-border)',
+              borderRadius: '8px',
+              cursor: 'pointer',
+              padding: 0,
+            }}
           />
           <input
             type="text"

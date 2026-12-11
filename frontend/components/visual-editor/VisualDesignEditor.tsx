@@ -62,6 +62,19 @@ const NO_OUTLINE_HITS = new Set<VisualHit>([
   'price',
 ]);
 
+function readRestaurantSlug(data: unknown): string {
+  if (!data || typeof data !== 'object') return '';
+  const record = data as Record<string, unknown>;
+  const direct = record.slug;
+  if (typeof direct === 'string' && direct.trim()) return direct.trim();
+  const nested = record.data;
+  if (nested && typeof nested === 'object') {
+    const slug = (nested as Record<string, unknown>).slug;
+    if (typeof slug === 'string' && slug.trim()) return slug.trim();
+  }
+  return '';
+}
+
 function parseRestaurantContact(data: Record<string, any>): FooterContactDraft {
   const rawPhone = typeof data.phone === 'string' ? data.phone : '';
   let phone = rawPhone;
@@ -1502,11 +1515,28 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       }
 
       const putRes = await api.put(`/restaurants/${restaurantId}`, payload);
-      const updated = putRes.data || {};
-      const nextSlug =
-        typeof updated.slug === 'string' && updated.slug.trim()
-          ? updated.slug
-          : String(restaurant.slug || '');
+      let nextSlug = readRestaurantSlug(putRes.data);
+      // Si se pidió una URL nueva, releer el comercio: el slug público puede
+      // haber cambiado y "Ver comercio" tiene que apuntar a esa URL.
+      if (opts.updateSlug) {
+        try {
+          const freshRes = await api.get(`/restaurants/${restaurantId}`);
+          const freshSlug = readRestaurantSlug(freshRes.data);
+          if (freshSlug) nextSlug = freshSlug;
+        } catch {
+          // El PUT ya guardó. Si el GET falla, queda el slug de la respuesta.
+        }
+      }
+      if (!nextSlug) nextSlug = String(restaurant.slug || '');
+      setRestaurant((prev) =>
+        prev
+          ? {
+              ...prev,
+              name: nextName,
+              slug: nextSlug || prev.slug,
+            }
+          : prev,
+      );
 
       const sectionIdMap: Record<string, string> = {};
       const menuEntries = Object.entries(menuDrafts);

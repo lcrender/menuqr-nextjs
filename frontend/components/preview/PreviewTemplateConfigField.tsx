@@ -9,6 +9,7 @@ import {
 } from '../../lib/template-config-i18n';
 import styles from './PreviewTemplateConfigField.module.css';
 import FontPicker from '../visual-editor/FontPicker';
+import ColorSwatchPicker from './ColorSwatchPicker';
 
 type Props = {
   option: TemplateConfigOption;
@@ -179,7 +180,13 @@ export default function PreviewTemplateConfigField({
         </label>
         {description ? <p className={styles.hint}>{description}</p> : null}
         <div className={styles.colorRow}>
-          <input id={id} type="color" className={styles.colorPicker} value={validHex} onChange={(e) => onChange(e.target.value)} />
+          <ColorSwatchPicker
+            id={id}
+            label={label}
+            className={styles.colorPicker}
+            value={validHex}
+            onChange={onChange}
+          />
           <input
             type="text"
             className={styles.input}
