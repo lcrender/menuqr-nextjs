@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { createPortal } from 'react-dom';
 
 type Props = {
-  id?: string;
+  id?: string | undefined;
   value: string;
   onChange: (hex: string) => void;
   label: string;
-  className?: string;
-  style?: CSSProperties;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 };
 
 function validHex(value: string): string {
