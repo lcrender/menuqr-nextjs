@@ -10,6 +10,8 @@ import * as imprimirMenuEs from './imprimir-menu-content';
 import * as imprimirMenuEn from './imprimir-menu-content.en';
 import * as gestionarProductosEs from './gestionar-productos-content';
 import * as gestionarProductosEn from './gestionar-productos-content.en';
+import * as constructorVisualEs from './constructor-visual-content';
+import * as constructorVisualEn from './constructor-visual-content.en';
 
 export type FuncionesUiLocale = 'es' | 'en';
 
@@ -35,4 +37,8 @@ export function getImprimirMenuContent(locale: FuncionesUiLocale) {
 
 export function getGestionarProductosContent(locale: FuncionesUiLocale) {
   return locale === 'en' ? gestionarProductosEn : gestionarProductosEs;
+}
+
+export function getConstructorVisualContent(locale: FuncionesUiLocale) {
+  return locale === 'en' ? constructorVisualEn : constructorVisualEs;
 }

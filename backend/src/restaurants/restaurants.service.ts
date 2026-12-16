@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { I18nService } from '../common/i18n/i18n.service';
 import { normalizeMenuContentLocale } from '../common/i18n/country-content-locale';
 import { syncRestaurantMenuHierarchyTenant } from '../common/menu-tenant-sync';
+import { PublicResponseCacheService } from '../public/public-response-cache.service';
 
 @Injectable()
 export class RestaurantsService {
@@ -17,6 +18,7 @@ export class RestaurantsService {
     private readonly configService: ConfigService,
     private readonly planLimits: PlanLimitsService,
     private readonly i18nService: I18nService,
+    private readonly publicResponseCache: PublicResponseCacheService,
   ) {}
 
   private async restaurantsHaveOnboardingCompletedAtColumn(): Promise<boolean> {
@@ -892,6 +894,9 @@ export class RestaurantsService {
     this.logger.debug(`UPDATE ejecutado. Recargando comercio ${id}`);
     const updated = await this.findById(id, tenantId);
     this.logger.debug(`Comercio actualizado - primaryColor: ${updated.primaryColor}, secondaryColor: ${updated.secondaryColor}`);
+    // La carta pública cachea el comercio (plantilla, colores, datos).
+    // Cambiar solo el estilo no pasa por menús/productos, así que hay que vaciar esa caché acá.
+    await this.publicResponseCache.invalidatePublicResponses();
     return updated;
   }
 

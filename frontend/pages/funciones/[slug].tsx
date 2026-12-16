@@ -1,4 +1,5 @@
 import type { GetStaticPaths, GetStaticProps } from 'next';
+import ConstructorVisualLanding from '../../components/funciones/ConstructorVisualLanding';
 import FuncionesFeaturePage from '../../components/funciones/FuncionesFeaturePage';
 import GestionarProductosLanding from '../../components/funciones/GestionarProductosLanding';
 import ImprimirMenuLanding from '../../components/funciones/ImprimirMenuLanding';
@@ -35,6 +36,9 @@ export default function FuncionesSlugPage({ section }: Props) {
   }
   if (section.slug === 'gestionar-productos-menu') {
     return <GestionarProductosLanding />;
+  }
+  if (section.slug === 'constructor-visual') {
+    return <ConstructorVisualLanding />;
   }
   return <FuncionesFeaturePage section={section} />;
 }
