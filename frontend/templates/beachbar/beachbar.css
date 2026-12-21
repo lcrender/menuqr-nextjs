@@ -95,12 +95,23 @@
 
 .beachbar-logo {
   display: block;
+  width: auto;
+  max-width: 180px;
+  max-height: 132px;
+  height: auto;
+  margin: 2.25rem auto 1.15rem;
+  border-radius: 0;
+  object-fit: contain;
+  object-position: center;
+}
+
+.beachbar-logo--circular {
   width: 132px;
   height: 132px;
-  margin: 2.25rem auto 1.15rem;
+  max-width: 132px;
+  max-height: 132px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: center;
 }
 
 .beachbar-intro {

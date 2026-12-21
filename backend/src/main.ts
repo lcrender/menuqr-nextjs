@@ -22,8 +22,15 @@ async function bootstrap() {
     
     const app = await NestFactory.create<NestExpressApplication>(AppModule, {
       logger: new WinstonLogger(),
-      rawBody: true, // necesario para verificar firma de webhooks (PayPal, etc.)
+      // Parser manual abajo: límite 1mb (guest drafts) + rawBody para firmas de webhooks.
+      bodyParser: false,
     });
+
+    const rawBodyVerify = (req: any, _res: unknown, buf: Buffer) => {
+      if (Buffer.isBuffer(buf) && buf.length) req.rawBody = buf;
+    };
+    app.useBodyParser('json', { limit: '1mb', verify: rawBodyVerify });
+    app.useBodyParser('urlencoded', { extended: true, limit: '1mb', verify: rawBodyVerify });
 
     const configService = app.get(ConfigService);
 
@@ -103,6 +110,7 @@ async function bootstrap() {
         'X-Requested-With',
         'Accept',
         'Accept-Language',
+        'X-Guest-Draft-Token',
       ],
     });
 

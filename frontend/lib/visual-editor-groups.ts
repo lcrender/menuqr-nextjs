@@ -2,11 +2,13 @@ import type { TemplateConfigOption } from './template-config-schema';
 
 export type VisualEditorGroupId =
   | 'styles'
+  | 'commerce'
   | 'colors'
   | 'typography'
   | 'header'
   | 'background'
-  | 'elements';
+  | 'elements'
+  | 'contact';
 
 export type VisualHit =
   | 'name'
@@ -18,11 +20,16 @@ export type VisualHit =
   | 'product'
   | 'price';
 
-const HEADER_IDS = new Set([
+/** Visibilidad + datos del comercio (panel entre Estilos y Colores). */
+export const COMMERCE_VISIBILITY_OPTION_IDS = new Set([
   'showCoverImage',
   'showLogo',
+  'logoShape',
   'showRestaurantName',
   'showRestaurantDescription',
+]);
+
+const HEADER_IDS = new Set([
   'dayLogoUrl',
   'nightLogoUrl',
   'dayCoverImageUrl',
@@ -65,6 +72,7 @@ export function groupForOption(option: TemplateConfigOption): VisualEditorGroupI
   if (BACKGROUND_IDS.has(option.id)) return 'background';
   if (option.type === 'color') return 'colors';
   if (TYPOGRAPHY_IDS.has(option.id)) return 'typography';
+  if (COMMERCE_VISIBILITY_OPTION_IDS.has(option.id)) return 'commerce';
   if (HEADER_IDS.has(option.id)) return 'header';
   if (STYLE_IDS.has(option.id)) return 'styles';
   if (option.type === 'image') return 'header';
@@ -78,24 +86,26 @@ export function focusForHit(
   const has = (id: string) => optionIds.includes(id);
   switch (hit) {
     case 'name':
+      if (has('showRestaurantName')) return { group: 'commerce', optionId: 'showRestaurantName' };
       if (has('restaurantNameFontSize')) return { group: 'typography', optionId: 'restaurantNameFontSize' };
-      if (has('showRestaurantName')) return { group: 'header', optionId: 'showRestaurantName' };
-      return { group: 'header' };
+      return { group: 'commerce' };
     case 'description':
+      if (has('showRestaurantDescription')) {
+        return { group: 'commerce', optionId: 'showRestaurantDescription' };
+      }
       if (has('restaurantDescriptionFontSize')) {
         return { group: 'typography', optionId: 'restaurantDescriptionFontSize' };
       }
-      if (has('showRestaurantDescription')) return { group: 'header', optionId: 'showRestaurantDescription' };
-      return { group: 'header' };
+      return { group: 'commerce' };
     case 'cover':
-      if (has('showCoverImage')) return { group: 'header', optionId: 'showCoverImage' };
+      if (has('showCoverImage')) return { group: 'commerce', optionId: 'showCoverImage' };
       if (has('dayCoverImageUrl')) return { group: 'header', optionId: 'dayCoverImageUrl' };
-      return { group: 'header' };
+      return { group: 'commerce' };
     case 'logo':
-      if (has('showLogo')) return { group: 'header', optionId: 'showLogo' };
-      return { group: 'header' };
+      if (has('showLogo')) return { group: 'commerce', optionId: 'showLogo' };
+      return { group: 'commerce' };
     case 'footer':
-      return { group: 'elements' };
+      return { group: 'contact' };
     case 'section':
       if (has('sectionTabFontSize')) return { group: 'typography', optionId: 'sectionTabFontSize' };
       if (has('sectionTitleFontSize')) return { group: 'typography', optionId: 'sectionTitleFontSize' };

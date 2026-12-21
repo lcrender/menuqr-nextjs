@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { ADMIN_STYLESHEETS } from '../lib/admin-stylesheets';
 
 /** Bump al cambiar CSS de plantillas (preview mockup, etc.). */
-const MENU_CSS_V = '20261030z';
+const MENU_CSS_V = '20260317a';
 
 const MENU_STYLES = [
   `/css/templates.css?v=${MENU_CSS_V}`,
@@ -21,13 +21,15 @@ const MENU_STYLES = [
 ] as const;
 
 function needsAdminStyles(pathname: string): boolean {
-  return pathname.startsWith('/admin');
+  return pathname.startsWith('/admin') || pathname.startsWith('/probar-constructor');
 }
 
 /** Cartas públicas, preview y rutas cortas /r /m */
 function needsMenuStyles(pathname: string, asPath: string): boolean {
   if (pathname.startsWith('/admin/menus/preview')) return true;
   if (pathname.startsWith('/admin/design/editor')) return true;
+  if (pathname.startsWith('/probar-constructor')) return true;
+  if (pathname.startsWith('/probar-vista')) return true;
   if (
     pathname.startsWith('/restaurant') ||
     pathname.startsWith('/menu') ||

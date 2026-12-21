@@ -15,6 +15,8 @@ export default function VerifyEmailRequiredPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const pendingPlan = typeof router.query.pendingPlan === 'string' ? router.query.pendingPlan : null;
+  const guestDraftPending =
+    router.query.guestDraft === '1' || router.query.guestDraft === 'true';
 
   return (
     <>
@@ -33,6 +35,25 @@ export default function VerifyEmailRequiredPage() {
                   <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📩</div>
                   <h1 className="landing-auth-title">{t('authPages.verifyRequired.title')}</h1>
                   <p className="landing-auth-subtitle">{t('authPages.verifyRequired.subtitle')}</p>
+                  {guestDraftPending ? (
+                    <p
+                      className="landing-auth-subtitle"
+                      style={{
+                        marginTop: 12,
+                        padding: '12px 14px',
+                        background: '#fff7ed',
+                        border: '1px solid #fed7aa',
+                        borderRadius: 10,
+                        color: '#9a3412',
+                        fontSize: '0.95rem',
+                      }}
+                    >
+                      {t(
+                        'authPages.verifyRequired.guestDraftNotice',
+                        'Tu borrador de prueba se asociará a la cuenta al verificar el email. Si no verificás en 2 días desde que lo creaste, el borrador se elimina automáticamente.',
+                      )}
+                    </p>
+                  ) : null}
                   {pendingPlan && (
                     <p className="landing-auth-subtitle" style={{ marginTop: 8 }}>
                       <Trans

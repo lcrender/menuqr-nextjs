@@ -19,6 +19,7 @@ import { EmailService } from '../common/email/email.service';
 import { SubscriptionService } from '../subscription/subscription.service';
 import { AdminMessagesService } from '../admin-messages/admin-messages.service';
 import { RecaptchaService } from '../common/recaptcha/recaptcha.service';
+import { GuestDraftsService, GuestDraftAdoptResult } from '../guest-drafts/guest-drafts.service';
 import { parseAcceptLanguage, parseUserAgent } from '../common/client-info/parse-user-agent';
 
 // Entidades
@@ -46,6 +47,7 @@ export class AuthService {
     private readonly subscriptionService: SubscriptionService,
     private readonly adminMessages: AdminMessagesService,
     private readonly recaptchaService: RecaptchaService,
+    private readonly guestDraftsService: GuestDraftsService,
   ) {}
 
   // ========================================
@@ -198,6 +200,8 @@ export class AuthService {
         marketingOptIn,
         timezone,
         preferredLanguage,
+        guestDraftId,
+        guestDraftToken,
       } = registerDto;
       const preferredLang = preferredLanguage === 'en' ? 'en' : 'es';
       const normalizedEmail = (email || '').trim().toLowerCase();
@@ -218,6 +222,23 @@ export class AuthService {
 
       // Validar contraseña
       this.validatePassword(password);
+
+      // Borrador de invitado (opcional): si no es válido se ignora para no bloquear el alta de la cuenta.
+      let validGuestDraft: { id: string; tokenHash: string } | null = null;
+      let guestDraftIgnored = false;
+      if (guestDraftId || guestDraftToken) {
+        if (guestDraftId && guestDraftToken) {
+          try {
+            await this.guestDraftsService.assertValidDraft(guestDraftId, guestDraftToken);
+            validGuestDraft = { id: guestDraftId, tokenHash: GuestDraftsService.hashToken(guestDraftToken) };
+          } catch (e: any) {
+            guestDraftIgnored = true;
+            this.logger.warn(`Registro ${normalizedEmail}: borrador de invitado ignorado (${e?.message ?? e})`);
+          }
+        } else {
+          guestDraftIgnored = true;
+        }
+      }
 
       // Hash de la contraseña
       const passwordHash = await bcrypt.hash(
@@ -264,6 +285,10 @@ export class AuthService {
         marketingOptInAt: wantsMarketing ? now : null,
         preferredLanguage: preferredLang,
       });
+
+      if (validGuestDraft) {
+        await this.usersService.setPendingGuestDraft(user.id, validGuestDraft.id, validGuestDraft.tokenHash);
+      }
 
       // Crear suscripción free por defecto (plan interno, sin proveedor de pago)
       await this.subscriptionService.create({
@@ -340,10 +365,14 @@ export class AuthService {
             pendingBillingCycle: pendingBillingCycle ?? null,
           },
           requiresEmailVerification: true,
+          ...(validGuestDraft ? { guestDraftPending: true } : {}),
+          ...(guestDraftIgnored ? { guestDraftIgnored: true } : {}),
         };
       }
 
       this.logger.log(`Usuario ${normalizedEmail} registrado en desarrollo (sin verificación de email).`);
+      // En dev el email ya está verificado: adoptar el borrador de inmediato.
+      const guestDraftAdopted = validGuestDraft ? await this.adoptPendingGuestDraftForUser(user) : null;
       await this.usersService.updateLastLogin(user.id);
       const tokens = await this.generateTokens(user);
       let tenantInfo = null;
@@ -376,6 +405,8 @@ export class AuthService {
           pendingBillingCycle: pendingBillingCycle ?? null,
         },
         ...tokens,
+        ...(guestDraftAdopted ? { guestDraftAdopted } : {}),
+        ...(guestDraftIgnored ? { guestDraftIgnored: true } : {}),
       };
     } catch (error: any) {
       this.logger.error('Error en registro:', error?.message ?? error);
@@ -405,6 +436,9 @@ export class AuthService {
       const pending = await this.usersService.getPendingPlan(user.id);
 
       await this.usersService.updateLastLogin(user.id);
+
+      // Adoptar borrador de invitado pendiente (si lo hay) ahora que el email está verificado.
+      const guestDraftAdopted = await this.adoptPendingGuestDraftForUser(user);
 
       // Generar tokens después de verificar el email
       const tokens = await this.generateTokens(user);
@@ -448,10 +482,42 @@ export class AuthService {
         pendingPlan: pending?.plan ?? null,
         pendingBillingCycle: pending?.billingCycle ?? null,
         ...tokens,
+        ...(guestDraftAdopted ? { guestDraftAdopted } : {}),
       };
     } catch (error) {
       this.logger.error('Error verificando email:', error);
       throw error;
+    }
+  }
+
+  /**
+   * Adopta el borrador de invitado pendiente del usuario (si existe) y limpia los campos pendientes.
+   * Best-effort: un fallo aquí nunca debe romper el registro ni la verificación de email.
+   */
+  private async adoptPendingGuestDraftForUser(user: {
+    id: string;
+    tenantId: string | null;
+  }): Promise<GuestDraftAdoptResult | null> {
+    try {
+      const pending = await this.usersService.getPendingGuestDraft(user.id);
+      if (!pending) return null;
+      try {
+        if (!user.tenantId) {
+          this.logger.warn(`Usuario ${user.id} sin tenant: no se puede adoptar el borrador ${pending.draftId}`);
+          return null;
+        }
+        return await this.guestDraftsService.adoptPendingForUser(
+          user.id,
+          user.tenantId,
+          pending.draftId,
+          pending.tokenHash,
+        );
+      } finally {
+        await this.usersService.clearPendingGuestDraft(user.id);
+      }
+    } catch (e: any) {
+      this.logger.warn(`No se pudo adoptar el borrador de invitado para ${user.id}: ${e?.message ?? e}`);
+      return null;
     }
   }
 

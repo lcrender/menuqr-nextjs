@@ -221,6 +221,36 @@ export class UsersService {
     );
   }
 
+  async setPendingGuestDraft(userId: string, draftId: string, tokenHash: string): Promise<void> {
+    await this.postgres.executeRaw(
+      `UPDATE users
+       SET pending_guest_draft_id = $2, pending_guest_draft_token_hash = $3, updated_at = NOW()
+       WHERE id = $1`,
+      [userId, draftId, tokenHash],
+    );
+  }
+
+  async getPendingGuestDraft(userId: string): Promise<{ draftId: string; tokenHash: string } | null> {
+    const rows = await this.postgres.queryRaw<any>(
+      `SELECT pending_guest_draft_id, pending_guest_draft_token_hash
+       FROM users WHERE id = $1 AND deleted_at IS NULL LIMIT 1`,
+      [userId],
+    );
+    const draftId = rows[0]?.pending_guest_draft_id;
+    const tokenHash = rows[0]?.pending_guest_draft_token_hash;
+    if (!draftId || !tokenHash) return null;
+    return { draftId: String(draftId), tokenHash: String(tokenHash) };
+  }
+
+  async clearPendingGuestDraft(userId: string): Promise<void> {
+    await this.postgres.executeRaw(
+      `UPDATE users
+       SET pending_guest_draft_id = NULL, pending_guest_draft_token_hash = NULL, updated_at = NOW()
+       WHERE id = $1`,
+      [userId],
+    );
+  }
+
   async updateLastLogin(id: string): Promise<void> {
     await this.postgres.executeRaw(
       'UPDATE users SET last_login_at = NOW(), updated_at = NOW() WHERE id = $1',

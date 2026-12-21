@@ -18,9 +18,11 @@ import {
 import { buildPlantillasCatalogJsonLd, siteJsonLdBaseUrl } from '../../lib/json-ld-appmenuqr';
 import {
   buildPlantillasCatalogHreflangLinks,
+  isPlantillasCatalogTrialQuery,
   plantillasCatalogPath,
   type PlantillasCatalogLocale,
 } from '../../lib/plantillas-catalog-url';
+import { useRouter } from 'next/router';
 import {
   rememberSpanishLandingRegion,
   resolvePreferredSpanishRegion,
@@ -52,10 +54,12 @@ type Props = {
  */
 export default function PlantillasCatalogLanding({ locale }: Props) {
   const { t, i18n: i18nInstance } = useTranslation();
+  const router = useRouter();
   const homeHref = useLandingHomeHref(locale === 'en' ? '/en' : undefined);
   const filterOptions = useMemo(() => deriveFilterOptions(MENU_TEMPLATES_CATALOG), []);
   const [filters, setFilters] = useState<TemplateListFilters>(INITIAL_FILTERS);
   const catalogPath = plantillasCatalogPath(locale);
+  const trialMode = isPlantillasCatalogTrialQuery(router.query as Record<string, unknown>);
 
   useEffect(() => {
     const next = locale === 'en' ? 'en-US' : 'es-ES';
@@ -122,8 +126,19 @@ export default function PlantillasCatalogLanding({ locale }: Props) {
         <main>
           <section className={styles.section}>
             <div className="container">
-              <h1 className={styles.title}>{t('templatesCatalog.page.h1')}</h1>
-              <p className={styles.intro}>{t('templatesCatalog.page.intro')}</p>
+              <h1 className={styles.title}>
+                {trialMode
+                  ? t('templatesCatalog.page.trialH1', 'Elegí una plantilla para probar')
+                  : t('templatesCatalog.page.h1')}
+              </h1>
+              <p className={styles.intro}>
+                {trialMode
+                  ? t(
+                      'templatesCatalog.page.trialIntro',
+                      'Probá cualquier plantilla (incluida Pro) en el constructor visual. El borrador se guarda 2 días; para conservarlo tenés que registrarte y verificar tu email.',
+                    )
+                  : t('templatesCatalog.page.intro')}
+              </p>
 
               <FiltersBar
                 options={filterOptions}
@@ -145,7 +160,11 @@ export default function PlantillasCatalogLanding({ locale }: Props) {
                   item.type === 'premium' ? (
                     <PremiumPlanCard key="plan-premium" />
                   ) : (
-                    <TemplateCard key={item.template.slug} template={item.template} />
+                    <TemplateCard
+                      key={item.template.slug}
+                      template={item.template}
+                      trialMode={trialMode}
+                    />
                   ),
                 )}
               </div>

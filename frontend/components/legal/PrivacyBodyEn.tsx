@@ -77,6 +77,12 @@ export default function PrivacyBodyEn({ preciosHref }: PrivacyBodyProps) {
         <li>comply with legal obligations</li>
         <li>resolve potential disputes</li>
       </ul>
+      <p>
+        Drafts from the visual builder trial (without a verified account), including text and images uploaded during the
+        trial, are retained for a maximum of <strong>2 days</strong> and may then be deleted automatically if
+        registration and email verification are not completed. After adoption into an account, the retention periods for
+        that account and subscribed service apply.
+      </p>
       <p>Users may request deletion of their account and personal data at any time.</p>
 
       <h2 style={{ fontSize: '1.1rem', marginTop: '24px' }}>6. User Rights</h2>

@@ -205,7 +205,14 @@ export default function LandingNav({ homeHref }: LandingNavProps) {
                         role="menuitem"
                         onClick={() => setFuncionesOpen(false)}
                       >
-                        {funcionesCopyForRegion(s.navLabel, region)}
+                        <span className="landing-nav-dropdown-item-row">
+                          {funcionesCopyForRegion(s.navLabel, region)}
+                          {s.navBadge ? (
+                            <span className="landing-nav-badge">
+                              {funcionesCopyForRegion(s.navBadge, region)}
+                            </span>
+                          ) : null}
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -275,7 +282,14 @@ export default function LandingNav({ homeHref }: LandingNavProps) {
                   className="landing-nav-mobile-sublink"
                   onClick={closeMobileNav}
                 >
-                  {funcionesCopyForRegion(s.navLabel, region)}
+                  <span className="landing-nav-dropdown-item-row">
+                    {funcionesCopyForRegion(s.navLabel, region)}
+                    {s.navBadge ? (
+                      <span className="landing-nav-badge">
+                        {funcionesCopyForRegion(s.navBadge, region)}
+                      </span>
+                    ) : null}
+                  </span>
                 </Link>
               ))}
             </div>

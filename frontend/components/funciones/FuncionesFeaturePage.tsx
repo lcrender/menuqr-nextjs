@@ -20,6 +20,7 @@ import {
   useLandingRegion,
   type LandingRegion,
 } from '../../lib/landing-region';
+import { plantillasCatalogTrialPath } from '../../lib/plantillas-catalog-url';
 import { changeLanguage, normalizeUiLocale } from '../../src/i18n/config';
 import i18n from '../../src/i18n/config';
 import LandingNav from '../LandingNav';
@@ -90,7 +91,8 @@ export default function FuncionesFeaturePage({
   }, [locale]);
 
   const handleCta = () => {
-    router.push('/login?action=register');
+    // Índice de funciones: el CTA principal abre el catálogo en modo prueba del constructor.
+    router.push(plantillasCatalogTrialPath(locale === 'en' ? 'en' : 'es'));
   };
 
   return (
@@ -156,15 +158,17 @@ export default function FuncionesFeaturePage({
                 {FUNCIONES_SECTIONS.map((s) => {
                   const title = funcionesCopyForRegion(s.title, region);
                   const href = funcionesHref(s.slug, locale);
+                  const badge = s.navBadge ? funcionesCopyForRegion(s.navBadge, region) : null;
                   return (
                     <li key={s.slug} className="mb-3">
                       <div className="card border-0 shadow-sm">
                         <div className="card-body d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
                           <div>
-                            <h2 className="h5 mb-1">
+                            <h2 className="h5 mb-1 d-flex flex-wrap align-items-center gap-2">
                               <Link href={href} className="text-decoration-none text-dark">
                                 {title}
                               </Link>
+                              {badge ? <span className="landing-nav-badge">{badge}</span> : null}
                             </h2>
                             <p className="small text-muted mb-0">
                               {funcionesCopyForRegion(s.lead, region)}

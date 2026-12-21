@@ -168,6 +168,7 @@ export default function Templates() {
           const prevConfig = (cfgRes.data?.templateConfig || {}) as Record<string, unknown>;
           payload.templateConfig = {
             showLogo: true,
+            logoShape: 'normal',
             showRestaurantName: true,
             showRestaurantDescription: true,
             showProductImages: true,
@@ -178,6 +179,7 @@ export default function Templates() {
         } catch {
           payload.templateConfig = {
             showLogo: true,
+            logoShape: 'normal',
             showRestaurantName: true,
             showRestaurantDescription: true,
             showProductImages: true,

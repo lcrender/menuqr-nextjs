@@ -22,6 +22,7 @@ import { GeoModule } from '../geo/geo.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { AdminMessagesModule } from '../admin-messages/admin-messages.module';
 import { RecaptchaModule } from '../common/recaptcha/recaptcha.module';
+import { GuestDraftsModule } from '../guest-drafts/guest-drafts.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { RecaptchaModule } from '../common/recaptcha/recaptcha.module';
     SubscriptionModule,
     AdminMessagesModule,
     RecaptchaModule,
+    GuestDraftsModule,
     PassportModule,
     
     // ========================================

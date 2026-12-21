@@ -19,6 +19,7 @@ import {
   setLandingRegionCookie,
   useLandingHomeHref,
 } from '../../lib/landing-region';
+import { plantillasCatalogTrialPath } from '../../lib/plantillas-catalog-url';
 import { changeLanguage, normalizeUiLocale } from '../../src/i18n/config';
 import i18n from '../../src/i18n/config';
 import LandingNav from '../LandingNav';
@@ -74,7 +75,7 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
   })();
 
   const handleCta = () => {
-    router.push('/login?action=register');
+    router.push(plantillasCatalogTrialPath(locale === 'en' ? 'en' : 'es'));
   };
 
   useEffect(() => {
@@ -124,7 +125,7 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
       <div className="landing-page fx-page">
         <LandingNav homeHref={homeHref} />
 
-        <section className="fx-hero">
+        <section className="fx-hero fx-hero--featured">
           <div className="container">
             <p className="fx-breadcrumb">
               <Link href={homeHref}>{copy.home}</Link>
@@ -135,6 +136,7 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
             </p>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
+                <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
                 <h1 className="fx-h1">{copy.h1}</h1>
                 <p className="fx-lead">{copy.lead}</p>
                 <p className="fx-lead fx-lead--secondary">{copy.leadSecondary}</p>
@@ -146,11 +148,12 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
                     {copy.seeHow}
                   </a>
                 </div>
-                <p className="fx-hero-note">{copy.heroNote}</p>
+                <p className="fx-hero-note fx-hero-note--emphasis">{copy.heroNote}</p>
               </div>
               <div className="fx-hero-media">
                 {CONSTRUCTOR_VISUAL_MEDIA.heroYoutubeId ? (
                   <FxLazyYouTube
+                    className="fx-hero-video"
                     videoId={CONSTRUCTOR_VISUAL_MEDIA.heroYoutubeId}
                     title={copy.youtubeTitle}
                     {...(CONSTRUCTOR_VISUAL_MEDIA.heroPoster
@@ -187,13 +190,23 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
                   ))}
                 </ul>
               </div>
-              <FxMediaSlot
-                className="fx-media--photo fx-media--bare"
-                label={copy.designMediaLabel}
-                aspect="auto"
-                src={CONSTRUCTOR_VISUAL_MEDIA.designVisual}
-                alt={copy.designMediaAlt}
-              />
+              {CONSTRUCTOR_VISUAL_MEDIA.designYoutubeId ? (
+                <FxLazyYouTube
+                  videoId={CONSTRUCTOR_VISUAL_MEDIA.designYoutubeId}
+                  title={copy.h2Design}
+                  {...(CONSTRUCTOR_VISUAL_MEDIA.designPoster
+                    ? { poster: CONSTRUCTOR_VISUAL_MEDIA.designPoster }
+                    : {})}
+                />
+              ) : (
+                <FxMediaSlot
+                  className="fx-media--photo fx-media--bare"
+                  label={copy.designMediaLabel}
+                  aspect="auto"
+                  src={CONSTRUCTOR_VISUAL_MEDIA.designVisual}
+                  alt={copy.designMediaAlt}
+                />
+              )}
             </div>
           </div>
         </section>
@@ -201,13 +214,23 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
         <section className="fx-section fx-section--muted">
           <div className="container">
             <div className="fx-split fx-split--vcenter">
-              <FxMediaSlot
-                className="fx-media--photo fx-media--bare fx-phone-media"
-                label={copy.previewMediaLabel}
-                aspect="auto"
-                src={CONSTRUCTOR_VISUAL_MEDIA.previewVisual}
-                alt={copy.previewMediaAlt}
-              />
+              {CONSTRUCTOR_VISUAL_MEDIA.previewYoutubeId ? (
+                <FxLazyYouTube
+                  videoId={CONSTRUCTOR_VISUAL_MEDIA.previewYoutubeId}
+                  title={copy.h2Preview}
+                  {...(CONSTRUCTOR_VISUAL_MEDIA.previewPoster
+                    ? { poster: CONSTRUCTOR_VISUAL_MEDIA.previewPoster }
+                    : {})}
+                />
+              ) : (
+                <FxMediaSlot
+                  className="fx-media--photo fx-media--bare fx-phone-media"
+                  label={copy.previewMediaLabel}
+                  aspect="auto"
+                  src={CONSTRUCTOR_VISUAL_MEDIA.previewVisual}
+                  alt={copy.previewMediaAlt}
+                />
+              )}
               <div>
                 <h2 className="fx-h2">{copy.h2Preview}</h2>
                 <p>{copy.previewP1}</p>
@@ -238,13 +261,23 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
                 </ul>
                 <p>{copy.contentOutro}</p>
               </div>
-              <FxMediaSlot
-                className="fx-media--photo fx-media--bare"
-                label={copy.contentMediaLabel}
-                aspect="auto"
-                src={CONSTRUCTOR_VISUAL_MEDIA.contentVisual}
-                alt={copy.contentMediaAlt}
-              />
+              {CONSTRUCTOR_VISUAL_MEDIA.contentYoutubeId ? (
+                <FxLazyYouTube
+                  videoId={CONSTRUCTOR_VISUAL_MEDIA.contentYoutubeId}
+                  title={copy.h2Content}
+                  {...(CONSTRUCTOR_VISUAL_MEDIA.contentPoster
+                    ? { poster: CONSTRUCTOR_VISUAL_MEDIA.contentPoster }
+                    : {})}
+                />
+              ) : (
+                <FxMediaSlot
+                  className="fx-media--photo fx-media--bare"
+                  label={copy.contentMediaLabel}
+                  aspect="auto"
+                  src={CONSTRUCTOR_VISUAL_MEDIA.contentVisual}
+                  alt={copy.contentMediaAlt}
+                />
+              )}
             </div>
           </div>
         </section>
@@ -252,27 +285,29 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
         <section className="fx-section fx-section--soft">
           <div className="container">
             <h2 className="fx-h2">{copy.h2Steps}</h2>
-            <ol className="fx-steps fx-steps--roomy">
-              {CONSTRUCTOR_VISUAL_STEPS.map((step, index) => (
-                <li key={step.title} className="fx-step">
-                  <span className="fx-step-num" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <div className="fx-step-body">
-                    <h3 className="fx-h3">{step.title}</h3>
-                    <p>{step.body}</p>
-                    <FxMediaSlot
-                      className={`fx-media--contain fx-media--bare${index === 2 ? ' fx-phone-media' : ''}`}
-                      label={step.mediaHint}
-                      aspect="auto"
-                      src={step.image}
-                      alt={step.imageAlt}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="fx-center mt-4">
+            <div className="fx-split fx-split--vcenter fx-steps-split">
+              <ol className="fx-steps fx-steps--stack">
+                {CONSTRUCTOR_VISUAL_STEPS.map((step, index) => (
+                  <li key={step.title} className="fx-step">
+                    <span className="fx-step-num" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div className="fx-step-body">
+                      <h3 className="fx-h3">{step.title}</h3>
+                      <p>{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <FxMediaSlot
+                className="fx-media--photo fx-media--bare fx-steps-shot"
+                label={copy.stepsMediaLabel}
+                aspect="auto"
+                src={CONSTRUCTOR_VISUAL_MEDIA.stepsVisual}
+                alt={copy.stepsMediaAlt}
+              />
+            </div>
+            <div className="fx-center fx-steps-cta">
               <button type="button" className="fx-btn fx-btn-primary" onClick={handleCta}>
                 {copy.ctaSteps}
               </button>
@@ -297,7 +332,7 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
         <section className="fx-section">
           <div className="container">
             <h2 className="fx-h2">{copy.h2Benefits}</h2>
-            <div className="fx-benefits">
+            <div className="fx-benefits fx-benefits--static">
               <div className="fx-benefits-list">
                 {CONSTRUCTOR_VISUAL_BENEFITS.map((benefit) => (
                   <article key={benefit.title} className="fx-benefit">
@@ -308,7 +343,7 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
               </div>
               <div className="fx-benefits-media">
                 <FxMediaSlot
-                  className="fx-media--photo fx-benefits-shot"
+                  className="fx-media--photo fx-media--bare fx-benefits-shot fx-benefits-shot--wide"
                   label={copy.benefitsMediaLabel}
                   aspect="auto"
                   src={CONSTRUCTOR_VISUAL_MEDIA.benefitsVisual}

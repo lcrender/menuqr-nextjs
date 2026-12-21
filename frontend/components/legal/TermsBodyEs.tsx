@@ -162,6 +162,16 @@ export default function TermsBodyEs({ preciosHref }: TermsBodyProps) {
       </ul>
       <p>En casos graves, la suspensión podrá realizarse sin previo aviso.</p>
 
+      <h3 style={{ fontSize: '1rem', marginTop: '16px' }}>Borradores de prueba (sin cuenta)</h3>
+      <p>
+        AppMenuQR ofrece un constructor visual de prueba que permite editar un borrador de menú sin registrarse. Ese
+        borrador, incluidos los medios subidos durante la prueba, se conserva en los servidores durante un máximo de{' '}
+        <strong>2 días</strong> desde su creación. Si el usuario no se registra y verifica su correo electrónico dentro
+        de ese plazo, el borrador y sus archivos asociados pueden eliminarse de forma automática y sin aviso adicional.
+        Al completar el registro y la verificación, el borrador se migra a la cuenta (plan Free) y deja de regirse por
+        este plazo de prueba.
+      </p>
+
       <h3 style={{ fontSize: '1rem', marginTop: '16px' }}>Cuentas inactivas</h3>
       <p>
         Con el objetivo de mantener la Plataforma optimizada y evitar el almacenamiento indefinido de cuentas que ya no
@@ -170,8 +180,10 @@ export default function TermsBodyEs({ preciosHref }: TermsBodyProps) {
       <ul>
         <li>
           Las cuentas registradas con un correo electrónico que no haya sido verificado, y que por ello no hayan podido
-          crear contenido, podrán ser eliminadas sin previo aviso una vez transcurridos 7 días desde el registro si la
-          cuenta no fue activada.
+          crear contenido (salvo la eventual vinculación de un borrador de prueba pendiente de verificación), podrán ser
+          eliminadas sin previo aviso una vez transcurridos 7 días desde el registro si la cuenta no fue activada. El
+          borrador de prueba vinculado, si existiera, se elimina a los 2 días según la sección anterior, aunque el
+          plazo de la cuenta sin verificar sea mayor.
         </li>
         <li>
           Las cuentas activadas que no hayan creado al menos un comercio con un menú y un producto podrán ser eliminadas

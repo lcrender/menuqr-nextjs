@@ -2,15 +2,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Trans, useTranslation } from 'react-i18next';
+import QRCode from 'react-qr-code';
 import api from '../../lib/axios';
 import { getApiErrorMessage } from '../../lib/api-error-message';
+import { getPublicAppOrigin } from '../../lib/config';
+import { takeGuestProTemplateBanner } from '../../lib/guest-draft';
+import { getProTemplateUpgradeHref } from '../../lib/template-use-flow';
 import {
   TEMPLATE_CONFIG_SCHEMAS,
   buildTemplateConfigDefaults,
+  templateSupportsCommerceCover,
   type TemplateConfigOption,
 } from '../../lib/template-config-schema';
-import { TEMPLATES_CATALOG } from '../../lib/templates-catalog';
 import { translateTemplateName } from '../../lib/template-config-i18n';
+import {
+  getTemplateDemoAssets,
+  isTemplateDemoMediaUrl,
+} from '../../lib/template-demo-assets';
+import { TEMPLATES_CATALOG } from '../../lib/templates-catalog';
 import {
   BEACH_BAR_BACKGROUNDS,
   DEFAULT_BEACH_BAR_BACKGROUND_ID,
@@ -19,6 +28,7 @@ import {
   BURGERS_BACKGROUNDS,
   DEFAULT_BURGERS_BACKGROUND_ID,
 } from '../../lib/burgers-template';
+import AdminSelect from '../AdminSelect';
 import PreviewTemplateConfigField from '../preview/PreviewTemplateConfigField';
 import BackgroundThumbPicker from './BackgroundThumbPicker';
 import FontPicker from './FontPicker';
@@ -30,13 +40,12 @@ import VisualCommerceEditDialog, {
 import VisualProductEditDialog, {
   type ProductEditDraft,
 } from './VisualProductEditDialog';
-import VisualFooterEditDialog, {
-  type FooterContactDraft,
-} from './VisualFooterEditDialog';
+import type { FooterContactDraft } from './VisualFooterEditDialog';
 import VisualSectionEditDialog, {
   type SectionEditDraft,
 } from './VisualSectionEditDialog';
 import {
+  COMMERCE_VISIBILITY_OPTION_IDS,
   detectVisualHit,
   elementsForSelectionKey,
   findClosestItemId,
@@ -129,6 +138,8 @@ function backgroundPresetsForTemplate(templateId: string) {
 
 type MenuSummary = { id: string; name: string; slug: string; description?: string; status?: string };
 
+const CREATE_MENU_OPTION_VALUE = '__ve_create_menu__';
+
 type MenuSection = {
   id: string;
   name: string;
@@ -165,7 +176,16 @@ function isMenuPublished(status: string | undefined | null): boolean {
 
 type Selection = { hit: VisualHit; classKey: string; index: number };
 
-const GROUPS: VisualEditorGroupId[] = ['styles', 'colors', 'typography', 'header', 'background', 'elements'];
+const GROUPS: VisualEditorGroupId[] = [
+  'styles',
+  'commerce',
+  'colors',
+  'typography',
+  'header',
+  'background',
+  'elements',
+  'contact',
+];
 
 function asArray<T>(data: unknown): T[] {
   if (Array.isArray(data)) return data as T[];
@@ -279,14 +299,61 @@ function clearStoredDraft(restaurantId: string) {
   }
 }
 
-type Props = { restaurantId: string };
+export type GuestEditorBootstrap = {
+  restaurant: Record<string, any>;
+  menus: Array<{
+    id: string;
+    name: string;
+    slug?: string;
+    status?: string;
+    sections?: Array<{
+      id: string;
+      name: string;
+      sort?: number;
+      isActive?: boolean;
+      items?: Array<{
+        id: string;
+        name: string;
+        description?: string;
+        prices?: Array<{ currency: string; label?: string; amount: number }>;
+        icons?: string[];
+        photos?: string[];
+        highlighted?: boolean;
+        active?: boolean;
+      }>;
+    }>;
+  }>;
+};
 
-export default function VisualDesignEditor({ restaurantId }: Props) {
+type Props = {
+  restaurantId: string;
+  mode?: 'admin' | 'guest';
+  guestBootstrap?: GuestEditorBootstrap;
+  /** Persiste el borrador guest en el servidor (sin redirigir). */
+  onGuestSave?: (payload: Record<string, unknown>) => Promise<void>;
+  /** Publicar: registro / inicio de sesión para adoptar el borrador. */
+  onGuestPublish?: () => void;
+  /** URL absoluta (o path) de la vista previa guest para el QR. */
+  guestPreviewUrl?: string;
+  guestRetentionNotice?: string;
+};
+
+export default function VisualDesignEditor({
+  restaurantId,
+  mode = 'admin',
+  guestBootstrap,
+  onGuestSave,
+  onGuestPublish,
+  guestPreviewUrl,
+  guestRetentionNotice,
+}: Props) {
+  const isGuest = mode === 'guest';
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const dirtyRef = useRef(false);
   const leaveMessageRef = useRef('');
+  const allowNavigationRef = useRef(false);
   const restaurantIdRef = useRef(restaurantId);
   const draftLogoBlobRef = useRef<string | null>(null);
   const draftCoverBlobRef = useRef<string | null>(null);
@@ -302,6 +369,7 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
   const [selectedMenuId, setSelectedMenuId] = useState<string | null>(null);
   const [sections, setSections] = useState<MenuSection[]>([]);
   const [hasPaidTemplates, setHasPaidTemplates] = useState(false);
+  const [showProPaywallBanner, setShowProPaywallBanner] = useState(false);
 
   const [savedTemplate, setSavedTemplate] = useState('classic');
   const [savedConfig, setSavedConfig] = useState<Record<string, unknown>>({});
@@ -333,7 +401,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [hit, setHit] = useState<VisualHit | null>(null);
   const [commerceEdit, setCommerceEdit] = useState<CommerceEditKind | null>(null);
-  const [footerEditOpen, setFooterEditOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
   const [productDrafts, setProductDrafts] = useState<Record<string, ProductEditDraft>>({});
@@ -347,6 +414,15 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
   const [pendingTemplate, setPendingTemplate] = useState<string | null>(null);
   const [proBlockedName, setProBlockedName] = useState<string | null>(null);
   const [slugChoiceOpen, setSlugChoiceOpen] = useState(false);
+  const [leaveDialogHref, setLeaveDialogHref] = useState<string | null>(null);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [guestQrOpen, setGuestQrOpen] = useState(false);
+  const [guestQrAbsoluteUrl, setGuestQrAbsoluteUrl] = useState('');
+  const [guestCreateMenuOpen, setGuestCreateMenuOpen] = useState(false);
+  const [createMenuOpen, setCreateMenuOpen] = useState(false);
+  const [createMenuName, setCreateMenuName] = useState('');
+  const [creatingMenu, setCreatingMenu] = useState(false);
+  const [createMenuError, setCreateMenuError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saved' | 'error'>('idle');
   const [saveError, setSaveError] = useState('');
@@ -393,19 +469,17 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!dirtyRef.current) return;
+      if (!dirtyRef.current || allowNavigationRef.current) return;
       event.preventDefault();
       event.returnValue = '';
     };
     const onStart = (url: string) => {
-      if (!dirtyRef.current) return;
+      if (!dirtyRef.current || allowNavigationRef.current) return;
       const nextPath = url.split(/[?#]/)[0] ?? '';
       const here = (router.asPath.split(/[?#]/)[0] ?? '');
       const sameEditor = nextPath === here;
-      if (!sameEditor && window.confirm(leaveMessageRef.current)) {
-        clearStoredDraft(restaurantIdRef.current);
-        return;
-      }
+      if (sameEditor) return;
+      setLeaveDialogHref(url);
       const cancel = Object.assign(new Error('Route Cancelled'), { cancelled: true });
       router.events.emit('routeChangeError', cancel, url, { shallow: false });
       // Next.js aborta la navegación si el listener lanza. Así el editor no se desmonta.
@@ -431,6 +505,17 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       router.events.off('routeChangeStart', onStart);
     };
   }, [router]);
+
+  const cancelLeaveDialog = () => setLeaveDialogHref(null);
+
+  const confirmLeaveDialog = () => {
+    if (!leaveDialogHref) return;
+    const href = leaveDialogHref;
+    clearStoredDraft(restaurantIdRef.current);
+    allowNavigationRef.current = true;
+    setLeaveDialogHref(null);
+    void router.push(href);
+  };
 
   useEffect(() => {
     return () => {
@@ -475,6 +560,55 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       setLoading(true);
       setLoadError('');
       try {
+        if (isGuest) {
+          if (!guestBootstrap?.restaurant) {
+            throw new Error('missing guest bootstrap');
+          }
+          if (cancelled) return;
+          const data = guestBootstrap.restaurant;
+          const templateId = String(data.template || 'classic');
+          const config = {
+            ...(typeof data.templateConfig === 'object' && data.templateConfig ? data.templateConfig : {}),
+            ...buildTemplateConfigDefaults(templateId, data.templateConfig, {
+              primaryColor: data.primaryColor,
+              secondaryColor: data.secondaryColor,
+            }),
+          };
+          const menuRows: MenuSummary[] = (guestBootstrap.menus || []).map((menu) => ({
+            id: menu.id,
+            name: menu.name,
+            slug: menu.slug || 'carta',
+            status: menu.status || 'DRAFT',
+          }));
+          const preferred = menuRows[0] || null;
+          const name = String(data.name || '');
+          const description = typeof data.description === 'string' ? data.description : '';
+          const logoUrl = typeof data.logoUrl === 'string' ? data.logoUrl : null;
+          const coverUrl = typeof data.coverUrl === 'string' ? data.coverUrl : null;
+          const contact = parseRestaurantContact(data);
+          setRestaurant({ ...data, ...contact });
+          setSavedTemplate(templateId);
+          setSavedConfig(config);
+          setDraftTemplate(templateId);
+          setDraftConfig({ ...config });
+          setSavedName(name);
+          setSavedDescription(description);
+          setSavedLogoUrl(logoUrl);
+          setSavedCoverUrl(coverUrl);
+          setSavedContact(contact);
+          setDraftContact(contact);
+          setDraftName(name);
+          setDraftDescription(description);
+          setDraftLogoUrl(logoUrl);
+          setDraftCoverUrl(coverUrl);
+          setDraftLogoFile(null);
+          setDraftCoverFile(null);
+          setMenus(menuRows);
+          setSelectedMenuId(preferred?.id || null);
+          setHasPaidTemplates(true);
+          return;
+        }
+
         const userRaw = localStorage.getItem('user');
         let isSuperAdmin = false;
         try {
@@ -535,7 +669,16 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
         setDraftCoverFile(null);
         setMenus(menuRows);
         setSelectedMenuId(storedMenuId || preferred?.id || null);
-        setHasPaidTemplates(planAllowsPaidTemplates(planRes?.data?.plan, isSuperAdmin));
+        const paid = planAllowsPaidTemplates(planRes?.data?.plan, isSuperAdmin);
+        setHasPaidTemplates(paid);
+        const guestPro = takeGuestProTemplateBanner();
+        const catalogMeta = TEMPLATES_CATALOG.find((row) => row.id === templateId);
+        if (
+          (guestPro && guestPro.restaurantId === restaurantId) ||
+          (catalogMeta?.requiresProOrPremium && !paid)
+        ) {
+          setShowProPaywallBanner(true);
+        }
       } catch (error: any) {
         if (!cancelled) {
           const status = error?.response?.status;
@@ -552,9 +695,9 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     return () => {
       cancelled = true;
     };
-    // La carga inicial depende solo del comercio.
+    // La carga inicial depende solo del comercio / bootstrap guest.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurantId]);
+  }, [restaurantId, isGuest]);
 
   useEffect(() => {
     Object.values(productPhotoBlobRef.current).forEach((url) => revokeIfBlob(url));
@@ -568,6 +711,37 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       setSections([]);
       return;
     }
+
+    if (isGuest) {
+      const menu = guestBootstrap?.menus?.find((row) => row.id === selectedMenuId);
+      const sectionsRaw = [...(menu?.sections || [])].sort(
+        (a, b) => (a.sort ?? 999) - (b.sort ?? 999),
+      );
+      setSections(
+        sectionsRaw.map((section, sectionIndex) => ({
+          id: section.id,
+          name: section.name,
+          sort: typeof section.sort === 'number' ? section.sort : sectionIndex,
+          isActive: section.isActive !== false,
+          items: [...(section.items || [])]
+            .sort((a, b) => ((a as any).sort ?? 999) - ((b as any).sort ?? 999))
+            .map((item) => ({
+              id: item.id,
+              name: item.name,
+              ...(typeof item.description === 'string' && item.description.trim()
+                ? { description: item.description }
+                : {}),
+              prices: mapItemPrices(item.prices),
+              icons: Array.isArray(item.icons) ? item.icons : [],
+              photos: mapItemPhotos(item.photos),
+              highlighted: item.highlighted === true,
+              active: item.active !== false,
+            })),
+        })),
+      );
+      return;
+    }
+
     let cancelled = false;
     (async () => {
       try {
@@ -610,7 +784,7 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [selectedMenuId]);
+  }, [selectedMenuId, isGuest, guestBootstrap]);
 
   useEffect(() => {
     const root = stageRef.current;
@@ -649,11 +823,13 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
   const grouped = useMemo(() => {
     const buckets: Record<VisualEditorGroupId, TemplateConfigOption[]> = {
       styles: [],
+      commerce: [],
       colors: [],
       typography: [],
       header: [],
       background: [],
       elements: [],
+      contact: [],
     };
     schema.forEach((option) => {
       if (option.restrictToPaidPlans && !hasPaidTemplates) return;
@@ -1105,19 +1281,86 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     setPendingTemplate(templateId);
   };
 
-  const confirmTemplate = () => {
+  const applyDemoMediaForTemplate = (templateId: string) => {
+    const demo = getTemplateDemoAssets(templateId);
+    const swapLogo =
+      !draftLogoFile &&
+      (isTemplateDemoMediaUrl(draftLogoUrl) || (isGuest && !draftLogoUrl));
+    const swapCover =
+      !draftCoverFile &&
+      (isTemplateDemoMediaUrl(draftCoverUrl) || (isGuest && !draftCoverUrl));
+
+    if (swapLogo) {
+      revokeIfBlob(draftLogoBlobRef.current);
+      draftLogoBlobRef.current = null;
+      setDraftLogoFile(null);
+      setDraftLogoUrl(demo?.logoUrl ?? null);
+    }
+    if (swapCover) {
+      revokeIfBlob(draftCoverBlobRef.current);
+      draftCoverBlobRef.current = null;
+      setDraftCoverFile(null);
+      setDraftCoverUrl(demo?.coverUrl ?? null);
+    }
+  };
+
+  const confirmTemplate = (mode: 'keep' | 'defaults') => {
     if (!pendingTemplate || !restaurant) return;
-    setDraftConfig((prev) => ({
-      ...prev,
-      ...buildTemplateConfigDefaults(pendingTemplate, prev, {
-        primaryColor: typeof prev.primaryColor === 'string' ? prev.primaryColor : restaurant.primaryColor,
-        secondaryColor: typeof prev.secondaryColor === 'string' ? prev.secondaryColor : restaurant.secondaryColor,
-      }),
-    }));
-    setDraftTemplate(pendingTemplate);
+    const nextTemplate = pendingTemplate;
+    const demo = getTemplateDemoAssets(nextTemplate);
+
+    if (mode === 'defaults') {
+      const colorSource = {
+        primaryColor: isGuest
+          ? demo?.primaryColor || restaurant.primaryColor
+          : restaurant.primaryColor,
+        secondaryColor: isGuest
+          ? demo?.secondaryColor || restaurant.secondaryColor
+          : restaurant.secondaryColor,
+      };
+      setDraftConfig(
+        buildTemplateConfigDefaults(nextTemplate, demo?.templateConfig || null, colorSource),
+      );
+    } else {
+      setDraftConfig((prev) => ({
+        ...prev,
+        ...buildTemplateConfigDefaults(nextTemplate, prev, {
+          primaryColor:
+            typeof prev.primaryColor === 'string' ? prev.primaryColor : restaurant.primaryColor,
+          secondaryColor:
+            typeof prev.secondaryColor === 'string'
+              ? prev.secondaryColor
+              : restaurant.secondaryColor,
+        }),
+      }));
+    }
+
+    // Logo/portada demo → los de la nueva plantilla. Media propia y productos no se tocan.
+    applyDemoMediaForTemplate(nextTemplate);
+    setDraftTemplate(nextTemplate);
     setPendingTemplate(null);
     setSaveState('idle');
+    setSaveError('');
     setGroup('styles');
+  };
+
+  const resetTemplateOptionsToDefaults = () => {
+    if (!restaurant || saving) return;
+    const demo = getTemplateDemoAssets(draftTemplate);
+    const colorSource = {
+      primaryColor: isGuest
+        ? demo?.primaryColor || restaurant.primaryColor
+        : restaurant.primaryColor,
+      secondaryColor: isGuest
+        ? demo?.secondaryColor || restaurant.secondaryColor
+        : restaurant.secondaryColor,
+    };
+    setDraftConfig(
+      buildTemplateConfigDefaults(draftTemplate, demo?.templateConfig || null, colorSource),
+    );
+    applyDemoMediaForTemplate(draftTemplate);
+    setSaveState('idle');
+    setSaveError('');
   };
 
   const clearProductDrafts = () => {
@@ -1182,6 +1425,24 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       };
     }
     return null;
+  };
+
+  /** Sube o baja un producto una posición dentro de su categoría. */
+  const nudgeProduct = (sectionId: string, productId: string, direction: -1 | 1) => {
+    const ids = idsForSectionOrder(sectionId);
+    const index = ids.indexOf(productId);
+    if (index < 0) return;
+    const target = index + direction;
+    if (target < 0 || target >= ids.length) return;
+    const next = [...ids];
+    const current = next[index];
+    const swap = next[target];
+    if (!current || !swap) return;
+    next[index] = swap;
+    next[target] = current;
+    setProductOrderDrafts((prev) => ({ ...prev, [sectionId]: next }));
+    setSaveState('idle');
+    setSaveError('');
   };
 
   /** Reordena dentro de la misma categoría o mueve a otra (toId = ancla; null = al final). */
@@ -1362,6 +1623,66 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     };
   }, [editorMode, previewSections, productDrafts, productOrderDrafts, sections]);
 
+  const handleMenuSelectChange = (value: string) => {
+    if (value === CREATE_MENU_OPTION_VALUE) {
+      if (isGuest) {
+        setGuestCreateMenuOpen(true);
+        return;
+      }
+      setCreateMenuError('');
+      setCreateMenuName(tx('adminTemplates.visual.contentCreateMenuDefaultName', 'Nuevo menú'));
+      setCreateMenuOpen(true);
+      return;
+    }
+    setSelectedMenuId(value || null);
+  };
+
+  const createMenuFromEditor = async () => {
+    if (isGuest || creatingMenu || !restaurantId) return;
+    const name = createMenuName.trim();
+    if (!name) {
+      setCreateMenuError(
+        tx('adminTemplates.visual.contentCreateMenuNameRequired', 'Escribí un nombre para el menú.'),
+      );
+      return;
+    }
+    setCreatingMenu(true);
+    setCreateMenuError('');
+    try {
+      const res = await api.post('/menus', {
+        restaurantId,
+        name,
+      });
+      const created = res.data as MenuSummary;
+      const nextMenu: MenuSummary = {
+        id: created.id,
+        name: created.name || name,
+        slug: created.slug || 'carta',
+        ...(created.description !== undefined ? { description: created.description } : {}),
+        status: created.status || 'DRAFT',
+      };
+      setMenus((prev) => [...prev, nextMenu]);
+      setSelectedMenuId(nextMenu.id);
+      setSections([]);
+      setProductDrafts({});
+      setSectionDrafts({});
+      setProductOrderDrafts({});
+      setCreateMenuOpen(false);
+      setCreateMenuName('');
+      setSaveState('idle');
+      setSaveError('');
+    } catch (error: unknown) {
+      setCreateMenuError(
+        getApiErrorMessage(
+          error,
+          tx('adminTemplates.visual.contentCreateMenuError', 'No se pudo crear el menú. Intentá de nuevo.'),
+        ),
+      );
+    } finally {
+      setCreatingMenu(false);
+    }
+  };
+
   const applyMenuNameDraft = (menuId: string, name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
@@ -1406,7 +1727,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     });
     setEditingSectionId(null);
     setCommerceEdit(null);
-    setFooterEditOpen(false);
     setEditingProductId(tempId);
     setSaveState('idle');
     setSaveError('');
@@ -1423,7 +1743,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     setSectionDrafts((prev) => ({ ...prev, [tempId]: draft }));
     setEditingProductId(null);
     setCommerceEdit(null);
-    setFooterEditOpen(false);
     setEditingSectionId(tempId);
     setSaveState('idle');
     setSaveError('');
@@ -1445,16 +1764,102 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     setDraftCoverFile(null);
     setDraftContact(savedContact);
     setCommerceEdit(null);
-    setFooterEditOpen(false);
     setSelection(null);
     setHit(null);
     setFocusedOptionId(null);
     setSaveState('idle');
     setSaveError('');
+    setResetDialogOpen(false);
+  };
+
+  const requestResetDraft = () => {
+    if (!dirty || saving) return;
+    setResetDialogOpen(true);
+  };
+
+  const openGuestQrModal = () => {
+    if (!guestPreviewUrl) return;
+    const origin = getPublicAppOrigin() || (typeof window !== 'undefined' ? window.location.origin : '');
+    const absolute = guestPreviewUrl.startsWith('http')
+      ? guestPreviewUrl
+      : `${origin.replace(/\/$/, '')}${guestPreviewUrl.startsWith('/') ? guestPreviewUrl : `/${guestPreviewUrl}`}`;
+    setGuestQrAbsoluteUrl(absolute);
+    setGuestQrOpen(true);
+  };
+
+  const buildGuestPayload = () => {
+    if (!restaurant) return null;
+    const primary = hexColor(draftConfig.primaryColor, restaurant.primaryColor || '#007bff');
+    const secondary = hexColor(draftConfig.secondaryColor, restaurant.secondaryColor || '#0056b3');
+    const templateConfig = { ...draftConfig, primaryColor: primary, secondaryColor: secondary };
+    const nextName = draftName.trim() || savedName;
+    const payloadRestaurant = {
+      id: restaurant.id || restaurantId,
+      name: nextName,
+      slug: String(restaurant.slug || 'guest-trial'),
+      description: draftDescription,
+      template: draftTemplate,
+      templateConfig,
+      primaryColor: primary,
+      secondaryColor: secondary,
+      logoUrl: draftLogoUrl,
+      coverUrl: draftCoverUrl,
+      address: draftContact.address.trim() || '',
+      phone: draftContact.phone.trim() || '',
+      whatsapp: draftContact.whatsapp.trim() || '',
+      email: draftContact.email.trim() || '',
+      website: draftContact.website.trim() || '',
+      _guestLogoFile: draftLogoFile || undefined,
+      _guestCoverFile: draftCoverFile || undefined,
+      _guestProductFiles: Object.fromEntries(
+        Object.entries(productDrafts)
+          .filter(([, draft]) => draft.photoFile)
+          .map(([id, draft]) => [id, draft.photoFile as File]),
+      ),
+    };
+    const menusPayload = previewMenus.map((menu) => {
+      const fromBootstrap = guestBootstrap?.menus?.find((row) => row.id === menu.id);
+      const sections =
+        menu.id === selectedMenuId
+          ? previewSections.map((section, sectionIndex) => ({
+              id: section.id,
+              name: section.name,
+              sort: typeof section.sort === 'number' ? section.sort : sectionIndex,
+              isActive: section.isActive !== false,
+              items: section.items.map((item, itemIndex) => ({
+                id: item.id,
+                name: item.name,
+                ...(item.description ? { description: item.description } : {}),
+                prices: item.prices || [],
+                icons: item.icons || [],
+                photos: item.photos || [],
+                highlighted: item.highlighted === true,
+                active: item.active !== false,
+                sort: itemIndex,
+              })),
+            }))
+          : fromBootstrap?.sections || [];
+      return {
+        id: menu.id,
+        name: menu.name,
+        slug: menu.slug || 'carta',
+        status: menu.status || 'DRAFT',
+        sections,
+      };
+    });
+    return { payloadRestaurant, menusPayload, templateConfig, nextName, primary, secondary };
   };
 
   const requestPublish = () => {
     if (!restaurant || saving) return;
+    if (isGuest) {
+      if (dirty) {
+        void publishGuest({ openQrAfter: true });
+      } else {
+        openGuestQrModal();
+      }
+      return;
+    }
     const nextName = draftName.trim() || savedName;
     const nameChanged = nextName !== savedName.trim();
     if (nameChanged && restaurant.slug) {
@@ -1462,6 +1867,60 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       return;
     }
     void publish({ updateSlug: false });
+  };
+
+  const requestGuestPublish = () => {
+    if (!isGuest || saving) return;
+    if (dirty) {
+      void publishGuest({ openQrAfter: false, thenPublish: true });
+      return;
+    }
+    allowNavigationRef.current = true;
+    dirtyRef.current = false;
+    onGuestPublish?.();
+  };
+
+  const publishGuest = async (opts: { openQrAfter: boolean; thenPublish?: boolean }) => {
+    if (!restaurant || saving || !onGuestSave) return;
+    setSaving(true);
+    setSaveError('');
+    setSaveState('idle');
+    try {
+      const built = buildGuestPayload();
+      if (!built) return;
+      const { payloadRestaurant, menusPayload, templateConfig, nextName } = built;
+      await onGuestSave({ restaurant: payloadRestaurant, menus: menusPayload });
+      setSavedTemplate(draftTemplate);
+      setSavedConfig(templateConfig);
+      setSavedName(nextName);
+      setSavedDescription(draftDescription);
+      setSavedLogoUrl(draftLogoUrl);
+      setSavedCoverUrl(draftCoverUrl);
+      setSavedContact(draftContact);
+      setDraftLogoFile(null);
+      setDraftCoverFile(null);
+      clearStructureDrafts();
+      clearStoredDraft(restaurantIdRef.current);
+      dirtyRef.current = false;
+      setLeaveDialogHref(null);
+      setSaveState('saved');
+      if (opts.thenPublish) {
+        allowNavigationRef.current = true;
+        onGuestPublish?.();
+        return;
+      }
+      if (opts.openQrAfter) openGuestQrModal();
+    } catch (error: any) {
+      setSaveState('error');
+      setSaveError(
+        getApiErrorMessage(
+          error,
+          tx('adminTemplates.visual.saveError', 'No se pudo guardar. Tus cambios siguen en el editor.'),
+        ),
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const publish = async (opts: { updateSlug: boolean }) => {
@@ -1702,7 +2161,8 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       }
 
       // La página pública solo muestra menús PUBLISHED.
-      if (hasContentChanges && selectedMenuId) {
+      // Plantilla Pro en Free: se puede guardar el borrador, pero no publicar el menú/QR.
+      if (hasContentChanges && selectedMenuId && !showProPaywallBanner) {
         const selectedMenu = menus.find((menu) => menu.id === selectedMenuId);
         if (selectedMenu && !isMenuPublished(selectedMenu.status)) {
           await api.put(`/menus/${selectedMenuId}/publish`);
@@ -1865,7 +2325,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     setFocusedOptionId(null);
     setEditingProductId(null);
     setEditingSectionId(null);
-    setFooterEditOpen(false);
   };
 
   const applyHit = (nextHit: VisualHit, element: Element, root: HTMLElement) => {
@@ -1892,7 +2351,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       setFocusedOptionId(null);
       if (productId) {
         setCommerceEdit(null);
-        setFooterEditOpen(false);
         setEditingSectionId(null);
         setEditingProductId(productId);
         return;
@@ -1902,7 +2360,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
           sectionId || findClosestSectionId(element, root);
         if (resolvedSection) {
           setCommerceEdit(null);
-          setFooterEditOpen(false);
           setEditingProductId(null);
           setEditingSectionId(resolvedSection);
           return;
@@ -1918,7 +2375,10 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
     if (COMMERCE_EDIT_HITS.has(nextHit)) {
       setEditingProductId(null);
       setEditingSectionId(null);
-      setFooterEditOpen(false);
+      if (nextHit === 'cover' && !templateSupportsCommerceCover(draftTemplate)) {
+        setCommerceEdit(null);
+        return;
+      }
       setCommerceEdit(nextHit as CommerceEditKind);
       return;
     }
@@ -1926,19 +2386,16 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
       setCommerceEdit(null);
       setEditingProductId(null);
       setEditingSectionId(null);
-      setFooterEditOpen(true);
       return;
     }
     if (productId) {
       setCommerceEdit(null);
-      setFooterEditOpen(false);
       setEditingSectionId(null);
       setEditingProductId(productId);
       return;
     }
     setEditingProductId(null);
     setEditingSectionId(null);
-    setFooterEditOpen(false);
   };
 
   if (loading) {
@@ -1972,10 +2429,16 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
   const statusText = saveState === 'error'
     ? saveError
     : dirty
-      ? tx('adminTemplates.visual.pending', 'Cambios sin publicar')
+      ? isGuest
+        ? tx('adminTemplates.visual.guestPending', 'Cambios sin guardar')
+        : tx('adminTemplates.visual.pending', 'Cambios sin publicar')
       : saveState === 'saved'
-        ? tx('adminTemplates.visual.saved', 'Publicado')
-        : tx('adminTemplates.visual.published', 'Sin cambios pendientes');
+        ? isGuest
+          ? tx('adminTemplates.visual.guestSaved', 'Guardado')
+          : tx('adminTemplates.visual.saved', 'Publicado')
+        : isGuest
+          ? tx('adminTemplates.visual.guestClean', 'Sin cambios pendientes')
+          : tx('adminTemplates.visual.published', 'Sin cambios pendientes');
 
   const hitNote =
     editorMode === 'content'
@@ -1995,10 +2458,50 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
 
   return (
     <div className={styles.page}>
+      {!isGuest && showProPaywallBanner ? (
+        <div
+          role="status"
+          style={{
+            margin: '0 0 0.75rem',
+            padding: '0.75rem 1rem',
+            borderRadius: 8,
+            background: 'rgba(180, 83, 9, 0.1)',
+            border: '1px solid rgba(180, 83, 9, 0.28)',
+            fontSize: '0.92rem',
+            lineHeight: 1.45,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.75rem',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <span>
+            {tx(
+              'adminTemplates.visual.proTemplatePaywall',
+              'Esta plantilla requiere plan Pro. Podés seguir editando el borrador; para publicarla con QR pasá a Pro o cambiá a una plantilla Free en Diseño.',
+            )}
+          </span>
+          <span style={{ display: 'inline-flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <Link href={getProTemplateUpgradeHref()} className="admin-btn admin-btn-primary">
+              {tx('adminTemplates.visual.upgradePro', 'Pasar a Pro')}
+            </Link>
+            <Link href="/admin/design" className="admin-btn">
+              {tx('adminTemplates.visual.changeTemplate', 'Cambiar plantilla')}
+            </Link>
+          </span>
+        </div>
+      ) : null}
       <div className={styles.toolbar}>
         <div className={styles.identity}>
           <h1 className={styles.name}>{draftName || restaurant.name}</h1>
-          <p className={statusClass}>{saving ? tx('adminTemplates.visual.saving', 'Publicando…') : statusText}</p>
+          <p className={statusClass}>
+            {saving
+              ? isGuest
+                ? tx('adminTemplates.visual.guestSaving', 'Guardando…')
+                : tx('adminTemplates.visual.saving', 'Publicando…')
+              : statusText}
+          </p>
         </div>
         <div className={styles.modeToggle} role="group" aria-label={tx('adminTemplates.visual.mode', 'Modo del editor')}>
           <button
@@ -2041,7 +2544,7 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
           </button>
         </div>
         <div className={styles.actions}>
-          {restaurant.slug ? (
+          {!isGuest && restaurant.slug ? (
             <a
               className={`admin-btn ${styles.backLink}`}
               href={`/r/${encodeURIComponent(String(restaurant.slug))}`}
@@ -2051,22 +2554,67 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
               {tx('adminTemplates.visual.openPublic', 'Ver comercio')}
             </a>
           ) : null}
-          <Link href="/admin/design" className={`admin-btn ${styles.backLink}`}>
-            {tx('adminTemplates.visual.back', 'Volver a Diseño')}
-          </Link>
-          <button type="button" className="admin-btn" onClick={resetDraft} disabled={!dirty || saving}>
+          {!isGuest ? (
+            <Link href="/admin/design" className={`admin-btn ${styles.backLink}`}>
+              {tx('adminTemplates.visual.back', 'Volver a Diseño')}
+            </Link>
+          ) : null}
+          <button type="button" className="admin-btn" onClick={requestResetDraft} disabled={!dirty || saving}>
             {tx('adminTemplates.visual.reset', 'Restablecer')}
           </button>
-          <button
-            type="button"
-            className="admin-btn admin-btn-primary"
-            onClick={requestPublish}
-            disabled={!dirty || saving}
-          >
-            {tx('adminTemplates.visual.save', 'Guardar y publicar')}
-          </button>
+          {isGuest ? (
+            <>
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary"
+                onClick={requestPublish}
+                disabled={saving || (!dirty && !guestPreviewUrl)}
+              >
+                {dirty
+                  ? tx('adminTemplates.visual.guestSave', 'Guardar')
+                  : tx('adminTemplates.visual.guestViewQr', 'Ver QR')}
+              </button>
+              <button
+                type="button"
+                className="admin-btn"
+                onClick={requestGuestPublish}
+                disabled={saving}
+              >
+                {tx('adminTemplates.visual.guestPublish', 'Publicar')}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="admin-btn admin-btn-primary"
+              onClick={requestPublish}
+              disabled={!dirty || saving}
+            >
+              {tx('adminTemplates.visual.save', 'Guardar y publicar')}
+            </button>
+          )}
         </div>
       </div>
+
+      {isGuest && guestRetentionNotice ? (
+        <div
+          role="status"
+          style={{
+            margin: 0,
+            padding: '0.75rem 1rem',
+            borderRadius: 8,
+            background: 'rgba(30, 58, 95, 0.08)',
+            border: '1px solid rgba(30, 58, 95, 0.18)',
+            fontSize: '0.92rem',
+            lineHeight: 1.45,
+          }}
+        >
+          {guestRetentionNotice}{' '}
+          <Link href="/legal/terminos-y-condiciones" style={{ textDecoration: 'underline' }}>
+            {tx('adminTemplates.visual.guestTermsLink', 'Términos')}
+          </Link>
+        </div>
+      ) : null}
 
       <div className={styles.body}>
         <aside className={`${styles.tools}${sheetOpen ? ` ${styles.toolsOpen}` : ''}`}>
@@ -2090,19 +2638,28 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                   <div className={styles.contentPanel}>
                     <label>
                       {tx('adminTemplates.visual.contentMenuLabel', 'Menú')}
-                      <select
+                      <AdminSelect
                         value={selectedMenuId || ''}
-                        onChange={(event) => setSelectedMenuId(event.target.value || null)}
-                      >
-                        {previewMenus.map((menu) => (
-                          <option key={menu.id} value={menu.id}>
-                            {menu.name}
-                            {isMenuPublished(menu.status)
-                              ? ''
-                              : ` (${tx('adminTemplates.visual.contentMenuDraft', 'borrador')})`}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={handleMenuSelectChange}
+                        aria-label={tx('adminTemplates.visual.contentMenuLabel', 'Menú')}
+                        placeholder={tx('adminTemplates.visual.contentMenuLabel', 'Menú')}
+                        options={[
+                          ...previewMenus.map((menu) => ({
+                            value: menu.id,
+                            label: menu.name,
+                            ...(isMenuPublished(menu.status)
+                              ? {}
+                              : { hint: tx('adminTemplates.visual.contentMenuDraft', 'borrador') }),
+                          })),
+                          {
+                            value: CREATE_MENU_OPTION_VALUE,
+                            label: tx(
+                              'adminTemplates.visual.contentCreateMenuOption',
+                              'Agregar otro menú…',
+                            ),
+                          },
+                        ]}
+                      />
                     </label>
                     {selectedMenuId ? (
                       <label>
@@ -2136,10 +2693,15 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                       </label>
                     ) : null}
                     <p className={styles.commerceHint}>
-                      {tx(
-                        'adminTemplates.visual.contentMenusNote',
-                        'Podés renombrar el menú acá. Para crear o borrar menús enteros usá el panel Menús.',
-                      )}
+                      {isGuest
+                        ? tx(
+                            'adminTemplates.visual.contentMenusNoteGuest',
+                            'Podés renombrar el menú acá. Para crear otro menú tenés que publicar y registrar tu cuenta.',
+                          )
+                        : tx(
+                            'adminTemplates.visual.contentMenusNote',
+                            'Podés renombrar el menú acá o crear uno nuevo desde el selector. Para borrar menús usá el panel Menús.',
+                          )}
                     </p>
                     <ul className={styles.contentSectionList}>
                       {structureSections.map((section) => (
@@ -2192,8 +2754,8 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                           </button>
                           {section.products.length > 0 ? (
                             <ul className={styles.contentProductList}>
-                              {section.products.map((product) => (
-                                <li key={product.id}>
+                              {section.products.map((product, productIndex) => (
+                                <li key={product.id} className={styles.contentProductRow}>
                                   <button
                                     type="button"
                                     draggable
@@ -2253,6 +2815,42 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                                       </span>
                                     ) : null}
                                   </button>
+                                  <div className={styles.contentProductMove}>
+                                    <button
+                                      type="button"
+                                      className={styles.contentProductMoveBtn}
+                                      aria-label={tx(
+                                        'adminTemplates.visual.product.moveUp',
+                                        'Subir producto',
+                                      )}
+                                      title={tx('adminTemplates.visual.product.moveUp', 'Subir')}
+                                      disabled={productIndex === 0 || saving}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        nudgeProduct(section.id, product.id, -1);
+                                      }}
+                                    >
+                                      ↑
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={styles.contentProductMoveBtn}
+                                      aria-label={tx(
+                                        'adminTemplates.visual.product.moveDown',
+                                        'Bajar producto',
+                                      )}
+                                      title={tx('adminTemplates.visual.product.moveDown', 'Bajar')}
+                                      disabled={
+                                        productIndex >= section.products.length - 1 || saving
+                                      }
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        nudgeProduct(section.id, product.id, 1);
+                                      }}
+                                    >
+                                      ↓
+                                    </button>
+                                  </div>
                                 </li>
                               ))}
                             </ul>
@@ -2277,7 +2875,11 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                         </li>
                       ))}
                     </ul>
-                    <button type="button" className="admin-btn admin-btn-primary" onClick={openNewSection}>
+                    <button
+                      type="button"
+                      className={`admin-btn ${styles.contentAddSectionBtn}`}
+                      onClick={openNewSection}
+                    >
                       {tx('adminTemplates.visual.section.add', 'Agregar categoría')}
                     </button>
                   </div>
@@ -2287,7 +2889,11 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
             {editorMode === 'design'
               ? GROUPS.map((id) => {
                   const open = group === id;
-                  const hasFields = id === 'styles' || (grouped[id]?.length ?? 0) > 0;
+                  const hasFields =
+                    id === 'styles' ||
+                    id === 'commerce' ||
+                    id === 'contact' ||
+                    (grouped[id]?.length ?? 0) > 0;
                   if (!hasFields) return null;
                   return (
                     <section key={id} className={styles.accordionItem}>
@@ -2300,33 +2906,204 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                           setSheetOpen(true);
                         }}
                       >
-                        {tx(`adminTemplates.visual.groups.${id}`, id)}
+                        {tx(
+                          `adminTemplates.visual.groups.${id}`,
+                          id === 'commerce'
+                            ? 'Datos del comercio'
+                            : id === 'contact'
+                              ? 'Contacto'
+                              : id,
+                        )}
                         <span className={styles.chevron} aria-hidden="true" />
                       </button>
                       {open ? (
                         <div className={styles.panel}>
                           {id === 'styles' ? (
-                            <div className={styles.templateGrid}>
-                              {TEMPLATES_CATALOG.map((template) => {
-                                const isPro = Boolean(template.requiresProOrPremium);
-                                const selected = template.id === draftTemplate;
-                                return (
-                                  <button
-                                    key={template.id}
-                                    type="button"
-                                    className={`${styles.templateCard}${selected ? ` ${styles.templateOn}` : ''}${isPro ? ` ${styles.templatePro}` : ''}`}
-                                    onClick={() => requestTemplate(template.id)}
-                                  >
-                                    <span className={styles.templateHead}>
-                                      <strong>{translateTemplateName(t, template.id) || template.name}</strong>
-                                      {isPro ? (
-                                        <em className={styles.proBadge}>{tx('adminTemplates.visual.proBadge', 'Pro')}</em>
-                                      ) : null}
-                                    </span>
-                                    <span>{template.category}</span>
-                                  </button>
-                                );
-                              })}
+                            <>
+                              <div className={styles.templateGrid}>
+                                {TEMPLATES_CATALOG.map((template) => {
+                                  const isPro = Boolean(template.requiresProOrPremium);
+                                  const selected = template.id === draftTemplate;
+                                  return (
+                                    <button
+                                      key={template.id}
+                                      type="button"
+                                      className={`${styles.templateCard}${selected ? ` ${styles.templateOn}` : ''}${isPro ? ` ${styles.templatePro}` : ''}`}
+                                      onClick={() => requestTemplate(template.id)}
+                                    >
+                                      <span className={styles.templateHead}>
+                                        <strong>
+                                          {translateTemplateName(t, template.id) || template.name}
+                                        </strong>
+                                        {isPro ? (
+                                          <em className={styles.proBadge}>
+                                            {tx('adminTemplates.visual.proBadge', 'Pro')}
+                                          </em>
+                                        ) : null}
+                                      </span>
+                                      <span>{template.category}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <p className={styles.commerceHint}>
+                                {tx(
+                                  'adminTemplates.visual.templateResetHint',
+                                  'Podés volver a las opciones por defecto de la plantilla actual sin tocar productos ni imágenes propias.',
+                                )}
+                              </p>
+                              <button
+                                type="button"
+                                className="admin-btn"
+                                disabled={saving}
+                                onClick={resetTemplateOptionsToDefaults}
+                              >
+                                {tx(
+                                  'adminTemplates.visual.templateResetDefaults',
+                                  'Restablecer opciones de esta plantilla',
+                                )}
+                              </button>
+                            </>
+                          ) : null}
+                          {id === 'commerce' ? (
+                            <div className={styles.commercePanel}>
+                              <p className={styles.commerceHint}>
+                                {tx(
+                                  'adminTemplates.visual.commerce.panelHint',
+                                  'Estos datos son del comercio. Al guardar se aplican a todos sus menús.',
+                                )}
+                              </p>
+                              <label className={styles.commerceField} id="field-commerce-name">
+                                <span>{tx('adminTemplates.visual.commerce.nameLabel', 'Nombre del comercio')}</span>
+                                <input
+                                  type="text"
+                                  value={draftName}
+                                  onChange={(event) => {
+                                    setDraftName(event.target.value);
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                              {grouped.commerce.some((opt) => opt.id === 'showRestaurantName') ? (
+                                <PreviewTemplateConfigField
+                                  option={
+                                    grouped.commerce.find((opt) => opt.id === 'showRestaurantName')!
+                                  }
+                                  value={draftConfig.showRestaurantName}
+                                  onChange={(value) => updateOption('showRestaurantName', value)}
+                                  highlighted={focusedOptionId === 'showRestaurantName'}
+                                />
+                              ) : null}
+
+                              <label className={styles.commerceField} id="field-commerce-description">
+                                <span>{tx('adminTemplates.visual.commerce.descriptionLabel', 'Descripción')}</span>
+                                <textarea
+                                  value={draftDescription}
+                                  rows={4}
+                                  onChange={(event) => {
+                                    setDraftDescription(event.target.value);
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                              {grouped.commerce.some((opt) => opt.id === 'showRestaurantDescription') ? (
+                                <PreviewTemplateConfigField
+                                  option={
+                                    grouped.commerce.find((opt) => opt.id === 'showRestaurantDescription')!
+                                  }
+                                  value={draftConfig.showRestaurantDescription}
+                                  onChange={(value) => updateOption('showRestaurantDescription', value)}
+                                  highlighted={focusedOptionId === 'showRestaurantDescription'}
+                                />
+                              ) : null}
+
+                              <div className={styles.commerceField} id="field-commerce-logo">
+                                <span>{tx('adminTemplates.visual.commerce.logoLabel', 'Logo')}</span>
+                                <div className={styles.commerceMediaPreview}>
+                                  {draftLogoUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={draftLogoUrl} alt="" className={styles.commerceLogoPreview} />
+                                  ) : (
+                                    <p className={styles.commerceHint} style={{ margin: 0 }}>
+                                      {tx('adminTemplates.visual.commerce.noLogo', 'Sin logo')}
+                                    </p>
+                                  )}
+                                </div>
+                                <button
+                                  type="button"
+                                  className="admin-btn"
+                                  onClick={() => setCommerceEdit('logo')}
+                                >
+                                  {tx('adminTemplates.visual.commerce.editLogo', 'Cambiar logo')}
+                                </button>
+                              </div>
+                              {grouped.commerce.some((opt) => opt.id === 'showLogo') ? (
+                                <PreviewTemplateConfigField
+                                  option={grouped.commerce.find((opt) => opt.id === 'showLogo')!}
+                                  value={draftConfig.showLogo}
+                                  onChange={(value) => updateOption('showLogo', value)}
+                                  highlighted={focusedOptionId === 'showLogo'}
+                                />
+                              ) : null}
+                              {grouped.commerce.some((opt) => opt.id === 'logoShape') ? (
+                                <PreviewTemplateConfigField
+                                  option={grouped.commerce.find((opt) => opt.id === 'logoShape')!}
+                                  value={draftConfig.logoShape}
+                                  onChange={(value) => updateOption('logoShape', value)}
+                                  highlighted={focusedOptionId === 'logoShape'}
+                                />
+                              ) : null}
+
+                              {templateSupportsCommerceCover(draftTemplate) ? (
+                                <>
+                                  <div className={styles.commerceField} id="field-commerce-cover">
+                                    <span>{tx('adminTemplates.visual.commerce.coverLabel', 'Portada')}</span>
+                                    <div className={styles.commerceMediaPreview}>
+                                      {draftCoverUrl ? (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img src={draftCoverUrl} alt="" className={styles.commerceCoverPreview} />
+                                      ) : (
+                                        <p className={styles.commerceHint} style={{ margin: 0 }}>
+                                          {tx('adminTemplates.visual.commerce.noCover', 'Sin portada')}
+                                        </p>
+                                      )}
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className="admin-btn"
+                                      onClick={() => setCommerceEdit('cover')}
+                                    >
+                                      {tx('adminTemplates.visual.commerce.editCover', 'Cambiar portada')}
+                                    </button>
+                                  </div>
+                                  {grouped.commerce.some((opt) => opt.id === 'showCoverImage') ? (
+                                    <PreviewTemplateConfigField
+                                      option={
+                                        grouped.commerce.find((opt) => opt.id === 'showCoverImage')!
+                                      }
+                                      value={draftConfig.showCoverImage}
+                                      onChange={(value) => updateOption('showCoverImage', value)}
+                                      highlighted={focusedOptionId === 'showCoverImage'}
+                                    />
+                                  ) : null}
+                                </>
+                              ) : draftCoverUrl || savedCoverUrl ? (
+                                <div className={styles.commerceField} id="field-commerce-cover">
+                                  <span>{tx('adminTemplates.visual.commerce.coverLabel', 'Portada')}</span>
+                                  <p className={styles.commerceHint} style={{ marginBottom: 0 }}>
+                                    {t('adminTemplates.visual.commerce.coverNotUsedByTemplate', {
+                                      defaultValue:
+                                        'Este comercio tiene una portada cargada, pero la plantilla {{template}} no la usa. Si cambiás a una plantilla con portada, se mostrará de nuevo.',
+                                      template:
+                                        translateTemplateName(t, draftTemplate) ||
+                                        TEMPLATES_CATALOG.find((row) => row.id === draftTemplate)?.name ||
+                                        draftTemplate,
+                                    })}
+                                  </p>
+                                </div>
+                              ) : null}
                             </div>
                           ) : null}
                           {id === 'typography' ? (
@@ -2335,8 +3112,97 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
                               onChange={(fontId) => updateOption('googleFont', fontId)}
                             />
                           ) : null}
+                          {id === 'contact' ? (
+                            <div className={styles.commercePanel}>
+                              <p className={styles.commerceHint}>
+                                {tx(
+                                  'adminTemplates.visual.footer.hint',
+                                  'Estos datos aparecen en el pie del menú. Quedan en el borrador hasta que publiques.',
+                                )}
+                              </p>
+                              <label className={styles.commerceField}>
+                                <span>{tx('adminTemplates.visual.footer.address', 'Dirección')}</span>
+                                <textarea
+                                  value={draftContact.address}
+                                  rows={2}
+                                  onChange={(event) => {
+                                    setDraftContact((prev) => ({
+                                      ...prev,
+                                      address: event.target.value,
+                                    }));
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                              <label className={styles.commerceField}>
+                                <span>{tx('adminTemplates.visual.footer.phone', 'Teléfono')}</span>
+                                <input
+                                  type="text"
+                                  value={draftContact.phone}
+                                  onChange={(event) => {
+                                    setDraftContact((prev) => ({
+                                      ...prev,
+                                      phone: event.target.value,
+                                    }));
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                              <label className={styles.commerceField}>
+                                <span>{tx('adminTemplates.visual.footer.whatsapp', 'WhatsApp')}</span>
+                                <input
+                                  type="text"
+                                  value={draftContact.whatsapp}
+                                  onChange={(event) => {
+                                    setDraftContact((prev) => ({
+                                      ...prev,
+                                      whatsapp: event.target.value,
+                                    }));
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                              <label className={styles.commerceField}>
+                                <span>{tx('adminTemplates.visual.footer.email', 'Email')}</span>
+                                <input
+                                  type="email"
+                                  value={draftContact.email}
+                                  onChange={(event) => {
+                                    setDraftContact((prev) => ({
+                                      ...prev,
+                                      email: event.target.value,
+                                    }));
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                              <label className={styles.commerceField}>
+                                <span>{tx('adminTemplates.visual.footer.website', 'Sitio web')}</span>
+                                <input
+                                  type="text"
+                                  value={draftContact.website}
+                                  onChange={(event) => {
+                                    setDraftContact((prev) => ({
+                                      ...prev,
+                                      website: event.target.value,
+                                    }));
+                                    setSaveState('idle');
+                                    setSaveError('');
+                                  }}
+                                />
+                              </label>
+                            </div>
+                          ) : null}
                           {grouped[id]
-                            .filter((option) => option.id !== 'googleFont')
+                            .filter(
+                              (option) =>
+                                option.id !== 'googleFont' &&
+                                !(id === 'commerce' && COMMERCE_VISIBILITY_OPTION_IDS.has(option.id)),
+                            )
                             .map((option) =>
                               option.id === 'backgroundId' ? (
                                 (() => {
@@ -2418,6 +3284,228 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
         </form>
       </div>
 
+      {leaveDialogHref ? (
+        <div className={styles.backdrop} role="presentation" onClick={cancelLeaveDialog}>
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ve-leave-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="ve-leave-title">
+              {tx('adminTemplates.visual.leaveTitle', 'Cambios sin publicar')}
+            </h2>
+            <p>{leaveMessageRef.current}</p>
+            <div className={styles.dialogActions}>
+              <button type="button" className="admin-btn" onClick={cancelLeaveDialog}>
+                {tx('adminTemplates.visual.leaveStay', 'Seguir editando')}
+              </button>
+              <button type="button" className="admin-btn admin-btn-primary" onClick={confirmLeaveDialog}>
+                {tx('adminTemplates.visual.leaveDiscard', 'Salir sin guardar')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {resetDialogOpen ? (
+        <div className={styles.backdrop} role="presentation" onClick={() => setResetDialogOpen(false)}>
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ve-reset-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="ve-reset-title">
+              {tx('adminTemplates.visual.resetTitle', 'Restablecer cambios')}
+            </h2>
+            <p>
+              {tx(
+                'adminTemplates.visual.resetConfirm',
+                'Se va a volver a la última versión guardada y se van a perder los datos no guardados.',
+              )}
+            </p>
+            <div className={styles.dialogActions}>
+              <button type="button" className="admin-btn" onClick={() => setResetDialogOpen(false)}>
+                {tx('adminTemplates.visual.resetCancel', 'Cancelar')}
+              </button>
+              <button type="button" className="admin-btn admin-btn-primary" onClick={resetDraft}>
+                {tx('adminTemplates.visual.resetConfirmAction', 'Restablecer')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {guestCreateMenuOpen ? (
+        <div
+          className={styles.backdrop}
+          role="presentation"
+          onClick={() => setGuestCreateMenuOpen(false)}
+        >
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ve-guest-create-menu-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="ve-guest-create-menu-title">
+              {tx('adminTemplates.visual.contentCreateMenuGuestTitle', 'Crear otro menú')}
+            </h2>
+            <p>
+              {tx(
+                'adminTemplates.visual.contentCreateMenuGuestBody',
+                'Para crear otro menú tenés que publicar esta carta, registrarte y verificar la cuenta. Mientras tanto podés seguir editando el menú de prueba.',
+              )}
+            </p>
+            <div className={styles.dialogActions}>
+              <button
+                type="button"
+                className="admin-btn"
+                onClick={() => setGuestCreateMenuOpen(false)}
+              >
+                {tx('adminTemplates.visual.contentCreateMenuGuestClose', 'Entendido')}
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary"
+                onClick={() => {
+                  setGuestCreateMenuOpen(false);
+                  requestGuestPublish();
+                }}
+              >
+                {tx('adminTemplates.visual.guestPublish', 'Publicar')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {createMenuOpen ? (
+        <div
+          className={styles.backdrop}
+          role="presentation"
+          onClick={() => {
+            if (!creatingMenu) setCreateMenuOpen(false);
+          }}
+        >
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ve-create-menu-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="ve-create-menu-title">
+              {tx('adminTemplates.visual.contentCreateMenuTitle', 'Nuevo menú')}
+            </h2>
+            <p>
+              {tx(
+                'adminTemplates.visual.contentCreateMenuBody',
+                'Se crea un menú vacío vinculado a este comercio. Después podés sumar categorías y productos.',
+              )}
+            </p>
+            <label className={styles.commerceField}>
+              <span>{tx('adminTemplates.visual.contentMenuNameLabel', 'Nombre del menú')}</span>
+              <input
+                type="text"
+                value={createMenuName}
+                disabled={creatingMenu}
+                autoFocus
+                onChange={(event) => {
+                  setCreateMenuName(event.target.value);
+                  setCreateMenuError('');
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    void createMenuFromEditor();
+                  }
+                }}
+              />
+            </label>
+            {createMenuError ? <p className={styles.commerceHint}>{createMenuError}</p> : null}
+            <div className={styles.dialogActions}>
+              <button
+                type="button"
+                className="admin-btn"
+                disabled={creatingMenu}
+                onClick={() => setCreateMenuOpen(false)}
+              >
+                {tx('adminTemplates.visual.contentCreateMenuCancel', 'Cancelar')}
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary"
+                disabled={creatingMenu}
+                onClick={() => void createMenuFromEditor()}
+              >
+                {creatingMenu
+                  ? tx('adminTemplates.visual.contentCreateMenuCreating', 'Creando…')
+                  : tx('adminTemplates.visual.contentCreateMenuConfirm', 'Crear menú')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {guestQrOpen ? (
+        <div className={styles.backdrop} role="presentation" onClick={() => setGuestQrOpen(false)}>
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ve-guest-qr-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="ve-guest-qr-title">
+              {tx('adminTemplates.visual.guestQrTitle', 'QR temporal')}
+            </h2>
+            <p>
+              {tx(
+                'adminTemplates.visual.guestQrHint',
+                'Este QR es temporal: sirve solo para previsualizar hasta que publiques, te registres y verifiques la cuenta. Escaneá el código con el teléfono para ver la última versión guardada. No es el menú público.',
+              )}
+            </p>
+            {guestQrAbsoluteUrl ? (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  padding: '12px 0 4px',
+                  background: '#fff',
+                }}
+              >
+                <QRCode value={guestQrAbsoluteUrl} size={200} level="M" />
+              </div>
+            ) : null}
+            <p className={styles.commerceHint} style={{ wordBreak: 'break-all', marginTop: 12 }}>
+              <a href={guestQrAbsoluteUrl} target="_blank" rel="noopener noreferrer">
+                {guestQrAbsoluteUrl}
+              </a>
+            </p>
+            <div className={styles.dialogActions}>
+              <button type="button" className="admin-btn" onClick={() => setGuestQrOpen(false)}>
+                {tx('adminTemplates.visual.guestQrClose', 'Cerrar')}
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary"
+                onClick={() => {
+                  setGuestQrOpen(false);
+                  requestGuestPublish();
+                }}
+              >
+                {tx('adminTemplates.visual.guestPublish', 'Publicar')}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {proBlockedName ? (
         <div className={styles.backdrop} role="presentation">
           <div className={styles.dialog} role="dialog" aria-modal="true">
@@ -2448,20 +3536,44 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
 
       {pendingTemplate ? (
         <div className={styles.backdrop} role="presentation">
-          <div className={styles.dialog} role="dialog" aria-modal="true">
-            <h2>{tx('adminTemplates.visual.templateSwitchTitle', 'Cambiar estilo')}</h2>
+          <div
+            className={`${styles.dialog} ${styles.dialogWide}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ve-template-switch-title"
+          >
+            <h2 id="ve-template-switch-title">
+              {tx('adminTemplates.visual.templateSwitchTitle', 'Cambiar estilo')}
+            </h2>
             <p>
               {tx(
                 'adminTemplates.visual.templateSwitchMessage',
-                'La vista previa cambia al instante. Se conservan los colores, la fuente y las opciones que las dos plantillas comparten. El menú público no cambia hasta que publiques.',
+                'Elegí cómo aplicar la nueva plantilla. Los productos, precios e imágenes que hayas cargado vos se conservan. Si el logo o la portada siguen siendo los de demostración, se actualizan a los de la nueva plantilla. El menú público no cambia hasta que publiques.',
               )}
             </p>
-            <div className={styles.dialogActions}>
+            <div className={styles.dialogActionsStack}>
+              <button
+                type="button"
+                className="admin-btn admin-btn-primary"
+                onClick={() => confirmTemplate('keep')}
+              >
+                {tx(
+                  'adminTemplates.visual.templateSwitchKeep',
+                  'Conservar mi configuración',
+                )}
+              </button>
+              <button
+                type="button"
+                className="admin-btn"
+                onClick={() => confirmTemplate('defaults')}
+              >
+                {tx(
+                  'adminTemplates.visual.templateSwitchDefaults',
+                  'Empezar con esta plantilla',
+                )}
+              </button>
               <button type="button" className="admin-btn" onClick={() => setPendingTemplate(null)}>
                 {tx('adminTemplates.visual.templateSwitchCancel', 'Cancelar')}
-              </button>
-              <button type="button" className="admin-btn admin-btn-primary" onClick={confirmTemplate}>
-                {tx('adminTemplates.visual.templateSwitchConfirm', 'Cambiar estilo')}
               </button>
             </div>
           </div>
@@ -2650,19 +3762,6 @@ export default function VisualDesignEditor({ restaurantId }: Props) {
         }}
       />
 
-      <VisualFooterEditDialog
-        open={footerEditOpen}
-        initial={draftContact}
-        onClose={() => {
-          setFooterEditOpen(false);
-          clearPreviewSelection();
-        }}
-        onApply={(draft) => {
-          setDraftContact(draft);
-          setSaveState('idle');
-          setSaveError('');
-        }}
-      />
     </div>
   );
 }

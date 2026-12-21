@@ -315,6 +315,17 @@ const BEACH_BAR_OPTIONS: TemplateConfigOption[] = [
     options: beachBarBackgroundSelectOptions(),
   },
   { id: 'showLogo', label: 'Mostrar logo', description: 'Mostrar el logo del comercio.', type: 'boolean', default: true },
+  {
+    id: 'logoShape',
+    label: 'Forma del logo',
+    description: 'Normal muestra la imagen completa sin recortes. Circular recorta el logo en un círculo.',
+    type: 'select',
+    default: 'normal',
+    options: [
+      { value: 'normal', label: 'Normal' },
+      { value: 'circular', label: 'Circular' },
+    ],
+  },
   { id: 'showRestaurantName', label: 'Mostrar nombre del comercio', description: 'Mostrar el nombre del comercio.', type: 'boolean', default: true },
   { id: 'showRestaurantDescription', label: 'Mostrar descripción del comercio', description: 'Mostrar la descripción del comercio.', type: 'boolean', default: true },
   { id: 'showProductImages', label: 'Mostrar fotos de productos', description: 'Mostrar foto del producto cuando exista.', type: 'boolean', default: true },
@@ -453,6 +464,16 @@ export const TEMPLATE_CONFIG_SCHEMAS: Record<string, TemplateConfigOption[]> = {
     ...TRANSLATION_FLAGS_TEMPLATE_OPTIONS,
   ]),
 };
+
+/**
+ * Si la plantilla usa la portada del comercio (`restaurants.coverUrl`).
+ * Beach Life, Smart Food y Neon Club no; Italian Food sí (aunque no tenga toggle).
+ */
+export function templateSupportsCommerceCover(templateId: string): boolean {
+  const schema = TEMPLATE_CONFIG_SCHEMAS[templateId] || [];
+  if (schema.some((opt) => opt.id === 'showCoverImage')) return true;
+  return templateId === 'italianFood';
+}
 
 /** Valores por defecto del esquema de una plantilla, fusionados con config existente. */
 export function buildTemplateConfigDefaults(

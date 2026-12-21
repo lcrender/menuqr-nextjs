@@ -7,13 +7,26 @@ export const CONSTRUCTOR_VISUAL_PATH = '/funciones/constructor-visual' as const;
  * Sustituir por assets en /funciones/constructor-visual/ cuando estén listos.
  */
 export const CONSTRUCTOR_VISUAL_MEDIA = {
-  heroYoutubeId: null as string | null,
-  heroPoster: null as string | null,
+  /** YouTube del hero: https://youtu.be/G82AEK4TLOg */
+  heroYoutubeId: 'G82AEK4TLOg' as string | null,
+  heroPoster: 'https://i.ytimg.com/vi/G82AEK4TLOg/hqdefault.jpg' as string | null,
   heroVisual: null as string | null,
+  /** YouTube estilo del comercio: https://youtu.be/yGtzrkROmZ4 */
+  designYoutubeId: 'yGtzrkROmZ4' as string | null,
+  designPoster: 'https://i.ytimg.com/vi/yGtzrkROmZ4/hqdefault.jpg' as string | null,
   designVisual: null as string | null,
+  /** YouTube carta en vista previa: https://youtu.be/wETvfvMngQI */
+  previewYoutubeId: 'wETvfvMngQI' as string | null,
+  previewPoster: 'https://i.ytimg.com/vi/wETvfvMngQI/hqdefault.jpg' as string | null,
   previewVisual: null as string | null,
+  /** YouTube menú en borrador: https://youtu.be/n7O59AiYmLg */
+  contentYoutubeId: 'n7O59AiYmLg' as string | null,
+  contentPoster: 'https://i.ytimg.com/vi/n7O59AiYmLg/hqdefault.jpg' as string | null,
   contentVisual: null as string | null,
-  benefitsVisual: null as string | null,
+  /** Panel del constructor junto a los 3 pasos */
+  stepsVisual: '/funciones/constructor-visual/constructor-visual-admin.avif' as string | null,
+  /** Mockup laptop + móvil en beneficios */
+  benefitsVisual: '/funciones/constructor-visual/constructor-visual.avif' as string | null,
   ctaFinal: null as string | null,
 } as const;
 
@@ -25,11 +38,11 @@ export const CONSTRUCTOR_VISUAL_SEO = {
 
 export const CONSTRUCTOR_VISUAL_COPY = {
   breadcrumbCurrent: 'Constructor visual',
-  ctaPrimary: 'Diseñar mi carta',
+  ctaPrimary: 'Construir mi menú',
   ctaSteps: 'Abrir el constructor visual',
   seeHow: 'Ver cómo funciona',
   heroNote: 'La carta publicada no cambia hasta Guardar y publicar.',
-  h1: 'Edita el estilo y la carta sobre la vista que verá el cliente',
+  h1: 'Edita el estilo y el contenido de la carta sobre la vista que verá el cliente en su dispositivo',
   lead: 'El constructor visual abre la plantilla real del comercio. Desde ahí cambias el diseño y, en el menú que elijas, los productos, los precios, los colores y las fotos. Cada ajuste aparece en esa vista mientras trabajas.',
   leadSecondary:
     'Esa vista es un borrador. Quien escanea el código QR sigue viendo la carta ya publicada hasta que pulsas Guardar y publicar. Si la prueba no te convence, Restablecer vuelve a esa versión.',
@@ -43,7 +56,7 @@ export const CONSTRUCTOR_VISUAL_COPY = {
     'La vista previa usa la plantilla activa. Puedes verla en tamaño de móvil o de tablet y tocar un elemento para abrir su ajuste.',
   previewP2:
     'Mientras haya cambios sin publicar, la carta de las mesas no se mueve. Guardar y publicar es el paso que la actualiza, con el mismo código QR.',
-  h2Content: 'El contenido es del menú que estás editando',
+  h2Content: 'Edita tu menú en borrador y publícalo cuando esté listo',
   contentIntro: 'En modo Contenido eliges un menú, también si todavía está en borrador, y trabajas su carta sobre la misma vista:',
   contentOutro:
     'Para crear o borrar un menú entero sigue el panel Menús. Acá renombras el que ya existe y ordenas sus categorías y productos.',
@@ -68,8 +81,12 @@ export const CONSTRUCTOR_VISUAL_COPY = {
   previewMediaAlt: 'Vista previa de la carta en tamaño de móvil',
   contentMediaLabel: 'Edición de un producto',
   contentMediaAlt: 'Producto con precio, foto y alérgenos junto a la vista previa',
-  benefitsMediaLabel: 'Carta publicada en el teléfono',
-  benefitsMediaAlt: 'Cliente consultando la carta digital ya publicada',
+  stepsMediaLabel: 'Constructor visual en el panel',
+  stepsMediaAlt:
+    'Editor visual del comercio con vista previa del menú, cambios sin publicar y Guardar y publicar',
+  benefitsMediaLabel: 'Constructor visual y carta en el dispositivo',
+  benefitsMediaAlt:
+    'Mockup del constructor visual en el portátil junto a la carta digital en el teléfono',
   ctaMediaLabel: 'Publicar la carta digital',
   ctaMediaAlt: 'Carta lista para publicarse con el mismo código QR',
   youtubeTitle: 'Demostración: constructor visual de la carta digital',
@@ -142,23 +159,14 @@ export const CONSTRUCTOR_VISUAL_STEPS = [
   {
     title: 'Abre el editor del comercio',
     body: 'En Diseño, entra al editor visual. La vista previa carga la plantilla y el menú de ese comercio.',
-    mediaHint: 'Acceso al editor visual desde Diseño',
-    image: null as string | null,
-    imageAlt: 'Botón Editor visual en la sección Diseño del panel',
   },
   {
     title: 'Ajusta estilo y carta',
     body: 'En Diseño cambias la imagen del local. En Contenido eliges el menú y editas categorías y productos. La vista previa se actualiza con cada cambio.',
-    mediaHint: 'Modos Diseño y Contenido',
-    image: null as string | null,
-    imageAlt: 'Vista previa del menú junto a los controles de estilo y de productos',
   },
   {
     title: 'Publica cuando ya te convence',
     body: 'Guardar y publicar pasa esa versión a la carta del código QR. Hasta ese momento, Restablecer descarta la prueba.',
-    mediaHint: 'Carta publicada en el teléfono',
-    image: null as string | null,
-    imageAlt: 'Carta digital publicada después de guardar',
   },
 ] as const;
 

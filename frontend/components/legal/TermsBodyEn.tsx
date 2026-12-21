@@ -154,6 +154,15 @@ export default function TermsBodyEn({ preciosHref }: TermsBodyProps) {
       </ul>
       <p>In serious cases, suspension may occur without prior notice.</p>
 
+      <h3 style={{ fontSize: '1rem', marginTop: '16px' }}>Trial drafts (no account)</h3>
+      <p>
+        AppMenuQR offers a visual builder trial that lets you edit a menu draft without signing up. That draft, including
+        any media uploaded during the trial, is kept on our servers for a maximum of <strong>2 days</strong> from
+        creation. If you do not register and verify your email within that period, the draft and its associated files may
+        be deleted automatically without further notice. After you complete registration and email verification, the
+        draft is migrated into your account (Free plan) and is no longer subject to this trial retention period.
+      </p>
+
       <h3 style={{ fontSize: '1rem', marginTop: '16px' }}>Inactive accounts</h3>
       <p>
         In order to keep the Platform efficient and avoid indefinite storage of accounts that are no longer used,
@@ -162,8 +171,9 @@ export default function TermsBodyEn({ preciosHref }: TermsBodyProps) {
       <ul>
         <li>
           Accounts registered with an email address that was never verified, and that therefore could not create any
-          content, may be deleted without prior notice once 7 days have passed since registration if the account was not
-          activated.
+          content (other than a possible linked trial draft pending verification), may be deleted without prior notice
+          once 7 days have passed since registration if the account was not activated. Any linked trial draft, if it
+          exists, is deleted after 2 days under the section above, even if the unverified-account window is longer.
         </li>
         <li>
           Activated accounts that have not created at least one venue with one menu and one product may be deleted after

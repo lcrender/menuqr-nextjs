@@ -15,6 +15,10 @@ import {
   readTemplateIntent,
   saveTemplateIntent,
 } from '../lib/template-selection-intent';
+import {
+  clearGuestDraftSession,
+  setGuestProTemplateBanner,
+} from '../lib/guest-draft';
 import { syncLandingRegionCookieFromUser } from '../lib/landing-region';
 import AuthLandingNav from '../components/AuthLandingNav';
 import { trackSignUp } from '../lib/analytics';
@@ -98,6 +102,8 @@ export default function Login({ initialIsRegister }: LoginPageProps) {
   const [pendingPlan, setPendingPlan] = useState<'starter' | 'pro' | 'premium' | null>(null);
   const [pendingBillingCycle, setPendingBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [templateIntentName, setTemplateIntentName] = useState<string | null>(null);
+  const [guestDraftId, setGuestDraftId] = useState<string | null>(null);
+  const [guestDraftToken, setGuestDraftToken] = useState<string | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [rememberCredentials, setRememberCredentials] = useState(false);
@@ -135,6 +141,16 @@ export default function Login({ initialIsRegister }: LoginPageProps) {
       setTemplateIntentName(stored.displayName);
     }
   }, [router.isReady, router.query.template]);
+
+  /** Borrador guest del constructor de prueba. */
+  useEffect(() => {
+    if (!router.isReady) return;
+    const id = typeof router.query.guestDraftId === 'string' ? router.query.guestDraftId.trim() : '';
+    const token =
+      typeof router.query.guestDraftToken === 'string' ? router.query.guestDraftToken.trim() : '';
+    setGuestDraftId(id || null);
+    setGuestDraftToken(token || null);
+  }, [router.isReady, router.query.guestDraftId, router.query.guestDraftToken]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -215,7 +231,28 @@ export default function Login({ initialIsRegister }: LoginPageProps) {
     setPendingBillingCycle(resolvedBilling as 'monthly' | 'yearly');
   }, [router.isReady, router.query]);
 
-  const navigateAfterAuth = async (authUser: any) => {
+  const navigateAfterGuestAdopt = (adopted: {
+    restaurantId?: string;
+    templateId?: string;
+    requiresProUpgrade?: boolean;
+  }) => {
+    clearGuestDraftSession();
+    const restaurantId = typeof adopted.restaurantId === 'string' ? adopted.restaurantId : '';
+    if (!restaurantId) {
+      router.push('/admin');
+      return;
+    }
+    if (adopted.requiresProUpgrade && typeof adopted.templateId === 'string') {
+      setGuestProTemplateBanner({ restaurantId, templateId: adopted.templateId });
+    }
+    router.push(`/admin/design/editor/${encodeURIComponent(restaurantId)}`);
+  };
+
+  const navigateAfterAuth = async (authUser: any, guestAdopted?: any) => {
+    if (guestAdopted?.restaurantId) {
+      navigateAfterGuestAdopt(guestAdopted);
+      return;
+    }
     // Si eligió plan pago en este flujo → checkout una vez; luego puede salir y usar Free.
     const planCheckout = pendingPlan;
     if (planCheckout) {
@@ -364,6 +401,9 @@ export default function Login({ initialIsRegister }: LoginPageProps) {
               ? Intl.DateTimeFormat().resolvedOptions().timeZone
               : undefined,
           ...(recaptchaToken ? { recaptchaToken } : {}),
+          ...(guestDraftId && guestDraftToken
+            ? { guestDraftId, guestDraftToken }
+            : {}),
         });
 
         trackSignUp({
@@ -375,21 +415,26 @@ export default function Login({ initialIsRegister }: LoginPageProps) {
 
         // Si el registro requiere verificación de email
         if (response.data.requiresEmailVerification) {
-          const target =
-            pendingPlan != null
-              ? `/verify-email-required?pendingPlan=${pendingPlan}&pendingBillingCycle=${pendingBillingCycle}`
-              : '/verify-email-required';
+          const qs = new URLSearchParams();
+          if (pendingPlan != null) {
+            qs.set('pendingPlan', pendingPlan);
+            qs.set('pendingBillingCycle', pendingBillingCycle);
+          }
+          if (guestDraftId) qs.set('guestDraft', '1');
+          const target = qs.toString()
+            ? `/verify-email-required?${qs.toString()}`
+            : '/verify-email-required';
           router.push(target);
           return;
         }
 
-        // Si no requiere verificación (no debería pasar, pero por si acaso)
+        // Si no requiere verificación (dev): adoptar borrador guest si vino en la respuesta.
         if (response.data.accessToken) {
           localStorage.setItem('accessToken', response.data.accessToken);
           localStorage.setItem('refreshToken', response.data.refreshToken);
           localStorage.setItem('user', JSON.stringify(response.data.user));
           syncLandingRegionCookieFromUser(response.data.user);
-          await navigateAfterAuth(response.data.user);
+          await navigateAfterAuth(response.data.user, response.data.guestDraftAdopted);
         }
       } else {
         // Login
@@ -524,6 +569,25 @@ export default function Login({ initialIsRegister }: LoginPageProps) {
                       ? t('authPages.login.subtitleRegister')
                       : t('authPages.login.subtitleLogin')}
                   </p>
+                  {guestDraftId ? (
+                    <p
+                      className="landing-auth-subtitle"
+                      style={{
+                        marginTop: '12px',
+                        padding: '12px 14px',
+                        background: '#fff7ed',
+                        border: '1px solid #fed7aa',
+                        borderRadius: '10px',
+                        color: '#9a3412',
+                        fontSize: '0.95rem',
+                      }}
+                    >
+                      {t(
+                        'authPages.login.guestDraftNotice',
+                        'Tu borrador de prueba se guardará en la cuenta al verificar el email. Si no lo hacés en 2 días, se elimina automáticamente.',
+                      )}
+                    </p>
+                  ) : null}
                   {templateIntentName ? (
                     <p
                       className="landing-auth-subtitle"

@@ -79,6 +79,9 @@ model User {
   accountCancelReasonDetail String? @map("account_cancel_reason_detail")
   accountReactivationToken String? @map("account_reactivation_token")
   accountReactivationExpiresAt DateTime? @map("account_reactivation_expires_at")
+  /// Borrador de invitado (GuestDraft) a adoptar tras verificar el email.
+  pendingGuestDraftId        String? @map("pending_guest_draft_id")
+  pendingGuestDraftTokenHash String? @map("pending_guest_draft_token_hash")
   createdAt               DateTime @default(now()) @map("created_at")
   updatedAt             DateTime @updatedAt @map("updated_at")
   deletedAt             DateTime? @map("deleted_at")
@@ -718,6 +721,24 @@ model PromoCodeReminderSend {
 
   @@unique([redemptionId, daysBefore])
   @@map("promo_code_reminder_sends")
+}
+
+/// Borrador de carta creado por un visitante sin cuenta (constructor visual público).
+model GuestDraft {
+  id            String    @id @default(cuid())
+  tokenHash     String    @map("token_hash")
+  templateId    String    @map("template_id") // API id e.g. beachBar
+  payload       Json
+  expiresAt     DateTime  @map("expires_at")
+  adoptedAt     DateTime? @map("adopted_at")
+  adoptedUserId String?   @map("adopted_user_id")
+  mediaBytes    Int       @default(0) @map("media_bytes")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([expiresAt])
+  @@index([adoptedAt])
+  @@map("guest_drafts")
 }
 
 // ========================================

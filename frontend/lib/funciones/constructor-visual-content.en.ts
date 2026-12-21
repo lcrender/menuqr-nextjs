@@ -7,13 +7,26 @@ export const CONSTRUCTOR_VISUAL_PATH = '/en/features/visual-builder' as const;
  * Replace with assets under /funciones/constructor-visual/ when available.
  */
 export const CONSTRUCTOR_VISUAL_MEDIA = {
-  heroYoutubeId: null as string | null,
-  heroPoster: null as string | null,
+  /** Hero YouTube: https://youtu.be/G82AEK4TLOg */
+  heroYoutubeId: 'G82AEK4TLOg' as string | null,
+  heroPoster: 'https://i.ytimg.com/vi/G82AEK4TLOg/hqdefault.jpg' as string | null,
   heroVisual: null as string | null,
+  /** Business style YouTube: https://youtu.be/yGtzrkROmZ4 */
+  designYoutubeId: 'yGtzrkROmZ4' as string | null,
+  designPoster: 'https://i.ytimg.com/vi/yGtzrkROmZ4/hqdefault.jpg' as string | null,
   designVisual: null as string | null,
+  /** Menu preview YouTube: https://youtu.be/wETvfvMngQI */
+  previewYoutubeId: 'wETvfvMngQI' as string | null,
+  previewPoster: 'https://i.ytimg.com/vi/wETvfvMngQI/hqdefault.jpg' as string | null,
   previewVisual: null as string | null,
+  /** Draft menu YouTube: https://youtu.be/n7O59AiYmLg */
+  contentYoutubeId: 'n7O59AiYmLg' as string | null,
+  contentPoster: 'https://i.ytimg.com/vi/n7O59AiYmLg/hqdefault.jpg' as string | null,
   contentVisual: null as string | null,
-  benefitsVisual: null as string | null,
+  /** Builder panel beside the 3 steps */
+  stepsVisual: '/funciones/constructor-visual/constructor-visual-admin.avif' as string | null,
+  /** Laptop + phone mockup in benefits */
+  benefitsVisual: '/funciones/constructor-visual/constructor-visual.avif' as string | null,
   ctaFinal: null as string | null,
 } as const;
 
@@ -25,11 +38,11 @@ export const CONSTRUCTOR_VISUAL_SEO = {
 
 export const CONSTRUCTOR_VISUAL_COPY = {
   breadcrumbCurrent: 'Visual builder',
-  ctaPrimary: 'Design my menu',
+  ctaPrimary: 'Build my menu',
   ctaSteps: 'Open the visual builder',
   seeHow: 'See how it works',
   heroNote: 'The published menu does not change until you save and publish.',
-  h1: 'Edit the style and the menu on the view guests will see',
+  h1: 'Edit the style and content of the menu on the view the guest will see on their device',
   lead: 'The visual builder opens the business’s real template. From there you change the design and, on the menu you pick, the products, prices, colors, and photos. Each adjustment shows up in that view while you work.',
   leadSecondary:
     'That view is a draft. Anyone who scans the QR code still sees the published menu until you click Save and publish. If the trial does not work, Reset returns to that version.',
@@ -43,7 +56,7 @@ export const CONSTRUCTOR_VISUAL_COPY = {
     'The preview uses the active template. You can view it at phone or tablet size and tap an element to open its setting.',
   previewP2:
     'While changes are unpublished, the table menu stays put. Save and publish is the step that updates it, with the same QR code.',
-  h2Content: 'The content belongs to the menu you are editing',
+  h2Content: 'Edit your menu as a draft and publish it when it is ready',
   contentIntro:
     'In Content mode you pick a menu, including one that is still a draft, and work on it in the same view:',
   contentOutro:
@@ -69,8 +82,12 @@ export const CONSTRUCTOR_VISUAL_COPY = {
   previewMediaAlt: 'Menu preview at phone size',
   contentMediaLabel: 'Editing a product',
   contentMediaAlt: 'Product with price, photo, and allergens next to the preview',
-  benefitsMediaLabel: 'Published menu on a phone',
-  benefitsMediaAlt: 'Guest reading the published digital menu',
+  stepsMediaLabel: 'Visual builder in the panel',
+  stepsMediaAlt:
+    'Business visual editor with menu preview, unpublished changes, and Save and publish',
+  benefitsMediaLabel: 'Visual builder and menu on the device',
+  benefitsMediaAlt:
+    'Mockup of the visual builder on a laptop next to the digital menu on a phone',
   ctaMediaLabel: 'Publish the digital menu',
   ctaMediaAlt: 'Menu ready to publish with the same QR code',
   youtubeTitle: 'Demo: digital menu visual builder',
@@ -143,23 +160,14 @@ export const CONSTRUCTOR_VISUAL_STEPS = [
   {
     title: 'Open the editor for the business',
     body: 'In Design, open the visual editor. The preview loads that business’s template and menu.',
-    mediaHint: 'Opening the visual editor from Design',
-    image: null as string | null,
-    imageAlt: 'Visual editor button in the Design section of the panel',
   },
   {
     title: 'Adjust style and menu',
     body: 'In Design you change the venue’s look. In Content you pick the menu and edit categories and products. The preview updates with each change.',
-    mediaHint: 'Design and Content modes',
-    image: null as string | null,
-    imageAlt: 'Menu preview next to style and product controls',
   },
   {
     title: 'Publish when it already looks right',
     body: 'Save and publish sends that version to the QR menu. Until then, Reset discards the trial.',
-    mediaHint: 'Published menu on a phone',
-    image: null as string | null,
-    imageAlt: 'Digital menu after saving and publishing',
   },
 ] as const;
 

@@ -27,6 +27,7 @@ import { SupportTicketsModule } from './support-tickets/support-tickets.module';
 import { PromoCodesModule } from './promo-codes/promo-codes.module';
 import { DashboardWelcomeModule } from './dashboard-welcome/dashboard-welcome.module';
 import { MenuPhotoImportModule } from './menu-photo-import/menu-photo-import.module';
+import { GuestDraftsModule } from './guest-drafts/guest-drafts.module';
 
 // Módulos comunes
 import { DatabaseModule } from './common/database/database.module';
@@ -119,6 +120,7 @@ import { PlanLimitsModule } from './common/plan-limits/plan-limits.module';
     PromoCodesModule,
     DashboardWelcomeModule,
     MenuPhotoImportModule,
+    GuestDraftsModule,
   ],
   controllers: [AppController],
   providers: [],

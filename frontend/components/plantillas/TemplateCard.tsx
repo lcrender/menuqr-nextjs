@@ -8,9 +8,10 @@ import styles from './Plantillas.module.css';
 
 export interface TemplateCardProps {
   template: MenuTemplateCatalogItem;
+  trialMode?: boolean;
 }
 
-export default function TemplateCard({ template }: TemplateCardProps) {
+export default function TemplateCard({ template, trialMode = false }: TemplateCardProps) {
   const { t } = useTranslation();
   const heroMockup = getPlantillaHeroMockupImage(template.slug);
   const imageSrc = heroMockup ?? template.imagen;
@@ -68,7 +69,7 @@ export default function TemplateCard({ template }: TemplateCardProps) {
           ))}
         </div>
         <div className={styles.cardCta}>
-          <TemplateCardActions catalogSlug={template.slug} />
+          <TemplateCardActions catalogSlug={template.slug} trialMode={trialMode} />
         </div>
       </div>
     </article>

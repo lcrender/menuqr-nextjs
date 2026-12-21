@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import api from '../lib/axios';
 import { consumeTemplateAfterAuth, getNavigationForConsumeResult } from '../lib/consume-template-after-auth';
+import { clearGuestDraftSession, setGuestProTemplateBanner } from '../lib/guest-draft';
 import Head from 'next/head';
 import LandingFooter from '../components/LandingFooter';
 import AuthLandingNav from '../components/AuthLandingNav';
@@ -96,8 +97,21 @@ export default function VerifyEmail() {
       const country =
         (typeof window !== 'undefined' && localStorage.getItem('pendingPricingCountry')) || null;
 
-      // Plan pago elegido en el registro → checkout (anual por defecto).
-      if (pendingPlan === 'starter' || pendingPlan === 'pro' || pendingPlan === 'premium') {
+      const guestAdopted = response.data?.guestDraftAdopted as
+        | { restaurantId?: string; templateId?: string; requiresProUpgrade?: boolean }
+        | undefined;
+
+      if (guestAdopted?.restaurantId) {
+        clearGuestDraftSession();
+        if (guestAdopted.requiresProUpgrade && guestAdopted.templateId) {
+          setGuestProTemplateBanner({
+            restaurantId: guestAdopted.restaurantId,
+            templateId: guestAdopted.templateId,
+          });
+        }
+        target = `/admin/design/editor/${encodeURIComponent(guestAdopted.restaurantId)}`;
+      } else if (pendingPlan === 'starter' || pendingPlan === 'pro' || pendingPlan === 'premium') {
+        // Plan pago elegido en el registro → checkout (anual por defecto).
         nextCheckoutHref = buildSubscriptionCheckoutHref({
           plan: pendingPlan,
           billing: pendingBillingCycle,

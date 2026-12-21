@@ -112,6 +112,24 @@ export class RegisterDto {
   recaptchaToken?: string;
 
   @ApiProperty({
+    description: 'ID del borrador de invitado (GuestDraft) a asociar a la cuenta nueva',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  guestDraftId?: string;
+
+  @ApiProperty({
+    description: 'Token del borrador de invitado (devuelto una sola vez al crearlo)',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(256)
+  guestDraftToken?: string;
+
+  @ApiProperty({
     description: 'Idioma preferido de la interfaz (es|en)',
     example: 'es',
     required: false,

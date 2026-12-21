@@ -10,22 +10,30 @@ import styles from './Plantillas.module.css';
 
 export interface TemplateCardActionsProps {
   catalogSlug: string;
+  /** Modo prueba del constructor: abre el editor guest en lugar del registro. */
+  trialMode?: boolean;
 }
 
-export default function TemplateCardActions({ catalogSlug }: TemplateCardActionsProps) {
+export default function TemplateCardActions({ catalogSlug, trialMode = false }: TemplateCardActionsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const previewHref = `/preview/${encodeURIComponent(catalogSlugToPreviewTemplateId(catalogSlug))}`;
+  const previewId = catalogSlugToPreviewTemplateId(catalogSlug);
+  const previewHref = `/preview/${encodeURIComponent(previewId)}`;
+  const trialHref = `/probar-constructor/${encodeURIComponent(previewId)}`;
 
   const handleUseTemplate = useCallback(async () => {
+    if (trialMode) {
+      await router.push(trialHref);
+      return;
+    }
     setBusy(true);
     try {
       await navigateUseTemplateByCatalogSlug(router, catalogSlug);
     } finally {
       setBusy(false);
     }
-  }, [catalogSlug, router]);
+  }, [catalogSlug, router, trialHref, trialMode]);
 
   return (
     <div className={styles.cardCtaRow}>
@@ -38,7 +46,11 @@ export default function TemplateCardActions({ catalogSlug }: TemplateCardActions
         onClick={() => void handleUseTemplate()}
         disabled={busy}
       >
-        {busy ? t('templatesCatalog.card.processing') : t('templatesCatalog.card.use')}
+        {busy
+          ? t('templatesCatalog.card.processing')
+          : trialMode
+            ? t('templatesCatalog.card.try', 'Probar plantilla')
+            : t('templatesCatalog.card.use')}
       </button>
     </div>
   );

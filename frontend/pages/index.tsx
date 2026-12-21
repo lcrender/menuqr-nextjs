@@ -8,6 +8,7 @@ import {
   setLandingRegionCookie,
   type LandingRegion,
 } from '../lib/landing-region';
+import { isAuthenticatedUser } from '../lib/template-use-flow';
 
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
@@ -50,6 +51,10 @@ export default function HomeRedirect() {
   const router = useRouter();
 
   useEffect(() => {
+    if (isAuthenticatedUser()) {
+      void router.replace('/admin');
+      return;
+    }
     const region = detectRegionClient();
     setLandingRegionCookie(region);
     void router.replace(landingHomePath(region));

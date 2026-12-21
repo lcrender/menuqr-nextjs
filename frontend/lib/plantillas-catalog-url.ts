@@ -28,6 +28,18 @@ export function plantillasCatalogPath(locale: PlantillasCatalogLocale): string {
   return locale === 'en' ? PLANTILLAS_CATALOG_PATH_EN : PLANTILLAS_CATALOG_PATH_ES;
 }
 
+/** Catálogo en modo prueba del constructor visual (todas las plantillas, incl. Pro). */
+export function plantillasCatalogTrialPath(locale: PlantillasCatalogLocale): string {
+  return `${plantillasCatalogPath(locale)}?probar=1`;
+}
+
+export function isPlantillasCatalogTrialQuery(query: Record<string, unknown> | undefined): boolean {
+  if (!query) return false;
+  const raw = query.probar;
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === '1' || value === 'true' || value === true;
+}
+
 export function plantillasCatalogPathForRegion(region: LandingRegion | null | undefined): string {
   return region === 'EN' ? PLANTILLAS_CATALOG_PATH_EN : PLANTILLAS_CATALOG_PATH_ES;
 }

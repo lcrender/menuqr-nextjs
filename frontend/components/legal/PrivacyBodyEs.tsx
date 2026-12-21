@@ -80,6 +80,12 @@ export default function PrivacyBodyEs({ preciosHref }: PrivacyBodyProps) {
         <li>resolver posibles disputas</li>
       </ul>
       <p>
+        Los borradores del constructor visual de prueba (sin cuenta verificada), incluidos textos e imágenes subidas
+        durante la prueba, se conservan como máximo <strong>2 días</strong> y luego pueden eliminarse automáticamente si
+        no se completa el registro y la verificación del correo. Tras la adopción en una cuenta, rigen los plazos de
+        conservación de la cuenta y del servicio contratado.
+      </p>
+      <p>
         Los usuarios pueden solicitar la eliminación de su cuenta y de sus datos personales en cualquier momento.
       </p>
 

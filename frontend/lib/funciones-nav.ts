@@ -23,6 +23,8 @@ export type FuncionesSection = {
   enSlug: string;
   /** Título corto para el dropdown del nav */
   navLabel: FuncionesCopyMap<string>;
+  /** Etiqueta opcional en el nav (p. ej. Novedad / New) */
+  navBadge?: FuncionesCopyMap<string>;
   /** H1 de la página de detalle / H2 en el índice */
   title: FuncionesCopyMap<string>;
   /** Texto del botón CTA en el índice */
@@ -66,6 +68,65 @@ export const FUNCIONES_LEGACY_REDIRECTS: Record<string, FuncionesSlug> = {
 };
 
 export const FUNCIONES_SECTIONS: FuncionesSection[] = [
+  {
+    slug: 'constructor-visual',
+    enSlug: 'visual-builder',
+    navLabel: {
+      AR: 'Constructor visual',
+      ES: 'Constructor visual',
+      EN: 'Visual builder',
+    },
+    navBadge: {
+      AR: 'Novedad',
+      ES: 'Novedad',
+      EN: 'New',
+    },
+    title: {
+      AR: 'Constructor visual: editá el estilo y el contenido del menú sobre la vista que verá el cliente',
+      ES: 'Constructor visual: edita el estilo y el contenido de la carta sobre la vista que verá el cliente',
+      EN: 'Visual builder: edit the style and content of the menu on the view guests will see',
+    },
+    ctaLabel: {
+      AR: 'Construir mi menú',
+      ES: 'Construir mi menú',
+      EN: 'Build my menu',
+    },
+    metaTitle: {
+      AR: 'Constructor visual de menú digital | Editá y publicá cuando esté listo',
+      ES: 'Constructor visual de carta digital | Edita y publica cuando esté lista',
+      EN: 'Digital Menu Visual Builder | Edit, Then Publish',
+    },
+    metaDescription: {
+      AR: 'Editá el estilo del comercio y la carta del menú sobre una vista previa real. Los clientes no ven los cambios hasta que guardás y publicás, y el código QR sigue igual.',
+      ES: 'Edita el estilo del comercio y la carta del menú sobre una vista previa real. Los clientes no ven los cambios hasta que guardas y publicas, y el código QR sigue igual.',
+      EN: 'Edit the business style and the menu on a real preview. Guests do not see the changes until you save and publish, and the QR code stays the same.',
+    },
+    lead: {
+      AR: 'Abrís la plantilla real y editás el estilo del comercio y los platos del menú. La carta publicada no cambia hasta que guardás y publicás.',
+      ES: 'Abres la plantilla real y editas el estilo del comercio y los platos del menú. La carta publicada no cambia hasta que guardas y publicas.',
+      EN: 'Open the real template and edit the business style and the menu’s dishes. The published menu does not change until you save and publish.',
+    },
+    bullets: {
+      AR: [
+        'Modo Diseño: plantilla, colores y tipografía del comercio.',
+        'Modo Contenido: precios, fotos, alérgenos y orden de los platos.',
+        'La vista previa se actualiza con cada cambio.',
+        'La carta pública espera a Guardar y publicar.',
+      ],
+      ES: [
+        'Modo Diseño: plantilla, colores y tipografía del comercio.',
+        'Modo Contenido: precios, fotos, alérgenos y orden de los platos.',
+        'La vista previa se actualiza con cada cambio.',
+        'La carta pública espera a Guardar y publicar.',
+      ],
+      EN: [
+        'Design mode: template, colors, and type for the business.',
+        'Content mode: prices, photos, allergens, and dish order.',
+        'The preview updates with each change.',
+        'The public menu waits for Save and publish.',
+      ],
+    },
+  },
   {
     slug: 'menu-qr-dinamico',
     enSlug: 'dynamic-qr-menu',
@@ -389,61 +450,7 @@ export const FUNCIONES_SECTIONS: FuncionesSection[] = [
         'The public menu updates in real time.',
       ],
     },
-  },
-  {
-    slug: 'constructor-visual',
-    enSlug: 'visual-builder',
-    navLabel: {
-      AR: 'Constructor visual',
-      ES: 'Constructor visual',
-      EN: 'Visual builder',
-    },
-    title: {
-      AR: 'Editá el estilo y el menú sobre la vista que verá el cliente',
-      ES: 'Edita el estilo y la carta sobre la vista que verá el cliente',
-      EN: 'Edit the style and the menu on the view guests will see',
-    },
-    ctaLabel: {
-      AR: 'Diseñar mi menú',
-      ES: 'Diseñar mi carta',
-      EN: 'Design my menu',
-    },
-    metaTitle: {
-      AR: 'Constructor visual de menú digital | Editá y publicá cuando esté listo',
-      ES: 'Constructor visual de carta digital | Edita y publica cuando esté lista',
-      EN: 'Digital Menu Visual Builder | Edit, Then Publish',
-    },
-    metaDescription: {
-      AR: 'Editá el estilo del comercio y la carta del menú sobre una vista previa real. Los clientes no ven los cambios hasta que guardás y publicás, y el código QR sigue igual.',
-      ES: 'Edita el estilo del comercio y la carta del menú sobre una vista previa real. Los clientes no ven los cambios hasta que guardas y publicas, y el código QR sigue igual.',
-      EN: 'Edit the business style and the menu on a real preview. Guests do not see the changes until you save and publish, and the QR code stays the same.',
-    },
-    lead: {
-      AR: 'Abrís la plantilla real y editás el estilo del comercio y los platos del menú. La carta publicada no cambia hasta que guardás y publicás.',
-      ES: 'Abres la plantilla real y editas el estilo del comercio y los platos del menú. La carta publicada no cambia hasta que guardas y publicas.',
-      EN: 'Open the real template and edit the business style and the menu’s dishes. The published menu does not change until you save and publish.',
-    },
-    bullets: {
-      AR: [
-        'Modo Diseño: plantilla, colores y tipografía del comercio.',
-        'Modo Contenido: precios, fotos, alérgenos y orden de los platos.',
-        'La vista previa se actualiza con cada cambio.',
-        'La carta pública espera a Guardar y publicar.',
-      ],
-      ES: [
-        'Modo Diseño: plantilla, colores y tipografía del comercio.',
-        'Modo Contenido: precios, fotos, alérgenos y orden de los platos.',
-        'La vista previa se actualiza con cada cambio.',
-        'La carta pública espera a Guardar y publicar.',
-      ],
-      EN: [
-        'Design mode: template, colors, and type for the business.',
-        'Content mode: prices, photos, allergens, and dish order.',
-        'The preview updates with each change.',
-        'The public menu waits for Save and publish.',
-      ],
-    },
-  },
+  }
 ];
 
 export const FUNCIONES_SLUGS = FUNCIONES_SECTIONS.map((s) => s.slug);
