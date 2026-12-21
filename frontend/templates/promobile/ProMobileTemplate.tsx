@@ -10,10 +10,13 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 import { templateFontScale, templateFontScaleStyle } from '../../lib/template-font-scale';
 
 interface ProMobileTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -251,10 +254,16 @@ const ProMobileTemplate: React.FC<ProMobileTemplateProps> = ({
         }
         .template-pro-mobile .pro-mobile-header {
           display: flex;
-          align-items: flex-start;
-          gap: 16px;
-          padding: 20px 14px 16px;
-          max-width: 100%;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          gap: 20px;
+          width: min(900px, 100%);
+          max-width: 900px;
+          margin-left: auto;
+          margin-right: auto;
+          padding: 28px 24px 20px;
           box-sizing: border-box;
           min-width: 0;
         }
@@ -263,10 +272,15 @@ const ProMobileTemplate: React.FC<ProMobileTemplateProps> = ({
           align-items: center;
           text-align: center;
         }
+        .template-pro-mobile .pro-mobile-logo {
+          margin: 0 auto;
+        }
         .template-pro-mobile .pro-mobile-header-body {
-          flex: 1;
+          flex: none;
+          width: 100%;
+          max-width: 640px;
           min-width: 0;
-          max-width: 100%;
+          text-align: center;
           overflow-wrap: anywhere;
           word-break: break-word;
         }
@@ -284,11 +298,12 @@ const ProMobileTemplate: React.FC<ProMobileTemplateProps> = ({
           text-align: center;
         }
         .template-pro-mobile .pro-mobile-title {
-          font-size: calc(1.45rem * var(--tpl-scale-name, 1));
+          font-size: calc(2rem * var(--tpl-scale-name, 1));
           font-weight: 700;
           margin: 0 0 8px;
           color: ${titleColor};
           line-height: 1.2;
+          text-align: center;
           max-width: 100%;
           overflow-wrap: anywhere;
         }
@@ -297,6 +312,7 @@ const ProMobileTemplate: React.FC<ProMobileTemplateProps> = ({
           line-height: 1.55;
           color: ${descColor};
           margin: 0;
+          text-align: center;
           max-width: 100%;
           overflow-wrap: anywhere;
         }
@@ -549,21 +565,23 @@ const ProMobileTemplate: React.FC<ProMobileTemplateProps> = ({
               )}
             </div>
           </div>
-          <div
-            style={{
-              marginTop: '20px',
-              paddingTop: '14px',
-              borderTop: '1px solid rgba(255,255,255,0.25)',
-              textAlign: 'center',
-              fontSize: '0.75rem',
-              opacity: 0.9,
-            }}
-          >
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: 'white', textDecoration: 'underline' }}>
-              appmenuqr.com
-            </a>
-          </div>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <div
+              style={{
+                marginTop: '20px',
+                paddingTop: '14px',
+                borderTop: '1px solid rgba(255,255,255,0.25)',
+                textAlign: 'center',
+                fontSize: '0.75rem',
+                opacity: 0.9,
+              }}
+            >
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: 'white', textDecoration: 'underline' }}>
+                appmenuqr.com
+              </a>
+            </div>
+          )}
         </div>
       </footer>
     </div>

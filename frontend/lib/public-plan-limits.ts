@@ -133,10 +133,12 @@ export function formatRestaurantsLine(limit: number): string {
 
 export function formatMenusLine(limit: number): string {
   if (limit === -1) return 'Menús ilimitados';
+  if (limit === 1) return '1 menú';
   return `Hasta ${limit} menús`;
 }
 
 export function formatProductsLine(limit: number): string {
   if (limit === -1) return 'Productos ilimitados';
+  if (limit === 1) return '1 producto';
   return `Hasta ${limit} productos`;
 }

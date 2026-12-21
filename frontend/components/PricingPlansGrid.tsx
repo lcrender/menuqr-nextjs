@@ -7,7 +7,6 @@ import {
   fetchPublicPlanLimits,
 } from '../lib/public-plan-limits';
 import { appendPromoToCheckoutUrl } from '../lib/promo-query';
-import { buildPremiumInquiryUrl } from '../lib/premium-inquiry-url';
 import { resolveLandingHomeHref } from '../lib/landing-region';
 import { buildSubscriptionCheckoutHref, normalizePricingCountryParam } from '../lib/subscription-checkout-url';
 import {
@@ -166,6 +165,10 @@ function FreeFeaturesList({
         <span className="landing-pricing-check">✓</span>
         <span>{ui.downloadableQr}</span>
       </li>
+      <li className="landing-pricing-feature landing-pricing-muted">
+        <span aria-hidden="true">•</span>
+        <span>{ui.freeBrandingFooter}</span>
+      </li>
     </ul>
   );
 }
@@ -185,6 +188,8 @@ interface PricingPlansGridProps {
   landingPlanTaglines?: boolean;
   /** Idioma de la UI de la grilla (precios USD/PayPal en `en`). */
   locale?: PricingUiLocale;
+  /** Límites públicos cargados en SSR (Super Admin). Si faltan, se usan los valores por defecto y se refrescan en cliente. */
+  initialPlanLimits?: typeof DEFAULT_PUBLIC_PLAN_LIMITS | null;
 }
 
 export default function PricingPlansGrid({
@@ -195,6 +200,7 @@ export default function PricingPlansGrid({
   promoCode,
   landingPlanTaglines = false,
   locale = 'es',
+  initialPlanLimits = null,
 }: PricingPlansGridProps) {
   const router = useRouter();
   const ui = getPricingPlansUiCopy(locale);
@@ -209,7 +215,11 @@ export default function PricingPlansGrid({
   const paymentProvider = pricingData?.paymentProvider ?? 'paypal';
   const isMercadoPago = paymentProvider === 'mercadopago';
 
-  const [lim, setLim] = useState(DEFAULT_PUBLIC_PLAN_LIMITS);
+  const [lim, setLim] = useState(initialPlanLimits ?? DEFAULT_PUBLIC_PLAN_LIMITS);
+
+  useEffect(() => {
+    if (initialPlanLimits) setLim(initialPlanLimits);
+  }, [initialPlanLimits]);
 
   useEffect(() => {
     let cancelled = false;
@@ -491,6 +501,10 @@ export default function PricingPlansGrid({
             <span className="landing-pricing-check">✓</span>
             <span>{ui.downloadableQr}</span>
           </li>
+          <li className="landing-pricing-feature landing-pricing-feature-highlight">
+            <span className="landing-pricing-check">✓</span>
+            <span>{ui.noAppMenuQrBranding}</span>
+          </li>
         </ul>
         <button
           type="button"
@@ -554,11 +568,11 @@ export default function PricingPlansGrid({
             <span>
               {locale === 'en' ? (
                 <>
-                  <strong>Pro</strong> templates
+                  <strong>Pro</strong> templates and custom design
                 </>
               ) : (
                 <>
-                  Plantillas <strong>Pro</strong>
+                  Plantillas <strong>Pro</strong> y diseño personalizado
                 </>
               )}
             </span>
@@ -580,6 +594,10 @@ export default function PricingPlansGrid({
           <li className="landing-pricing-feature">
             <span className="landing-pricing-check">✓</span>
             <span>{ui.downloadableQr}</span>
+          </li>
+          <li className="landing-pricing-feature landing-pricing-feature-highlight">
+            <span className="landing-pricing-check">✓</span>
+            <span>{ui.noAppMenuQrBranding}</span>
           </li>
         </ul>
         <button
@@ -610,46 +628,22 @@ export default function PricingPlansGrid({
 
       {isLanding ? (
         <div className="landing-pricing-extras">
-          <div className="landing-pricing-custom-card">
+          <div id="te-la-armamos" className="landing-pricing-custom-card landing-pricing-setup-card">
             <div className="landing-pricing-custom-copy">
               <h3 className="landing-pricing-custom-title">{ui.customTitle}</h3>
               <p className="landing-pricing-custom-body">{ui.customBody}</p>
+              <p className="landing-pricing-setup-price">
+                <strong>{ui.setupWhatsappPrice}</strong>
+              </p>
             </div>
-            <Link
-              href={buildPremiumInquiryUrl('precios')}
-              className="landing-btn-secondary landing-pricing-custom-cta"
+            <a
+              href="https://wa.me/5491135068709?text=Hola!%20Quiero%20que%20me%20armen%20la%20carta%20digital%20para%20mi%20local.%20Te%20paso%20mi%20men%C3%BA%20actual:"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="landing-btn-primary landing-pricing-custom-cta landing-pricing-whatsapp-cta"
             >
-              {ui.customCta}
-            </Link>
-          </div>
-
-          <div className="landing-pricing-programs">
-            <article className="landing-pricing-program-card">
-              <h3 className="landing-pricing-program-title">{ui.affiliateTitle}</h3>
-              <p className="landing-pricing-program-lead">{ui.affiliateLead}</p>
-              <ul className="landing-pricing-program-list">
-                {ui.affiliateBullets.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <Link href="/afiliados" className="landing-btn-secondary landing-pricing-program-cta">
-                {ui.affiliateCta}
-              </Link>
-            </article>
-
-            <article className="landing-pricing-program-card">
-              <h3 className="landing-pricing-program-title">{ui.partnerTitle}</h3>
-              <p className="landing-pricing-program-subtitle">{ui.partnerSubtitle}</p>
-              <p className="landing-pricing-program-lead">{ui.partnerBody}</p>
-              <ul className="landing-pricing-program-list">
-                {ui.partnerBullets.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <Link href="/partners" className="landing-btn-secondary landing-pricing-program-cta">
-                {ui.partnerCta}
-              </Link>
-            </article>
+              {ui.setupWhatsappCta}
+            </a>
           </div>
         </div>
       ) : null}

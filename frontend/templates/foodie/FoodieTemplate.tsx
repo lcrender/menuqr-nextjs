@@ -11,9 +11,12 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 
 interface FoodieTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -561,10 +564,12 @@ const FoodieTemplate: React.FC<FoodieTemplateProps> = ({
               )}
             </div>
           </div>
-          <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.25)', textAlign: 'center', fontSize: '0.8rem', opacity: 0.9 }}>
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: 'white', textDecoration: 'underline' }}>appmenuqr.com</a>
-          </div>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.25)', textAlign: 'center', fontSize: '0.8rem', opacity: 0.9 }}>
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: 'white', textDecoration: 'underline' }}>appmenuqr.com</a>
+            </div>
+          )}
         </div>
       </footer>
     </div>

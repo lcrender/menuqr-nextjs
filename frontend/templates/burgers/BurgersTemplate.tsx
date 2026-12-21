@@ -10,12 +10,15 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 import { resolveBurgersBackgroundImage } from '../../lib/burgers-template';
 import { preferredImageSrc } from '../../lib/optimized-image';
 import { templateFontScaleStyle } from '../../lib/template-font-scale';
 
 interface BurgersTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -684,10 +687,12 @@ const BurgersTemplate: React.FC<BurgersTemplateProps> = ({
               )}
             </div>
           </div>
-          <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.25)', textAlign: 'center', fontSize: '0.8rem', opacity: 0.9 }}>
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: 'white', textDecoration: 'underline' }}>appmenuqr.com</a>
-          </div>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.25)', textAlign: 'center', fontSize: '0.8rem', opacity: 0.9 }}>
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: 'white', textDecoration: 'underline' }}>appmenuqr.com</a>
+            </div>
+          )}
         </div>
       </footer>
       </div>

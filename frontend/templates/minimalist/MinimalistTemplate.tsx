@@ -11,9 +11,12 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 
 interface MinimalistTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -362,10 +365,12 @@ const MinimalistTemplate: React.FC<MinimalistTemplateProps> = ({
               )}
             </div>
           </div>
-          <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(0,0,0,0.1)', textAlign: 'center', fontSize: '0.8rem', color: '#666' }}>
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: '#666', textDecoration: 'underline' }}>appmenuqr.com</a>
-          </div>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(0,0,0,0.1)', textAlign: 'center', fontSize: '0.8rem', color: '#666' }}>
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: '#666', textDecoration: 'underline' }}>appmenuqr.com</a>
+            </div>
+          )}
         </div>
       </footer>
     </div>

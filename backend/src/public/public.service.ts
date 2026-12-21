@@ -226,6 +226,12 @@ export class PublicService {
         primaryColor: restaurant.primaryColor || '#007bff',
         secondaryColor: restaurant.secondaryColor || '#0056b3',
         templateConfig: restaurant.templateConfig ?? {},
+        // Pie "Menú creado con appmenuqr.com": solo en el plan Free.
+        showAppMenuQrBranding:
+          String(restaurant.tenantPlan || 'free')
+            .trim()
+            .toLowerCase()
+            .replace(/[\s-]+/g, '_') === 'free',
       };
     } catch (error) {
       this.logger.error(`Error obteniendo comercio por slug "${slug}":`, error);

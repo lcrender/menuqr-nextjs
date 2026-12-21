@@ -99,6 +99,31 @@ export default function LandingFooter() {
             </ul>
           </nav>
 
+          <nav className="landing-footer-col landing-footer-contact" aria-label={region === 'EN' ? 'Contact' : 'Contacto'}>
+            <h3 className="landing-footer-heading">{region === 'EN' ? 'Contact' : 'Contacto'}</h3>
+            <ul className="landing-footer-list">
+              <li>
+                <a
+                  href="https://wa.me/5491135068709"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="landing-footer-link"
+                >
+                  WhatsApp: +54 9 11 35068709
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://instagram.com/appmenuqr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="landing-footer-link"
+                >
+                  Instagram: @appmenuqr
+                </a>
+              </li>
+            </ul>
+          </nav>
           <nav className="landing-footer-col" aria-label={t('systemPages.footer.legal')}>
             <h3 className="landing-footer-heading">{t('systemPages.footer.legal')}</h3>
             <ul className="landing-footer-list">

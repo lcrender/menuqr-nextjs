@@ -267,15 +267,15 @@ export const HOME_LANDING_ES: HomeLandingCopy = {
 export const HOME_LANDING_AR: HomeLandingCopy = {
   region: 'AR',
   pricingCountry: 'AR',
-  pageTitle: 'Menú QR para restaurantes | Carta digital en minutos | AppMenuQR',
+  pageTitle: 'AppMenuQR | Carta digital con QR para bares y restaurantes',
   pageDescription:
-    'Creá tu menú QR restaurante en minutos. Carta digital desde el celular, sin apps. Precios en pesos argentinos. Ideal para bares, cafeterías y restaurantes.',
+    'Creá tu menú digital con QR en minutos y actualizá precios y stock desde el celular. Empezá gratis o te cargamos la carta completa por vos.',
   hero: {
-    h1: 'Menú QR para tu restaurante,',
-    h1Highlight: 'listo en minutos',
+    h1: 'Tu carta digital con QR, lista en minutos y fácil de leer en el celular.',
+    h1Highlight: '',
     heroLead:
-      'Publicá un menú digital que tus clientes abren escaneando un QR desde el celular. Sin instalaciones ni vueltas: cargás platos, generás el código y mejorás la experiencia en sala. Pensado para locales en Argentina.',
-    ctaLabel: 'Crear mi menú QR',
+      'Dejá atrás los PDF incómodos. Cambiá precios, platos y stock desde tu teléfono al instante, sin volver a imprimir.',
+    ctaLabel: 'Creá tu carta gratis',
     heroMockupImage: SEO_LANDING_HERO_MOCKUP_IMAGE,
     bullets: [
       'Menú QR gratis',

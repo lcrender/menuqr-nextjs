@@ -100,6 +100,7 @@ interface Restaurant {
   secondaryColor?: string;
   templateConfig?: Record<string, unknown>;
   tenantPlan?: string;
+  showAppMenuQrBranding?: boolean;
 }
 
 interface MenuSection {
@@ -338,6 +339,7 @@ export default function RestaurantPage({
           secondaryColor: data.secondaryColor || '#0056b3',
           templateConfig: data.templateConfig ?? undefined,
           tenantPlan: data.tenantPlan,
+          ...(typeof data.showAppMenuQrBranding === 'boolean' ? { showAppMenuQrBranding: data.showAppMenuQrBranding } : {}),
         });
         
         // Ordenar menús por sort (si existe) o mantener el orden del backend

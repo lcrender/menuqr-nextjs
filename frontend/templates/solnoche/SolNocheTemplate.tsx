@@ -9,6 +9,7 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 import {
   resolveSolNocheCoverUrl,
   resolveSolNocheIsDark,
@@ -30,6 +31,8 @@ interface SolNocheMenuItem {
 
 interface SolNocheTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -555,12 +558,14 @@ const SolNocheTemplate: React.FC<SolNocheTemplateProps> = ({
               ) : null}
             </div>
           </div>
-          <p className="sol-noche-footer-credit">
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR}>
-              appmenuqr.com
-            </a>
-          </p>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <p className="sol-noche-footer-credit">
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR}>
+                appmenuqr.com
+              </a>
+            </p>
+          )}
         </footer>
       </div>
     </div>

@@ -10,9 +10,11 @@ type Props = {
     plantillasQrAria?: string;
   };
   onCta: () => void;
+  /** CTA secundario opcional (p. ej. enlace a la sección "Te la armamos nosotros"). */
+  secondaryCta?: { label: string; href: string } | undefined;
 };
 
-export default function SeoLandingHeroSplit({ config, onCta }: Props) {
+export default function SeoLandingHeroSplit({ config, onCta, secondaryCta }: Props) {
   const mockupSrc = config.heroMockupImage;
   const bullets = config.bullets?.length ? config.bullets : [...SEO_LANDING_HERO_BULLETS];
 
@@ -51,6 +53,14 @@ export default function SeoLandingHeroSplit({ config, onCta }: Props) {
                       <button type="button" onClick={onCta} className="landing-btn-primary landing-btn-large">
                         {config.ctaLabel}
                       </button>
+                        {secondaryCta ? (
+                          <a
+                            href={secondaryCta.href}
+                            className="landing-btn-secondary landing-btn-large landing-hero-secondary-cta"
+                          >
+                            {secondaryCta.label}
+                          </a>
+                        ) : null}
                     </div>
                     <p className="landing-hero-note landing-hero-note--split">
                       {bullets.map((item) => (

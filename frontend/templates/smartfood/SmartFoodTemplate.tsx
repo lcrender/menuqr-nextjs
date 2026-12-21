@@ -13,10 +13,13 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 import { templateFontScaleStyle } from '../../lib/template-font-scale';
 
 interface SmartFoodTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -431,22 +434,24 @@ const SmartFoodTemplate: React.FC<SmartFoodTemplateProps> = ({
               ) : null}
             </div>
           </div>
-          <div
-            style={{
-              marginTop: '16px',
-              paddingTop: '12px',
-              paddingBottom: 0,
-              borderTop: '1px solid rgba(0,0,0,0.1)',
-              textAlign: 'center',
-              fontSize: '0.8rem',
-              color: '#666',
-            }}
-          >
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: '#666', textDecoration: 'underline' }}>
-              appmenuqr.com
-            </a>
-          </div>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <div
+              style={{
+                marginTop: '16px',
+                paddingTop: '12px',
+                paddingBottom: 0,
+                borderTop: '1px solid rgba(0,0,0,0.1)',
+                textAlign: 'center',
+                fontSize: '0.8rem',
+                color: '#666',
+              }}
+            >
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR} style={{ color: '#666', textDecoration: 'underline' }}>
+                appmenuqr.com
+              </a>
+            </div>
+          )}
         </div>
       </footer>
     </div>

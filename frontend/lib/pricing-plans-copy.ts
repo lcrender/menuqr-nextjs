@@ -30,6 +30,8 @@ export type PricingPlansUiCopy = {
   emailSupport: string;
   prioritySupport: string;
   downloadableQr: string;
+  freeBrandingFooter: string;
+  noAppMenuQrBranding: string;
   productPhotos: string;
   proTemplates: string;
   startFree: string;
@@ -68,6 +70,8 @@ export type PricingPlansUiCopy = {
   partnerCta: string;
   restaurants: (n: number) => string;
   menus: (n: number) => string;
+  setupWhatsappPrice: string;
+  setupWhatsappCta: string;
   products: (n: number) => string;
 };
 
@@ -80,12 +84,12 @@ const ES: PricingPlansUiCopy = {
   perYear: '/año',
   discount: 'descuento',
   trialNote: (days) => `${days} días gratis, después se cobra el plan`,
-  freeLead: 'Para probar tu carta digital',
+  freeLead: 'Ideal para empezar a usar tu carta hoy.',
   freeNoteTagline: 'Ideal para configurar tu menú digital y código QR sin compromiso inicial.',
   freeNoteShort: 'Empeza gratis,\nmejora cuando quieras.',
   paidSubheading: 'Más capacidad para tu carta digital',
-  starterTagline: 'Más productos y control para tu carta digital en crecimiento.',
-  proTagline: 'Fotos, idiomas y plantillas Pro para un menú digital más completo.',
+  starterTagline: 'Para bares y restaurantes con carta completa.',
+  proTagline: 'Para locales con varias cartas, horarios o turistas.',
   noProductPhotos: 'Sin fotos de productos',
   allergens: 'Alérgenos',
   disableProducts: 'Desactivar productos',
@@ -99,11 +103,13 @@ const ES: PricingPlansUiCopy = {
   threeLanguages: '3 idiomas',
   support: 'Soporte',
   emailSupport: 'Soporte email',
-  prioritySupport: 'Soporte prioritario',
+  prioritySupport: 'Soporte prioritario por WhatsApp',
   downloadableQr: 'QR descargable',
+  freeBrandingFooter: 'Incluye pie «Menú creado con appmenuqr.com»',
+  noAppMenuQrBranding: 'Sin marca de AppMenuQR',
   productPhotos: 'Fotos de productos',
   proTemplates: 'Plantillas Pro',
-  startFree: 'Empezar con Free',
+  startFree: 'Empezar gratis',
   chooseStarter: 'Elegir Starter',
   chooseStarterYearly: 'Elegir Starter (anual)',
   choosePro: 'Elegir Pro',
@@ -126,10 +132,12 @@ const ES: PricingPlansUiCopy = {
   consultPlan: 'Consultar plan',
   securePaymentsMp: 'Pagos seguros con',
   securePaymentsPaypal: 'Pagos seguros con',
-  customTitle: '¿Necesitás algo más personalizado?',
+  customTitle: '¿No tenés tiempo para cargar tu carta? Lo hacemos por vos.',
   customBody:
-    'Podemos ayudarte con el diseño, la configuración inicial, la carga de productos y adaptaciones específicas para tu negocio.',
-  customCta: 'Consultar',
+    'Nos mandás tu menú actual (PDF, foto o Word) y en 48 hs te lo devolvemos cargado, diseñado con la estética de tu local y con el QR listo para imprimir.',
+  customCta: 'Pedir mi carta por WhatsApp',
+  setupWhatsappPrice: 'Consultar por WhatsApp',
+  setupWhatsappCta: 'Pedir mi carta por WhatsApp',
   affiliateTitle: 'Afiliados',
   affiliateLead:
     'Recomendá AppMenuQR y recibí una comisión recurrente del 25% por las suscripciones de los clientes que refieras.',
@@ -154,8 +162,8 @@ const ES: PricingPlansUiCopy = {
   ],
   partnerCta: 'Quiero ser Partner',
   restaurants: (n) => (n === 1 ? '1 comercio' : `${n} comercios`),
-  menus: (n) => (n === -1 ? 'Menús ilimitados' : `Hasta ${n} menús`),
-  products: (n) => (n === -1 ? 'Productos ilimitados' : `Hasta ${n} productos`),
+  menus: (n) => (n === -1 ? 'Menús ilimitados' : n === 1 ? '1 menú' : `Hasta ${n} menús`),
+  products: (n) => (n === -1 ? 'Productos ilimitados' : n === 1 ? '1 producto' : `Hasta ${n} productos`),
 };
 
 const EN: PricingPlansUiCopy = {
@@ -167,12 +175,12 @@ const EN: PricingPlansUiCopy = {
   perYear: '/yr',
   discount: 'off',
   trialNote: (days) => `${days}-day free trial, then the plan is charged`,
-  freeLead: 'Try your digital menu',
+  freeLead: 'Ideal to start using your menu today.',
   freeNoteTagline: 'Ideal to set up your digital menu and QR code with no upfront commitment.',
   freeNoteShort: 'Start free,\nupgrade anytime.',
   paidSubheading: 'More capacity for your digital menu',
-  starterTagline: 'More products and control as your digital menu grows.',
-  proTagline: 'Photos, languages, and Pro templates for a fuller digital menu.',
+  starterTagline: 'For bars and restaurants with a full menu.',
+  proTagline: 'For venues with several menus, schedules, or tourists.',
   noProductPhotos: 'No product photos',
   allergens: 'Allergens',
   disableProducts: 'Disable products',
@@ -186,11 +194,13 @@ const EN: PricingPlansUiCopy = {
   threeLanguages: '3 languages',
   support: 'Support',
   emailSupport: 'Email support',
-  prioritySupport: 'Priority support',
+  prioritySupport: 'Priority WhatsApp support',
   downloadableQr: 'Downloadable QR',
+  freeBrandingFooter: 'Includes «Menu created with appmenuqr.com» footer',
+  noAppMenuQrBranding: 'No AppMenuQR branding',
   productPhotos: 'Product photos',
   proTemplates: 'Pro templates',
-  startFree: 'Start with Free',
+  startFree: 'Start free',
   chooseStarter: 'Choose Starter',
   chooseStarterYearly: 'Choose Starter (yearly)',
   choosePro: 'Choose Pro',
@@ -213,10 +223,12 @@ const EN: PricingPlansUiCopy = {
   consultPlan: 'Request a quote',
   securePaymentsMp: 'Secure payments with',
   securePaymentsPaypal: 'Secure payments with',
-  customTitle: 'Need something more tailored?',
+  customTitle: "Don't have time to upload your menu? We do it for you.",
   customBody:
-    'We can help with the design, the initial setup, loading your products, and specific adaptations for your business.',
-  customCta: 'Contact us',
+    'Send us your current menu (PDF, photo or Word) and within 48 hours we send it back loaded, designed to match your venue, with the QR ready to print.',
+  customCta: 'Get my menu via WhatsApp',
+  setupWhatsappPrice: 'Ask via WhatsApp',
+  setupWhatsappCta: 'Get my menu via WhatsApp',
   affiliateTitle: 'Affiliates',
   affiliateLead:
     'Recommend AppMenuQR and earn a recurring 25% commission on subscriptions from the customers you refer.',
@@ -241,8 +253,8 @@ const EN: PricingPlansUiCopy = {
   ],
   partnerCta: 'I want to be a Partner',
   restaurants: (n) => (n === 1 ? '1 venue' : `${n} venues`),
-  menus: (n) => (n === -1 ? 'Unlimited menus' : `Up to ${n} menus`),
-  products: (n) => (n === -1 ? 'Unlimited products' : `Up to ${n} products`),
+  menus: (n) => (n === -1 ? 'Unlimited menus' : n === 1 ? '1 menu' : `Up to ${n} menus`),
+  products: (n) => (n === -1 ? 'Unlimited products' : n === 1 ? '1 product' : `Up to ${n} products`),
 };
 
 export function getPricingPlansUiCopy(locale: PricingUiLocale = 'es'): PricingPlansUiCopy {

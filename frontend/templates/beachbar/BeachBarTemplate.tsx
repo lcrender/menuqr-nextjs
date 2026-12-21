@@ -11,10 +11,13 @@ import {
   FOOTER_REL_EXTERNAL,
   footerWebsiteRel,
 } from '../../lib/template-footer-link-rel';
+import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 import { templateFontScaleStyle } from '../../lib/template-font-scale';
 
 interface BeachBarTemplateProps {
   restaurant: {
+    showAppMenuQrBranding?: boolean;
+    tenantPlan?: string | null;
     id: string;
     name: string;
     slug: string;
@@ -79,6 +82,7 @@ const BeachBarTemplate: React.FC<BeachBarTemplateProps> = ({
   const secondaryColor = restaurant.secondaryColor || '#e8786a';
   const tc = restaurant.templateConfig || {};
   const showLogo = tc.showLogo !== false;
+  const logoShape = tc.logoShape === 'circular' ? 'circular' : 'normal';
   const showName = tc.showRestaurantName !== false;
   const showDescription = tc.showRestaurantDescription !== false;
   const showProductImages = tc.showProductImages !== false;
@@ -214,7 +218,7 @@ const BeachBarTemplate: React.FC<BeachBarTemplateProps> = ({
             <OptimizedPicture
               src={restaurant.logoUrl}
               alt={restaurant.name}
-              className="beachbar-logo"
+              className={`beachbar-logo${logoShape === 'circular' ? ' beachbar-logo--circular' : ''}`}
               data-ve-hit="logo"
             />
           ) : null}
@@ -346,12 +350,14 @@ const BeachBarTemplate: React.FC<BeachBarTemplateProps> = ({
               ) : null}
             </div>
           </div>
-          <p className="beachbar-footer-credit">
-            Menú creado con{' '}
-            <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR}>
-              appmenuqr.com
-            </a>
-          </p>
+          {shouldShowAppMenuQrBranding(restaurant) && (
+            <p className="beachbar-footer-credit">
+              Menú creado con{' '}
+              <a href="https://appmenuqr.com" target="_blank" rel={FOOTER_REL_APPMENUQR}>
+                appmenuqr.com
+              </a>
+            </p>
+          )}
         </footer>
       </div>
     </div>

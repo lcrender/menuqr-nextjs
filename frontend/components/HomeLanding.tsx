@@ -25,17 +25,29 @@ import {
   type LandingRegion,
 } from '../lib/landing-region';
 import { changeLanguage } from '../src/i18n/config';
+import { isAuthenticatedUser } from '../lib/template-use-flow';
+import type { LandingSsrData } from '../lib/landing-ssr-data';
 type HomeLandingProps = {
   region: LandingRegion;
-};
+} & Partial<LandingSsrData>;
 
-export default function HomeLanding({ region }: HomeLandingProps) {
+const OG_IMAGE_PATH = '/images/app-menu-qr-logo.png';
+
+export default function HomeLanding({
+  region,
+  initialPricingData = null,
+  initialPlanLimits = null,
+}: HomeLandingProps) {
   const router = useRouter();
   const copy = getHomeLandingCopy(region);
   const stepsVideoSrc = homeStepsVideoSrc(region);
-  const [pricingData, setPricingData] = useState<PricingData | null>(null);
+  const [pricingData, setPricingData] = useState<PricingData | null>(initialPricingData);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [stepsVideoPlaying, setStepsVideoPlaying] = useState(false);
+  // Arranca en true para que el HTML del servidor (SSR) incluya la landing completa.
+  // Si hay sesión, el efecto de abajo redirige a /admin en el cliente.
+  const [authChecked, setAuthChecked] = useState(true);
+  const isAr = region === 'AR';
   const stepsVideoRef = useRef<HTMLVideoElement>(null);
 
   const playStepsVideo = () => {
@@ -49,6 +61,14 @@ export default function HomeLanding({ region }: HomeLandingProps) {
   }, [stepsVideoSrc]);
 
   useEffect(() => {
+    if (isAuthenticatedUser()) {
+      setAuthChecked(false);
+      void router.replace('/admin');
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (!authChecked) return;
     setLandingRegionCookie(region);
     if (typeof document !== 'undefined') {
       document.documentElement.lang = landingHtmlLang(region);
@@ -58,9 +78,10 @@ export default function HomeLanding({ region }: HomeLandingProps) {
     }
     // El selector del footer debe coincidir con el idioma de esta home.
     void changeLanguage(region === 'EN' ? 'en-US' : 'es-ES');
-  }, [region]);
+  }, [region, authChecked]);
 
   useEffect(() => {
+    if (!authChecked) return;
     let cancelled = false;
     const params =
       copy.pricingCountry === 'AR' ? { country: 'AR' } : { country: 'GLOBAL' };
@@ -75,11 +96,27 @@ export default function HomeLanding({ region }: HomeLandingProps) {
     return () => {
       cancelled = true;
     };
-  }, [copy.pricingCountry]);
+  }, [copy.pricingCountry, authChecked]);
 
   const handleTryFree = () => {
     router.push('/login?action=register');
   };
+
+  if (!authChecked) {
+    return (
+      <>
+        <Head>
+          <title>{copy.pageTitle}</title>
+          <meta name="robots" content="noindex, follow" />
+        </Head>
+        <div className="d-flex align-items-center justify-content-center min-vh-100">
+          <div className="spinner-border text-secondary" role="status">
+            <span className="visually-hidden">Loading…</span>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   const path = landingHomePath(region);
   const htmlLang = landingHtmlLang(region);
@@ -116,7 +153,12 @@ export default function HomeLanding({ region }: HomeLandingProps) {
         {canonicalUrl ? <meta property="og:url" content={canonicalUrl} /> : null}
         <meta property="og:title" content={copy.pageTitle} />
         <meta property="og:description" content={copy.pageDescription} />
+        {siteBase ? <meta property="og:image" content={`${siteBase}${OG_IMAGE_PATH}`} /> : null}
+        {siteBase ? <meta property="og:image:width" content="500" /> : null}
+        {siteBase ? <meta property="og:image:height" content="500" /> : null}
+        <meta property="og:image:alt" content="AppMenuQR" />
         <meta name="twitter:card" content="summary" />
+        {siteBase ? <meta name="twitter:image" content={`${siteBase}${OG_IMAGE_PATH}`} /> : null}
         <meta name="twitter:title" content={copy.pageTitle} />
         <meta name="twitter:description" content={copy.pageDescription} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -134,7 +176,13 @@ export default function HomeLanding({ region }: HomeLandingProps) {
       <div className="landing-page">
         <LandingNav homeHref={path} />
 
-        <SeoLandingHeroSplit config={copy.hero} onCta={handleTryFree} />
+        <SeoLandingHeroSplit
+          config={copy.hero}
+          onCta={handleTryFree}
+          secondaryCta={
+            isAr ? { label: '¿Sin tiempo? Te la armamos nosotros', href: '#te-la-armamos' } : undefined
+          }
+        />
 
         <section id="beneficios" className="landing-benefits">
           <div className="container">
@@ -192,6 +240,7 @@ export default function HomeLanding({ region }: HomeLandingProps) {
               pricingData={pricingData}
               landingPlanTaglines
               locale={region === 'EN' ? 'en' : 'es'}
+              initialPlanLimits={initialPlanLimits}
             />
           </div>
         </section>
