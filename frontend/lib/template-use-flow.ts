@@ -16,9 +16,47 @@ export function getProTemplateUpgradeHref(): string {
 /** @deprecated Usar getProTemplateUpgradeHref(). */
 export const PRO_TEMPLATE_UPGRADE_HREF = '/admin/profile/subscription/checkout?plan=pro&billing=yearly';
 
+const AUTH_STORAGE_KEYS = ['accessToken', 'refreshToken', 'user'] as const;
+
+/** Borra toda la sesión guardada en el navegador (tokens + usuario). */
+export function clearStoredAuthSession(): void {
+  if (typeof window === 'undefined') return;
+  for (const key of AUTH_STORAGE_KEYS) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+/**
+ * Sesión local válida = accessToken + usuario guardado (JSON válido).
+ * El panel /admin exige ambos; si solo queda el token (sesión a medias), /admin
+ * manda a /login y la home volvería a mandar a /admin. En ese caso se limpia
+ * la sesión incompleta y se considera no logueado.
+ */
 export function isAuthenticatedUser(): boolean {
   if (typeof window === 'undefined') return false;
-  return Boolean(localStorage.getItem('accessToken'));
+  let token: string | null = null;
+  let userData: string | null = null;
+  try {
+    token = localStorage.getItem('accessToken');
+    userData = localStorage.getItem('user');
+  } catch {
+    return false;
+  }
+  if (!token && !userData) return false;
+  if (token && userData) {
+    try {
+      const parsed = JSON.parse(userData) as unknown;
+      if (parsed && typeof parsed === 'object') return true;
+    } catch {
+      /* usuario corrupto */
+    }
+  }
+  clearStoredAuthSession();
+  return false;
 }
 
 export function readStoredAuthUser(): { role?: string } | null {

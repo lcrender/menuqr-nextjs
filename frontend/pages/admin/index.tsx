@@ -14,6 +14,7 @@ import {
   readTemplateIntent,
   takeTemplateAppliedBanner,
 } from '../../lib/template-selection-intent';
+import { clearStoredAuthSession } from '../../lib/template-use-flow';
 
 export type MenuSummary = {
   id: string;
@@ -236,6 +237,7 @@ export default function Admin() {
     const userData = localStorage.getItem('user');
 
     if (!token || !userData) {
+      if (token || userData) clearStoredAuthSession();
       router.push('/login');
       return;
     }

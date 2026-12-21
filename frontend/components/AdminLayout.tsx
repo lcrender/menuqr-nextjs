@@ -15,6 +15,7 @@ import {
   PREFERRED_LANGUAGE_EVENT,
   type PreferredLanguageCode,
 } from '../src/i18n/config';
+import { clearStoredAuthSession } from '../lib/template-use-flow';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -80,6 +81,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
     if (!token || !userData) {
       setLoading(false);
+      // Sesión incompleta: limpiar restos para que la home no vuelva a mandar a /admin.
+      if (token || userData) clearStoredAuthSession();
       router.push('/login');
     } else {
       try {
@@ -87,6 +90,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         setLoading(false);
       } catch {
         setLoading(false);
+        clearStoredAuthSession();
         router.push('/login');
       }
     }
@@ -263,9 +267,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   }, [isMetricsSection]);
 
   const handleLogout = () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('user');
+    clearStoredAuthSession();
     router.push('/login');
   };
 
