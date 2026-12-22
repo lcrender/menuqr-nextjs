@@ -10,6 +10,7 @@ type PlanRow = {
   menuLimit: number;
   productLimit: number;
   autoTranslateMonthlyPerUser: number;
+  menuPhotoImportLimit: number;
   gourmetTemplate: boolean;
   productPhotosAllowed: boolean;
   productHighlightAllowed: boolean;
@@ -61,6 +62,14 @@ export default function AdminConfigPlanLimits() {
           ...p,
           autoTranslateMonthlyPerUser:
             typeof p.autoTranslateMonthlyPerUser === 'number' ? p.autoTranslateMonthlyPerUser : 6,
+          menuPhotoImportLimit:
+            typeof p.menuPhotoImportLimit === 'number'
+              ? p.menuPhotoImportLimit
+              : p.key === 'free'
+                ? 1
+                : p.key === 'starter'
+                  ? 5
+                  : 15,
         })),
       );
       setLegend(res.data.legend);
@@ -101,6 +110,8 @@ export default function AdminConfigPlanLimits() {
           productLimit: p.productLimit,
           autoTranslateMonthlyPerUser:
             typeof p.autoTranslateMonthlyPerUser === 'number' ? p.autoTranslateMonthlyPerUser : 6,
+          menuPhotoImportLimit:
+            typeof p.menuPhotoImportLimit === 'number' ? p.menuPhotoImportLimit : 1,
           gourmetTemplate: p.gourmetTemplate,
           productPhotosAllowed: p.productPhotosAllowed,
           productHighlightAllowed: p.productHighlightAllowed,
@@ -143,6 +154,11 @@ export default function AdminConfigPlanLimits() {
             <li>
               Traducción automática (beta): <strong>autoTranslateMonthlyPerUser</strong> = ejecuciones por usuario al
               mes (todos los menús). 0 = desactivado; -1 = ilimitado.
+            </li>
+            <li>
+              Crear menú desde foto con IA: <strong>menuPhotoImportLimit</strong> = en <strong>Free</strong> son usos
+              totales gratis; en <strong>Starter / Pro</strong> son usos por mes calendario. 0 = desactivado; -1 =
+              ilimitado.
             </li>
           </ul>
         )}
@@ -225,6 +241,23 @@ export default function AdminConfigPlanLimits() {
                         onChange={(e) =>
                           updatePlan(p.key, { autoTranslateMonthlyPerUser: parseInt(e.target.value, 10) || 0 })
                         }
+                      />
+                    </div>
+                    <div className="col-md-4">
+                      <label className="form-label small">
+                        {p.key === 'free'
+                          ? 'Menú desde foto con IA (total gratis; 0=off, -1=∞)'
+                          : 'Menú desde foto con IA (/mes; 0=off, -1=∞)'}
+                      </label>
+                      <input
+                        type="number"
+                        className="form-control"
+                        value={p.menuPhotoImportLimit ?? (p.key === 'free' ? 1 : p.key === 'starter' ? 5 : 15)}
+                        min={-1}
+                        onChange={(e) => {
+                          const parsed = parseInt(e.target.value, 10);
+                          updatePlan(p.key, { menuPhotoImportLimit: Number.isNaN(parsed) ? 0 : parsed });
+                        }}
                       />
                     </div>
                     <div className="col-md-6">

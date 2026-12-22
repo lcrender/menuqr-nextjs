@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayNotEmpty, IsArray, IsBoolean, IsIn, IsInt, IsString, Min, ValidateNested } from 'class-validator';
+import { ArrayNotEmpty, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Min, ValidateNested } from 'class-validator';
 import { TENANT_PLAN_KEYS, TenantPlanKey } from '../plan-limits.constants';
 
 const PLAN_KEY_LIST = [...TENANT_PLAN_KEYS];
@@ -32,6 +32,16 @@ export class PlanLimitItemDto {
   @IsInt()
   @Min(-1)
   autoTranslateMonthlyPerUser!: number;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'Cupo de creación de menú desde foto con IA (Free: usos totales gratis; Starter/Pro+: usos por mes). 0 = desactivado; -1 = ilimitado.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(-1)
+  menuPhotoImportLimit?: number;
 
   @ApiProperty()
   @IsBoolean()

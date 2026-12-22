@@ -43,6 +43,24 @@ type PreviewData = {
 
 type GptModelChoice = 'gpt-4o' | 'gpt-4o-mini';
 
+type QuotaInfo = {
+  plan: string;
+  limit: number;
+  used: number;
+  remaining: number;
+  period: 'total' | 'monthly' | 'unlimited';
+  unlimited: boolean;
+};
+
+function formatPlanLabel(plan: string): string {
+  if (plan === 'free') return 'Free';
+  if (plan === 'starter') return 'Starter';
+  if (plan === 'pro') return 'Pro';
+  if (plan === 'pro_team') return 'Pro Team';
+  if (plan === 'premium') return 'Premium';
+  return plan;
+}
+
 const CURRENCY_OPTIONS = [
   { value: 'USD', label: 'USD - Dólar estadounidense' },
   { value: 'EUR', label: 'EUR - Euro' },
@@ -69,6 +87,9 @@ export default function ImportarMenuFotoPage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [step, setStep] = useState<Step>(1);
+  const [quota, setQuota] = useState<QuotaInfo | null>(null);
+  const [quotaLoading, setQuotaLoading] = useState(false);
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
   const [gptModel, setGptModel] = useState<GptModelChoice>('gpt-4o');
   const [currency, setCurrency] = useState('EUR');
@@ -111,35 +132,67 @@ export default function ImportarMenuFotoPage() {
       const u = JSON.parse(raw);
       setUser(u);
       if (u.role !== 'SUPER_ADMIN') {
-        router.replace('/admin');
+        setRestaurantMode('existing');
       }
     } catch {
       router.push('/login');
     }
   }, [router]);
 
-  const loadLists = useCallback(async () => {
-    setListsLoading(true);
+  const loadQuota = useCallback(async () => {
+    setQuotaLoading(true);
     try {
-      const [tenantsRes, restaurantsRes] = await Promise.all([
-        api.get('/tenants', { params: { limit: 500 } }),
-        api.get('/restaurants', { params: { limit: 1000 } }),
-      ]);
-      const tPayload = tenantsRes.data?.data ?? tenantsRes.data;
-      const rPayload = restaurantsRes.data?.data ?? restaurantsRes.data;
-      setTenants(Array.isArray(tPayload) ? tPayload : []);
-      setRestaurants(Array.isArray(rPayload) ? rPayload : []);
-    } catch (e: any) {
-      setError(e?.userMessage || e?.response?.data?.message || 'No se pudieron cargar cuentas/comercios');
+      const res = await api.get<QuotaInfo>('/admin/tools/menu-photo/quota');
+      setQuota(res.data);
+    } catch {
+      // ignore; backend still enforces quota on preview
     } finally {
-      setListsLoading(false);
+      setQuotaLoading(false);
     }
   }, []);
 
+  const loadLists = useCallback(async () => {
+    if (!user) return;
+    setListsLoading(true);
+    try {
+      if (user.role === 'SUPER_ADMIN') {
+        const [tenantsRes, restaurantsRes] = await Promise.all([
+          api.get('/tenants', { params: { limit: 500 } }),
+          api.get('/restaurants', { params: { limit: 1000 } }),
+        ]);
+        const tPayload = tenantsRes.data?.data ?? tenantsRes.data;
+        const rPayload = restaurantsRes.data?.data ?? restaurantsRes.data;
+        setTenants(Array.isArray(tPayload) ? tPayload : []);
+        setRestaurants(Array.isArray(rPayload) ? rPayload : []);
+      } else {
+        const restaurantsRes = await api.get('/restaurants', { params: { limit: 100 } });
+        const rPayload = restaurantsRes.data?.data ?? restaurantsRes.data;
+        const list: RestaurantRow[] = Array.isArray(rPayload) ? rPayload : [];
+        setRestaurants(list);
+        const queryRid = typeof router.query.restaurantId === 'string' ? router.query.restaurantId : '';
+        const match = queryRid ? list.find((r) => r.id === queryRid) : null;
+        if (match) {
+          setSelectedRestaurantId(match.id);
+          setSelectedTenantId(tenantIdOfRestaurant(match) || user.tenantId || '');
+        } else if (list.length === 1 && list[0]) {
+          setSelectedRestaurantId(list[0].id);
+          setSelectedTenantId(tenantIdOfRestaurant(list[0]) || user.tenantId || '');
+        } else if (user.tenantId) {
+          setSelectedTenantId(user.tenantId);
+        }
+      }
+    } catch (e: any) {
+      setError(e?.userMessage || e?.response?.data?.message || 'No se pudieron cargar los comercios');
+    } finally {
+      setListsLoading(false);
+    }
+  }, [user, router.query.restaurantId]);
+
   useEffect(() => {
-    if (!user || user.role !== 'SUPER_ADMIN') return;
+    if (!user) return;
     void loadLists();
-  }, [user, loadLists]);
+    void loadQuota();
+  }, [user, loadLists, loadQuota]);
 
   useEffect(() => {
     return () => {
@@ -193,7 +246,7 @@ export default function ImportarMenuFotoPage() {
         throw new Error('Seleccioná un comercio existente');
       }
       const r = restaurants.find((x) => x.id === selectedRestaurantId);
-      const tenantId = tenantIdOfRestaurant(r || { id: '', name: '' }) || selectedTenantId;
+      const tenantId = tenantIdOfRestaurant(r || { id: '', name: '' }) || selectedTenantId || user?.tenantId || '';
       if (!tenantId) {
         throw new Error('No se pudo determinar la cuenta del comercio');
       }
@@ -290,7 +343,9 @@ export default function ImportarMenuFotoPage() {
     try {
       const fd = new FormData();
       fd.append('currency', currency);
-      fd.append('model', gptModel);
+      if (isSuperAdmin) {
+        fd.append('model', gptModel);
+      }
       for (const file of photos) {
         fd.append('files', file);
       }
@@ -298,11 +353,16 @@ export default function ImportarMenuFotoPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
         timeout: 180000,
       });
-      const data = res.data as PreviewData;
+      const data = res.data as PreviewData & { quota?: QuotaInfo };
       setPreview({
         sections: Array.isArray(data.sections) ? data.sections : [],
         warnings: Array.isArray(data.warnings) ? data.warnings : [],
       });
+      if (data.quota) {
+        setQuota(data.quota);
+      } else {
+        void loadQuota();
+      }
       setStep(3);
     } catch (e: any) {
       setError(
@@ -460,7 +520,9 @@ export default function ImportarMenuFotoPage() {
     const tenantId =
       resolvedTenantId ||
       selectedTenantId ||
-      tenantIdOfRestaurant(restaurants.find((r) => r.id === restaurantId) || { id: '', name: '' });
+      tenantIdOfRestaurant(restaurants.find((r) => r.id === restaurantId) || { id: '', name: '' }) ||
+      user?.tenantId ||
+      '';
     if (!restaurantId || !tenantId) {
       setError('Falta comercio o cuenta destino');
       return;
@@ -525,7 +587,9 @@ export default function ImportarMenuFotoPage() {
     }
   };
 
-  if (!user || user.role !== 'SUPER_ADMIN') {
+  const quotaExhausted = Boolean(!isSuperAdmin && quota && !quota.unlimited && (quota.limit <= 0 || quota.remaining <= 0));
+
+  if (!user) {
     return (
       <AdminLayout>
         <div className="container mt-5 text-center">
@@ -542,14 +606,67 @@ export default function ImportarMenuFotoPage() {
       <div className="admin-content">
         <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
           <div>
-            <h1 className="admin-title mb-1">Importar menú desde foto</h1>
+            <h1 className="admin-title mb-1">
+              {isSuperAdmin ? 'Importar menú desde foto' : 'Crear menú desde foto con IA'}
+            </h1>
             <p className="text-muted mb-0">
-              Herramienta Super Admin: analizá fotos del menú (cualquier diseño) con OpenAI Vision e
-              importá el resultado.
+              {isSuperAdmin
+                ? 'Herramienta Super Admin (sin tope de cupo): analizá fotos del menú con OpenAI Vision e importá el resultado.'
+                : 'Subí fotos de tu carta actual, revisá y editá las secciones, productos y precios detectados antes de guardar.'}
             </p>
           </div>
           <span className="badge text-bg-secondary">Paso {step} / 4</span>
         </div>
+
+        {!isSuperAdmin && !quotaLoading && quota && (
+          <div
+            className={`alert ${quotaExhausted ? 'alert-warning' : 'alert-info'} d-flex justify-content-between align-items-center flex-wrap gap-2`}
+            role="status"
+          >
+            <div>
+              {quota.unlimited ? (
+                <span>
+                  <strong>Cupo IA ({formatPlanLabel(quota.plan)}):</strong> usos ilimitados disponibles.
+                </span>
+              ) : quota.limit <= 0 ? (
+                <span>
+                  <strong>Cupo IA ({formatPlanLabel(quota.plan)}):</strong> tu plan actual no incluye
+                  creación de menú desde foto con IA.
+                </span>
+              ) : quota.remaining > 0 ? (
+                quota.period === 'total' ? (
+                  <span>
+                    <strong>Cupo IA (Plan {formatPlanLabel(quota.plan)}):</strong>{' '}
+                    {quota.remaining === 1
+                      ? `te queda 1 uso gratis (de ${quota.limit}).`
+                      : `te quedan ${quota.remaining} de ${quota.limit} usos gratis.`}
+                  </span>
+                ) : (
+                  <span>
+                    <strong>Cupo IA (Plan {formatPlanLabel(quota.plan)}):</strong> te quedan{' '}
+                    <strong>{quota.remaining}</strong> de {quota.limit} usos este mes.
+                  </span>
+                )
+              ) : quota.period === 'total' ? (
+                <span>
+                  <strong>Cupo gratis agotado ({quota.used}/{quota.limit}):</strong> ya usaste tu
+                  creación de menú desde foto gratis. Actualizá a Starter (5/mes) o Pro (15/mes) para
+                  seguir usándola.
+                </span>
+              ) : (
+                <span>
+                  <strong>Límite mensual alcanzado ({quota.used}/{quota.limit}):</strong> ya usaste
+                  todos tus cupos de este mes. Actualizá tu plan o volvé el próximo mes.
+                </span>
+              )}
+            </div>
+            {quotaExhausted && (
+              <Link href="/admin/profile/subscription" className="btn btn-sm btn-primary">
+                Mejorar plan
+              </Link>
+            )}
+          </div>
+        )}
 
         {error && (
           <div className="alert alert-danger" role="alert">
@@ -562,25 +679,27 @@ export default function ImportarMenuFotoPage() {
             <>
               <h2 className="h5 mb-3">1. Datos iniciales</h2>
 
-              <div className="mb-4">
-                <label className="form-label fw-semibold">Modelo GPT *</label>
-                <div className="btn-group w-100" role="group">
-                  <button
-                    type="button"
-                    className={`btn ${gptModel === 'gpt-4o' ? 'btn-primary' : 'btn-outline-primary'}`}
-                    onClick={() => setGptModel('gpt-4o')}
-                  >
-                    GPT-4o
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn ${gptModel === 'gpt-4o-mini' ? 'btn-primary' : 'btn-outline-primary'}`}
-                    onClick={() => setGptModel('gpt-4o-mini')}
-                  >
-                    GPT-4o mini
-                  </button>
+              {isSuperAdmin && (
+                <div className="mb-4">
+                  <label className="form-label fw-semibold">Modelo GPT *</label>
+                  <div className="btn-group w-100" role="group">
+                    <button
+                      type="button"
+                      className={`btn ${gptModel === 'gpt-4o' ? 'btn-primary' : 'btn-outline-primary'}`}
+                      onClick={() => setGptModel('gpt-4o')}
+                    >
+                      GPT-4o
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn ${gptModel === 'gpt-4o-mini' ? 'btn-primary' : 'btn-outline-primary'}`}
+                      onClick={() => setGptModel('gpt-4o-mini')}
+                    >
+                      GPT-4o mini
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="mb-4">
                 <label className="form-label fw-semibold">Moneda *</label>
@@ -600,46 +719,58 @@ export default function ImportarMenuFotoPage() {
               <div className="mb-3">
                 <label className="form-label fw-semibold d-block mb-2">Comercio destino *</label>
                 {listsLoading && <p className="text-muted small">Cargando…</p>}
-                <div className="mb-3">
-                  <div className="btn-group" role="group" aria-label="Tipo de comercio">
-                    <button
-                      type="button"
-                      className={`btn ${restaurantMode === 'existing' ? 'btn-primary' : 'btn-outline-primary'}`}
-                      onClick={() => setRestaurantMode('existing')}
-                    >
-                      Existente
-                    </button>
-                    <button
-                      type="button"
-                      className={`btn ${restaurantMode === 'new' ? 'btn-primary' : 'btn-outline-primary'}`}
-                      onClick={() => setRestaurantMode('new')}
-                    >
-                      Nuevo
-                    </button>
-                  </div>
-                </div>
-
-                {restaurantMode === 'existing' ? (
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label className="form-label">Filtrar por cuenta (opcional)</label>
-                      <select
-                        className="form-select"
-                        value={selectedTenantId}
-                        onChange={(e) => {
-                          setSelectedTenantId(e.target.value);
-                          setSelectedRestaurantId('');
-                        }}
+                {isSuperAdmin && (
+                  <div className="mb-3">
+                    <div className="btn-group" role="group" aria-label="Tipo de comercio">
+                      <button
+                        type="button"
+                        className={`btn ${restaurantMode === 'existing' ? 'btn-primary' : 'btn-outline-primary'}`}
+                        onClick={() => setRestaurantMode('existing')}
                       >
-                        <option value="">Todas</option>
-                        {tenants.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.name || t.id} {t.plan ? `(${t.plan})` : ''}
-                          </option>
-                        ))}
-                      </select>
+                        Existente
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn ${restaurantMode === 'new' ? 'btn-primary' : 'btn-outline-primary'}`}
+                        onClick={() => setRestaurantMode('new')}
+                      >
+                        Nuevo
+                      </button>
                     </div>
-                    <div className="col-md-6">
+                  </div>
+                )}
+
+                {!isSuperAdmin && !listsLoading && restaurants.length === 0 ? (
+                  <div className="alert alert-warning mb-0">
+                    Todavía no tenés ningún comercio creado.{' '}
+                    <Link href="/admin/comercios" className="alert-link">
+                      Creá tu comercio primero
+                    </Link>{' '}
+                    y después volvé para generar el menú desde foto.
+                  </div>
+                ) : restaurantMode === 'existing' || !isSuperAdmin ? (
+                  <div className="row g-3">
+                    {isSuperAdmin && (
+                      <div className="col-md-6">
+                        <label className="form-label">Filtrar por cuenta (opcional)</label>
+                        <select
+                          className="form-select"
+                          value={selectedTenantId}
+                          onChange={(e) => {
+                            setSelectedTenantId(e.target.value);
+                            setSelectedRestaurantId('');
+                          }}
+                        >
+                          <option value="">Todas</option>
+                          {tenants.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name || t.id} {t.plan ? `(${t.plan})` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    <div className={isSuperAdmin ? 'col-md-6' : 'col-12'}>
                       <label className="form-label">Comercio *</label>
                       <select
                         className="form-select"
@@ -652,10 +783,10 @@ export default function ImportarMenuFotoPage() {
                         }}
                       >
                         <option value="">Seleccionar…</option>
-                        {restaurantsForTenant.map((r) => (
+                        {(isSuperAdmin ? restaurantsForTenant : restaurants).map((r) => (
                           <option key={r.id} value={r.id}>
                             {r.name}
-                            {r.tenantName ? ` — ${r.tenantName}` : ''}
+                            {isSuperAdmin && r.tenantName ? ` — ${r.tenantName}` : ''}
                           </option>
                         ))}
                       </select>
@@ -873,30 +1004,40 @@ export default function ImportarMenuFotoPage() {
           )}
 
           {step === 4 && importDone && (
-            <>
-              <h2 className="h5 mb-3">4. Plantilla del comercio</h2>
-              <p className="text-muted small">
-                El menú ya se creó y publicó. Elegí la plantilla visual del comercio.
-              </p>
-              <div className="row g-3">
-                {TEMPLATES_CATALOG.map((t) => (
-                  <div key={t.id} className="col-md-6 col-lg-4">
-                    <button
-                      type="button"
-                      className={`btn w-100 text-start h-100 ${
-                        selectedTemplate === t.id ? 'btn-primary' : 'btn-outline-secondary'
-                      }`}
-                      onClick={() => setSelectedTemplate(t.id)}
-                    >
-                      <div className="fw-semibold">
-                        {t.preview} {t.name}
-                      </div>
-                      <div className="small opacity-75 mt-1">{t.description}</div>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </>
+            isSuperAdmin ? (
+              <>
+                <h2 className="h5 mb-3">4. Plantilla del comercio</h2>
+                <p className="text-muted small">
+                  El menú ya se creó y publicó. Elegí la plantilla visual del comercio.
+                </p>
+                <div className="row g-3">
+                  {TEMPLATES_CATALOG.map((t) => (
+                    <div key={t.id} className="col-md-6 col-lg-4">
+                      <button
+                        type="button"
+                        className={`btn w-100 text-start h-100 ${
+                          selectedTemplate === t.id ? 'btn-primary' : 'btn-outline-secondary'
+                        }`}
+                        onClick={() => setSelectedTemplate(t.id)}
+                      >
+                        <div className="fw-semibold">
+                          {t.preview} {t.name}
+                        </div>
+                        <div className="small opacity-75 mt-1">{t.description}</div>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="h5 mb-2">4. ¡Menú creado y publicado!</h2>
+                <p className="text-muted mb-0">
+                  Tu menú <strong>{menuName}</strong> ya está guardado y publicado en tu carta digital.
+                  Podés editar productos, agregar fotos o ajustar el diseño cuando quieras.
+                </p>
+              </>
+            )
           )}
 
           <div className="d-flex flex-wrap gap-2 mt-4">
@@ -923,7 +1064,7 @@ export default function ImportarMenuFotoPage() {
                 <button
                   type="button"
                   className="btn btn-outline-primary"
-                  disabled={analyzing || importing || photos.length === 0}
+                  disabled={analyzing || importing || photos.length === 0 || quotaExhausted}
                   onClick={() => setConfirmAction('reanalyze')}
                 >
                   {analyzing ? 'Analizando…' : 'Volver a analizar'}
@@ -952,26 +1093,47 @@ export default function ImportarMenuFotoPage() {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={analyzing || !canGoNextFromStep(2)}
+                disabled={analyzing || !canGoNextFromStep(2) || quotaExhausted}
                 onClick={() => void handleNext()}
               >
-                {analyzing ? 'Analizando fotos…' : 'Analizar con OpenAI'}
+                {analyzing ? 'Analizando fotos…' : isSuperAdmin ? 'Analizar con OpenAI' : 'Analizar fotos con IA'}
               </button>
             )}
             {step === 4 && (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={savingTemplate || !selectedTemplate}
-                  onClick={() => void handleApplyTemplate()}
-                >
-                  {savingTemplate ? 'Guardando…' : 'Aplicar plantilla y ver carta'}
-                </button>
-                <Link href="/admin/comercios" className="btn btn-outline-secondary">
-                  Ir a comercios
-                </Link>
-              </>
+              isSuperAdmin ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={savingTemplate || !selectedTemplate}
+                    onClick={() => void handleApplyTemplate()}
+                  >
+                    {savingTemplate ? 'Guardando…' : 'Aplicar plantilla y ver carta'}
+                  </button>
+                  <Link href="/admin/comercios" className="btn btn-outline-secondary">
+                    Ir a comercios
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {resolvedRestaurantSlug && (
+                    <a
+                      href={`/r/${resolvedRestaurantSlug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary"
+                    >
+                      Ver carta pública
+                    </a>
+                  )}
+                  <Link href="/admin/menus" className="btn btn-outline-primary">
+                    Ir a mis menús
+                  </Link>
+                  <Link href="/admin/design" className="btn btn-outline-secondary">
+                    Elegir diseño / plantilla
+                  </Link>
+                </>
+              )
             )}
           </div>
         </div>

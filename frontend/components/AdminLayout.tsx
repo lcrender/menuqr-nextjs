@@ -449,6 +449,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 </Link>
               </li>
 
+              {!isSuperAdmin && (
+                <li className="admin-nav-item">
+                  <Link
+                    href="/admin/herramientas/importar-menu-foto"
+                    className={`admin-nav-link ${currentPath === '/admin/herramientas/importar-menu-foto' ? 'active' : ''}`}
+                    onClick={() => setMobileNavOpen(false)}
+                  >
+                    Crear menú con foto (IA)
+                  </Link>
+                </li>
+              )}
+
               <li className="admin-nav-item">
                 <Link 
                   href="/admin/products" 

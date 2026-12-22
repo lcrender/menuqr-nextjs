@@ -42,7 +42,7 @@ function toLimitsMap(data: PublicPlanLimitsResponse | null): PublicPlanLimitsMap
   const m: PublicPlanLimitsMap = { ...DEFAULT_PUBLIC_PLAN_LIMITS };
   for (const r of data.plans as PublicPlanLimitRow[]) {
     if (r.key === 'free' || r.key === 'starter' || r.key === 'pro' || r.key === 'pro_team' || r.key === 'premium') {
-      m[r.key] = r;
+      m[r.key] = { ...DEFAULT_PUBLIC_PLAN_LIMITS[r.key], ...r };
     }
   }
   return m;

@@ -36,6 +36,8 @@ export class PlanLimitsPublicController {
         productPhotosAllowed: row.productPhotosAllowed,
         gourmetTemplate: row.gourmetTemplate,
         productHighlightAllowed: row.productHighlightAllowed,
+        menuPhotoImportLimit: row.menuPhotoImportLimit,
+        autoTranslateMonthlyPerUser: row.autoTranslateMonthlyPerUser,
       };
     });
     return { plans };

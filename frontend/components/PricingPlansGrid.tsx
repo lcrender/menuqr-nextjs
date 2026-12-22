@@ -108,6 +108,50 @@ function renderProgramarMenuFeatureRow(allowed: boolean, label: string) {
   );
 }
 
+/** Fila “Traducción automática”: Pro+ con tilde; Free/Starter en gris con cruz. */
+function renderAutomaticTranslationRow(allowed: boolean, label: string) {
+  if (allowed) {
+    return (
+      <li className="landing-pricing-feature landing-pricing-feature-highlight">
+        <span className="landing-pricing-check">✓</span>
+        <span>
+          <strong>{label}</strong>
+        </span>
+      </li>
+    );
+  }
+  return (
+    <li className="landing-pricing-feature landing-pricing-muted">
+      <span>✗</span>
+      <span>{label}</span>
+    </li>
+  );
+}
+
+/** Fila “Crear menú desde foto con IA”: refleja el cupo configurable desde Super Admin. */
+function renderMenuPhotoImportRow(
+  limit: number,
+  period: 'free' | 'monthly',
+  ui: PricingPlansUiCopy,
+  highlight = false,
+) {
+  if (limit === 0) {
+    return (
+      <li className="landing-pricing-feature landing-pricing-muted">
+        <span>✗</span>
+        <span>{ui.menuPhotoImportUnavailable}</span>
+      </li>
+    );
+  }
+  const text = period === 'free' ? ui.menuPhotoImportFree(limit) : ui.menuPhotoImportMonthly(limit);
+  return (
+    <li className={highlight ? 'landing-pricing-feature landing-pricing-feature-highlight' : 'landing-pricing-feature'}>
+      <span className="landing-pricing-check">✓</span>
+      <span>{highlight ? <strong>{text}</strong> : text}</span>
+    </li>
+  );
+}
+
 function FreeFeaturesList({
   lim,
   ui,
@@ -156,11 +200,13 @@ function FreeFeaturesList({
         <span className="landing-pricing-check">✓</span>
         <span>{ui.importMenuCsv}</span>
       </li>
+      {renderMenuPhotoImportRow(lim.menuPhotoImportLimit, 'free', ui, false)}
       {renderProgramarMenuFeatureRow(false, ui.scheduleMenu)}
       <li className="landing-pricing-feature">
         <span className="landing-pricing-check">✓</span>
         <span>{ui.oneLanguage}</span>
       </li>
+      {renderAutomaticTranslationRow(false, ui.automaticTranslation)}
       <li className="landing-pricing-feature">
         <span className="landing-pricing-check">✓</span>
         <span>{ui.support}</span>
@@ -496,11 +542,13 @@ export default function PricingPlansGrid({
             <span className="landing-pricing-check">✓</span>
             <span>{ui.importMenuCsv}</span>
           </li>
+          {renderMenuPhotoImportRow(S.menuPhotoImportLimit, 'monthly', ui, true)}
           {renderProgramarMenuFeatureRow(false, ui.scheduleMenu)}
           <li className="landing-pricing-feature">
             <span className="landing-pricing-check">✓</span>
             <span>{ui.oneLanguage}</span>
           </li>
+          {renderAutomaticTranslationRow(false, ui.automaticTranslation)}
           <li className="landing-pricing-feature landing-pricing-feature-highlight">
             <span className="landing-pricing-check">✓</span>
             <span>{ui.emailSupport}</span>
@@ -594,11 +642,13 @@ export default function PricingPlansGrid({
             <span className="landing-pricing-check">✓</span>
             <span>{ui.importMenuCsv}</span>
           </li>
+          {renderMenuPhotoImportRow(P.menuPhotoImportLimit, 'monthly', ui, true)}
           {renderProgramarMenuFeatureRow(true, ui.scheduleMenu)}
           <li className="landing-pricing-feature landing-pricing-feature-highlight">
             <span className="landing-pricing-check">✓</span>
             <span>{ui.threeLanguages}</span>
           </li>
+          {renderAutomaticTranslationRow(true, ui.automaticTranslation)}
           <li className="landing-pricing-feature landing-pricing-feature-highlight">
             <span className="landing-pricing-check">✓</span>
             <span>{ui.prioritySupport}</span>

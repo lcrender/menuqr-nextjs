@@ -9,6 +9,7 @@ export type PublicPlanLimitRow = {
   productPhotosAllowed: boolean;
   gourmetTemplate: boolean;
   productHighlightAllowed: boolean;
+  menuPhotoImportLimit: number;
 };
 
 export type PublicPlanLimitsResponse = {
@@ -31,6 +32,7 @@ export const DEFAULT_PUBLIC_PLAN_LIMITS: Record<
     productPhotosAllowed: false,
     gourmetTemplate: false,
     productHighlightAllowed: false,
+    menuPhotoImportLimit: 1,
   },
   starter: {
     key: 'starter',
@@ -41,6 +43,7 @@ export const DEFAULT_PUBLIC_PLAN_LIMITS: Record<
     productPhotosAllowed: false,
     gourmetTemplate: false,
     productHighlightAllowed: false,
+    menuPhotoImportLimit: 5,
   },
   pro: {
     key: 'pro',
@@ -51,6 +54,7 @@ export const DEFAULT_PUBLIC_PLAN_LIMITS: Record<
     productPhotosAllowed: true,
     gourmetTemplate: true,
     productHighlightAllowed: true,
+    menuPhotoImportLimit: 15,
   },
   pro_team: {
     key: 'pro_team',
@@ -61,6 +65,7 @@ export const DEFAULT_PUBLIC_PLAN_LIMITS: Record<
     productPhotosAllowed: true,
     gourmetTemplate: true,
     productHighlightAllowed: true,
+    menuPhotoImportLimit: 15,
   },
   premium: {
     key: 'premium',
@@ -71,6 +76,7 @@ export const DEFAULT_PUBLIC_PLAN_LIMITS: Record<
     productPhotosAllowed: true,
     gourmetTemplate: true,
     productHighlightAllowed: true,
+    menuPhotoImportLimit: 15,
   },
 };
 
@@ -103,7 +109,7 @@ function toMap(
       r.key === 'pro_team' ||
       r.key === 'premium'
     ) {
-      m[r.key] = r;
+      m[r.key] = { ...DEFAULT_PUBLIC_PLAN_LIMITS[r.key], ...r };
     }
   }
   return m;

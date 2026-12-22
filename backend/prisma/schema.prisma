@@ -93,6 +93,7 @@ model User {
   subscriptionCheckoutSessions SubscriptionCheckoutSession[]
   paymentAttempts           PaymentAttempt[]
   autoTranslateUsages        AutoTranslateUsage[]
+  menuPhotoImportUsages      MenuPhotoImportUsage[]
   supportTickets             SupportTicket[]
   supportTicketMessages      SupportTicketMessage[] @relation("TicketMessageAuthor")
   promoCodesCreated          PromoCode[]            @relation("PromoCodeCreatedBy")
@@ -226,6 +227,8 @@ model TenantPlanLimitOverride {
   proOnlyTemplates     Json     @default("[]") @map("pro_only_templates")
   /// Máximo de ejecuciones de traducción automática por usuario al mes (-1 = ilimitado). Default 6.
   autoTranslateMonthlyPerUser Int      @default(6) @map("auto_translate_monthly_per_user")
+  /// Cupo de importación de menú desde foto con IA (Free: usos totales gratis; Starter/Pro+: usos/mes; 0=off, -1=ilimitado).
+  menuPhotoImportLimit Int?     @map("menu_photo_import_limit")
   updatedAt            DateTime @updatedAt @map("updated_at")
 
   @@map("tenant_plan_limit_overrides")
@@ -498,6 +501,24 @@ model AutoTranslateUsage {
   @@index([userId, createdAt])
   @@index([tenantId, createdAt])
   @@map("auto_translate_usage")
+}
+
+model MenuPhotoImportUsage {
+  id         String   @id @default(cuid())
+  tenantId   String   @map("tenant_id")
+  userId     String   @map("user_id")
+  /// Mes calendario UTC (YYYY-MM) para cupos mensuales de Starter/Pro.
+  yearMonth  String   @map("year_month")
+  photoCount Int      @default(1) @map("photo_count")
+  model      String?  @map("model")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, yearMonth])
+  @@index([tenantId, createdAt])
+  @@index([userId, createdAt])
+  @@map("menu_photo_import_usage")
 }
 
 model AuditLog {

@@ -27,6 +27,7 @@ export type PlanLimitPersistPayload = {
   menuLimit: number;
   productLimit: number;
   autoTranslateMonthlyPerUser: number;
+  menuPhotoImportLimit?: number;
   gourmetTemplate: boolean;
   productPhotosAllowed: boolean;
   productHighlightAllowed: boolean;
@@ -43,6 +44,7 @@ type OverrideRow = {
   product_highlight_allowed: boolean;
   pro_only_templates: unknown;
   auto_translate_monthly_per_user?: number | null;
+  menu_photo_import_limit?: number | null;
 };
 
 @Injectable()
@@ -100,12 +102,17 @@ export class PlanLimitsService {
       typeof o.auto_translate_monthly_per_user === 'number' && Number.isFinite(o.auto_translate_monthly_per_user)
         ? o.auto_translate_monthly_per_user
         : base.autoTranslateMonthlyPerUser;
+    const mpi =
+      typeof o.menu_photo_import_limit === 'number' && Number.isFinite(o.menu_photo_import_limit)
+        ? o.menu_photo_import_limit
+        : base.menuPhotoImportLimit;
     return {
       ...base,
       restaurantLimit: o.restaurant_limit,
       menuLimit: o.menu_limit,
       productLimit: o.product_limit,
       autoTranslateMonthlyPerUser: at,
+      menuPhotoImportLimit: mpi,
       gourmetTemplate: o.gourmet_template,
       productPhotosAllowed: o.product_photos_allowed,
       productHighlightAllowed: o.product_highlight_allowed,
@@ -124,7 +131,8 @@ export class PlanLimitsService {
       overrides = await this.postgres.queryRaw<OverrideRow>(
         `SELECT plan_key, restaurant_limit, menu_limit, product_limit,
                 gourmet_template, product_photos_allowed, product_highlight_allowed, pro_only_templates,
-                auto_translate_monthly_per_user
+                auto_translate_monthly_per_user,
+                menu_photo_import_limit
          FROM tenant_plan_limit_overrides`,
       );
     } catch (e) {
@@ -215,13 +223,19 @@ export class PlanLimitsService {
       }
     }
 
+    const defaultsByKey = new Map(getTenantPlanLimitsCatalog().map((d) => [d.key, d]));
     for (const p of payloads) {
+      const defRow = defaultsByKey.get(p.planKey);
+      const photoLimit =
+        typeof p.menuPhotoImportLimit === 'number' && Number.isFinite(p.menuPhotoImportLimit)
+          ? p.menuPhotoImportLimit
+          : (defRow?.menuPhotoImportLimit ?? 1);
       await this.postgres.executeRaw(
         `INSERT INTO tenant_plan_limit_overrides (
            plan_key, restaurant_limit, menu_limit, product_limit,
            gourmet_template, product_photos_allowed, product_highlight_allowed, pro_only_templates,
-           auto_translate_monthly_per_user, updated_at
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, NOW())
+           auto_translate_monthly_per_user, menu_photo_import_limit, updated_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, NOW())
          ON CONFLICT (plan_key) DO UPDATE SET
            restaurant_limit = EXCLUDED.restaurant_limit,
            menu_limit = EXCLUDED.menu_limit,
@@ -231,6 +245,7 @@ export class PlanLimitsService {
            product_highlight_allowed = EXCLUDED.product_highlight_allowed,
            pro_only_templates = EXCLUDED.pro_only_templates,
            auto_translate_monthly_per_user = EXCLUDED.auto_translate_monthly_per_user,
+           menu_photo_import_limit = EXCLUDED.menu_photo_import_limit,
            updated_at = NOW()`,
         [
           p.planKey,
@@ -242,6 +257,7 @@ export class PlanLimitsService {
           p.productHighlightAllowed,
           JSON.stringify(p.proOnlyTemplatesInAdmin),
           p.autoTranslateMonthlyPerUser,
+          photoLimit,
         ],
       );
     }
@@ -254,6 +270,9 @@ export class PlanLimitsService {
       ['menuLimit', p.menuLimit],
       ['productLimit', p.productLimit],
       ['autoTranslateMonthlyPerUser', p.autoTranslateMonthlyPerUser],
+      ...(typeof p.menuPhotoImportLimit === 'number'
+        ? ([['menuPhotoImportLimit', p.menuPhotoImportLimit]] as const)
+        : []),
     ] as const;
     for (const [name, v] of nums) {
       if (!Number.isInteger(v) || v < -1) {
@@ -270,5 +289,10 @@ export class PlanLimitsService {
   async getAutoTranslateMonthlyPerUser(plan: string): Promise<number> {
     const row = await this.getEffectiveRow(plan);
     return row.autoTranslateMonthlyPerUser;
+  }
+
+  async getMenuPhotoImportLimit(plan: string): Promise<number> {
+    const row = await this.getEffectiveRow(plan);
+    return row.menuPhotoImportLimit;
   }
 }

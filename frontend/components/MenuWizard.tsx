@@ -595,6 +595,23 @@ export default function MenuWizard({
               {t('menuWizard.entry.importDesc')}
             </p>
           </div>
+
+          <div
+            className="wizard-option-card"
+            onClick={() => {
+              const targetRid = initialRestaurantId || formData.restaurantId || '';
+              const href = targetRid
+                ? '/admin/herramientas/importar-menu-foto?restaurantId=' + encodeURIComponent(targetRid)
+                : '/admin/herramientas/importar-menu-foto';
+              router.push(href);
+            }}
+          >
+            <div className="wizard-option-icon">📷</div>
+            <h3 className="wizard-option-title">Crear desde foto con IA</h3>
+            <p className="wizard-option-description">
+              Subí fotos de tu carta actual, revisá los productos detectados y publicalo en minutos.
+            </p>
+          </div>
         </div>
 
         {onCancel && (

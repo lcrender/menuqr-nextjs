@@ -70,9 +70,9 @@ export class MenuPhotoImportPreviewDto {
 }
 
 export class ImportMenuFromPhotoDto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  tenantId!: string;
+  tenantId?: string;
 
   @IsString()
   @IsNotEmpty()

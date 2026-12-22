@@ -24,9 +24,13 @@ export type PricingPlansUiCopy = {
   webTypography: string;
   printMenu: string;
   importMenuCsv: string;
+  menuPhotoImportFree: (limit: number) => string;
+  menuPhotoImportMonthly: (limit: number) => string;
+  menuPhotoImportUnavailable: string;
   scheduleMenu: string;
   oneLanguage: string;
   threeLanguages: string;
+  automaticTranslation: string;
   support: string;
   emailSupport: string;
   prioritySupport: string;
@@ -100,9 +104,19 @@ const ES: PricingPlansUiCopy = {
   webTypography: 'Selección de tipografía web',
   printMenu: 'Imprimir carta en papel',
   importMenuCsv: 'Importar menú con CSV',
+  menuPhotoImportFree: (limit) =>
+    limit === -1
+      ? 'Crear menú desde foto con IA (ilimitado)'
+      : `Crear menú desde foto con IA (${limit} gratis)`,
+  menuPhotoImportMonthly: (limit) =>
+    limit === -1
+      ? 'Crear menú desde foto con IA (ilimitado)'
+      : `Crear menú desde foto con IA (${limit}/mes)`,
+  menuPhotoImportUnavailable: 'Crear menú desde foto con IA',
   scheduleMenu: 'Programar menú',
   oneLanguage: '1 idioma',
   threeLanguages: '3 idiomas',
+  automaticTranslation: 'Traducción automática',
   support: 'Soporte',
   emailSupport: 'Soporte email',
   prioritySupport: 'Soporte prioritario por WhatsApp',
@@ -192,9 +206,19 @@ const EN: PricingPlansUiCopy = {
   webTypography: 'Web typography selection',
   printMenu: 'Print paper menu',
   importMenuCsv: 'Import menu with CSV',
+  menuPhotoImportFree: (limit) =>
+    limit === -1
+      ? 'Create menu from photo with AI (unlimited)'
+      : `Create menu from photo with AI (${limit} free)`,
+  menuPhotoImportMonthly: (limit) =>
+    limit === -1
+      ? 'Create menu from photo with AI (unlimited)'
+      : `Create menu from photo with AI (${limit}/mo)`,
+  menuPhotoImportUnavailable: 'Create menu from photo with AI',
   scheduleMenu: 'Schedule menus',
   oneLanguage: '1 language',
   threeLanguages: '3 languages',
+  automaticTranslation: 'Automatic translation',
   support: 'Support',
   emailSupport: 'Email support',
   prioritySupport: 'Priority WhatsApp support',

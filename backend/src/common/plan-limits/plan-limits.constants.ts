@@ -16,6 +16,12 @@ export interface TenantPlanLimitsRow {
    * 0 = deshabilitado; -1 = ilimitado.
    */
   autoTranslateMonthlyPerUser: number;
+  /**
+   * Cupo de importación de menú desde foto con IA.
+   * Free: usos totales gratis; Starter/Pro+: usos por mes calendario.
+   * 0 = deshabilitado; -1 = ilimitado.
+   */
+  menuPhotoImportLimit: number;
   /** Puede usar plantilla Gourmet */
   gourmetTemplate: boolean;
   /** Fotos en productos (MinIO) */
@@ -59,6 +65,7 @@ export function getTenantPlanLimitsCatalog(): TenantPlanLimitsRow[] {
       menuLimit: 3,
       productLimit: 30,
       autoTranslateMonthlyPerUser: 0,
+      menuPhotoImportLimit: 1,
       gourmetTemplate: false,
       productPhotosAllowed: false,
       productHighlightAllowed: false,
@@ -71,6 +78,7 @@ export function getTenantPlanLimitsCatalog(): TenantPlanLimitsRow[] {
       menuLimit: 6,
       productLimit: 60,
       autoTranslateMonthlyPerUser: 0,
+      menuPhotoImportLimit: 5,
       gourmetTemplate: false,
       productPhotosAllowed: false,
       productHighlightAllowed: false,
@@ -83,6 +91,7 @@ export function getTenantPlanLimitsCatalog(): TenantPlanLimitsRow[] {
       menuLimit: 30,
       productLimit: 300,
       autoTranslateMonthlyPerUser: 6,
+      menuPhotoImportLimit: 15,
       gourmetTemplate: true,
       productPhotosAllowed: true,
       productHighlightAllowed: true,
@@ -95,6 +104,7 @@ export function getTenantPlanLimitsCatalog(): TenantPlanLimitsRow[] {
       menuLimit: 30,
       productLimit: 300,
       autoTranslateMonthlyPerUser: 6,
+      menuPhotoImportLimit: 15,
       gourmetTemplate: true,
       productPhotosAllowed: true,
       productHighlightAllowed: true,
@@ -108,6 +118,7 @@ export function getTenantPlanLimitsCatalog(): TenantPlanLimitsRow[] {
       menuLimit: -1,
       productLimit: 1200,
       autoTranslateMonthlyPerUser: 6,
+      menuPhotoImportLimit: 15,
       gourmetTemplate: true,
       productPhotosAllowed: true,
       productHighlightAllowed: true,
