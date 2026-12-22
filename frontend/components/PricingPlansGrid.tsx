@@ -152,6 +152,10 @@ function FreeFeaturesList({
         <span className="landing-pricing-check">✓</span>
         <span>{ui.printMenu}</span>
       </li>
+      <li className="landing-pricing-feature">
+        <span className="landing-pricing-check">✓</span>
+        <span>{ui.importMenuCsv}</span>
+      </li>
       {renderProgramarMenuFeatureRow(false, ui.scheduleMenu)}
       <li className="landing-pricing-feature">
         <span className="landing-pricing-check">✓</span>
@@ -488,6 +492,10 @@ export default function PricingPlansGrid({
             <span className="landing-pricing-check">✓</span>
             <span>{ui.printMenu}</span>
           </li>
+          <li className="landing-pricing-feature">
+            <span className="landing-pricing-check">✓</span>
+            <span>{ui.importMenuCsv}</span>
+          </li>
           {renderProgramarMenuFeatureRow(false, ui.scheduleMenu)}
           <li className="landing-pricing-feature">
             <span className="landing-pricing-check">✓</span>
@@ -568,11 +576,11 @@ export default function PricingPlansGrid({
             <span>
               {locale === 'en' ? (
                 <>
-                  <strong>Pro</strong> templates and custom design
+                  <strong>Pro</strong> templates
                 </>
               ) : (
                 <>
-                  Plantillas <strong>Pro</strong> y diseño personalizado
+                  Plantillas <strong>Pro</strong>
                 </>
               )}
             </span>
@@ -581,6 +589,10 @@ export default function PricingPlansGrid({
           <li className="landing-pricing-feature">
             <span className="landing-pricing-check">✓</span>
             <span>{ui.printMenu}</span>
+          </li>
+          <li className="landing-pricing-feature">
+            <span className="landing-pricing-check">✓</span>
+            <span>{ui.importMenuCsv}</span>
           </li>
           {renderProgramarMenuFeatureRow(true, ui.scheduleMenu)}
           <li className="landing-pricing-feature landing-pricing-feature-highlight">

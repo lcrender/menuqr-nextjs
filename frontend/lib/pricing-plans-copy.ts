@@ -23,6 +23,7 @@ export type PricingPlansUiCopy = {
   basicTemplates: string;
   webTypography: string;
   printMenu: string;
+  importMenuCsv: string;
   scheduleMenu: string;
   oneLanguage: string;
   threeLanguages: string;
@@ -98,6 +99,7 @@ const ES: PricingPlansUiCopy = {
   basicTemplates: 'Plantillas básicas',
   webTypography: 'Selección de tipografía web',
   printMenu: 'Imprimir carta en papel',
+  importMenuCsv: 'Importar menú con CSV',
   scheduleMenu: 'Programar menú',
   oneLanguage: '1 idioma',
   threeLanguages: '3 idiomas',
@@ -189,6 +191,7 @@ const EN: PricingPlansUiCopy = {
   basicTemplates: 'Basic templates',
   webTypography: 'Web typography selection',
   printMenu: 'Print paper menu',
+  importMenuCsv: 'Import menu with CSV',
   scheduleMenu: 'Schedule menus',
   oneLanguage: '1 language',
   threeLanguages: '3 languages',
