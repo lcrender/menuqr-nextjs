@@ -42,6 +42,7 @@ export class MediaService {
     height: number;
     maxBytes: number;
     fit?: 'cover' | 'contain' | 'inside' | 'outside' | 'fill';
+    withoutEnlargement?: boolean;
     folder: string;
     webpFilename: string;
   }): Promise<(MediaUploadResult & { width?: number; height?: number }) | null> {
@@ -97,13 +98,16 @@ export class MediaService {
     optimizedHeight: number;
     optimizedMaxBytes: number;
     optimizedFilename: string;
+    fit?: 'cover' | 'contain' | 'inside' | 'outside' | 'fill';
+    withoutEnlargement?: boolean;
   }): Promise<MediaUploadResult> {
     const optimized = await this.tryOptimizeToModernFormats({
       inputBuffer: args.file.buffer,
       width: args.optimizedWidth,
       height: args.optimizedHeight,
       maxBytes: args.optimizedMaxBytes,
-      fit: 'cover',
+      fit: args.fit ?? 'cover',
+      withoutEnlargement: args.withoutEnlargement === true,
       folder: args.folder,
       webpFilename: args.optimizedFilename,
     });
@@ -174,10 +178,12 @@ export class MediaService {
       const uploaded = await this.uploadRestaurantAssetWithFallback({
         file,
         folder: `restaurants/${restaurantId}`,
-        optimizedWidth: 400,
-        optimizedHeight: 400,
+        optimizedWidth: 800,
+        optimizedHeight: 512,
         optimizedMaxBytes: 1024 * 1024,
         optimizedFilename: 'logo.webp',
+        fit: 'inside',
+        withoutEnlargement: true,
       });
 
       // Guardar en base de datos
@@ -368,10 +374,12 @@ export class MediaService {
       const uploaded = await this.uploadRestaurantAssetWithFallback({
         file,
         folder: args.folder,
-        optimizedWidth: 400,
-        optimizedHeight: 400,
+        optimizedWidth: 800,
+        optimizedHeight: 512,
         optimizedMaxBytes: 1024 * 1024,
         optimizedFilename: args.optimizedFilename,
+        fit: 'inside',
+        withoutEnlargement: true,
       });
 
       const id = `clx${Date.now()}${Math.random().toString(36).substr(2, 9)}`;

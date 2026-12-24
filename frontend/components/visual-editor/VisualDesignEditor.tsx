@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Trans, useTranslation } from 'react-i18next';
@@ -34,6 +34,11 @@ import BackgroundThumbPicker from './BackgroundThumbPicker';
 import FontPicker from './FontPicker';
 import FontSizeStepper from './FontSizeStepper';
 import MenuTemplatePreview from './MenuTemplatePreview';
+import PreviewThemeSwitcher from './PreviewThemeSwitcher';
+import {
+  getTemplatePreviewThemeDefinition,
+  getTemplatePreviewThemes,
+} from '../../lib/template-preview-themes';
 import VisualCommerceEditDialog, {
   type CommerceEditKind,
 } from './VisualCommerceEditDialog';
@@ -176,8 +181,34 @@ function isMenuPublished(status: string | undefined | null): boolean {
 
 type Selection = { hit: VisualHit; classKey: string; index: number };
 
+/** Aviso suave cuando Sol & Noche usa el cambio automático día/noche. */
+function AutoDayNightCallout({ text }: { text: string }) {
+  return (
+    <div className={styles.autoDayNightCallout} role="note">
+      <svg
+        className={styles.autoDayNightCalloutIcon}
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5" />
+        <path d="M12 8h.01" />
+      </svg>
+      <p>{text}</p>
+    </div>
+  );
+}
+
 const GROUPS: VisualEditorGroupId[] = [
   'styles',
+  'lightDarkTheme',
   'commerce',
   'colors',
   'typography',
@@ -374,6 +405,12 @@ export default function VisualDesignEditor({
   const [savedTemplate, setSavedTemplate] = useState('classic');
   const [savedConfig, setSavedConfig] = useState<Record<string, unknown>>({});
   const [draftTemplate, setDraftTemplate] = useState('classic');
+  /** Tema elegido en el selector externo de la vista previa (solo visual, no se guarda). */
+  const [previewThemeOverride, setPreviewThemeOverride] = useState<string | null>(null);
+  useEffect(() => {
+    // Al cambiar de plantilla se descarta el tema elegido solo para la vista previa.
+    setPreviewThemeOverride(null);
+  }, [draftTemplate]);
   const [draftConfig, setDraftConfig] = useState<Record<string, unknown>>({});
 
   const [savedName, setSavedName] = useState('');
@@ -823,6 +860,7 @@ export default function VisualDesignEditor({
   const grouped = useMemo(() => {
     const buckets: Record<VisualEditorGroupId, TemplateConfigOption[]> = {
       styles: [],
+      lightDarkTheme: [],
       commerce: [],
       colors: [],
       typography: [],
@@ -833,10 +871,10 @@ export default function VisualDesignEditor({
     };
     schema.forEach((option) => {
       if (option.restrictToPaidPlans && !hasPaidTemplates) return;
-      buckets[groupForOption(option)].push(option);
+      buckets[groupForOption(option, draftTemplate)].push(option);
     });
     return buckets;
-  }, [schema, hasPaidTemplates]);
+  }, [schema, hasPaidTemplates, draftTemplate]);
 
   const selectedMenu = menus.find((menu) => menu.id === selectedMenuId) || null;
 
@@ -1189,8 +1227,18 @@ export default function VisualDesignEditor({
       whatsapp: draftContact.whatsapp || undefined,
       email: draftContact.email || undefined,
       website: draftContact.website || undefined,
-      primaryColor: hexColor(draftConfig.primaryColor, restaurant.primaryColor || '#007bff'),
-      secondaryColor: hexColor(draftConfig.secondaryColor, restaurant.secondaryColor || '#0056b3'),
+      primaryColor: hexColor(
+        draftTemplate === 'solNoche'
+          ? (draftConfig.lightPrimaryColor ?? draftConfig.primaryColor)
+          : draftConfig.primaryColor,
+        restaurant.primaryColor || '#007bff',
+      ),
+      secondaryColor: hexColor(
+        draftTemplate === 'solNoche'
+          ? (draftConfig.lightSecondaryColor ?? draftConfig.secondaryColor)
+          : draftConfig.secondaryColor,
+        restaurant.secondaryColor || '#0056b3',
+      ),
     };
     if (draftLogoUrl) next.logoUrl = draftLogoUrl;
     else delete next.logoUrl;
@@ -1201,6 +1249,10 @@ export default function VisualDesignEditor({
     if (!draftContact.whatsapp) delete next.whatsapp;
     if (!draftContact.email) delete next.email;
     if (!draftContact.website) delete next.website;
+    const themeDef = getTemplatePreviewThemeDefinition(draftTemplate);
+    if (themeDef && previewThemeOverride && themeDef.themes.some((t) => t.id === previewThemeOverride)) {
+      next.templateConfig = themeDef.applyToPreviewConfig(draftConfig, previewThemeOverride);
+    }
     return next as typeof restaurant & {
       id: string;
       name: string;
@@ -1228,6 +1280,7 @@ export default function VisualDesignEditor({
     draftLogoUrl,
     draftCoverUrl,
     draftContact,
+    previewThemeOverride,
   ]);
 
   const previewMenuSections = useMemo(
@@ -1265,6 +1318,9 @@ export default function VisualDesignEditor({
       };
 
   const updateOption = (id: string, value: unknown) => {
+    // Si el usuario cambia el modo o el automático desde «Tema claro y oscuro»,
+    // se limpia el override para que la vista previa muestre lo que acaba de elegir.
+    if (id === 'colorMode' || id === 'autoDayNightSwitch') setPreviewThemeOverride(null);
     setDraftConfig((prev) => ({ ...prev, [id]: value }));
     setSaveState('idle');
     setSaveError('');
@@ -1789,8 +1845,18 @@ export default function VisualDesignEditor({
 
   const buildGuestPayload = () => {
     if (!restaurant) return null;
-    const primary = hexColor(draftConfig.primaryColor, restaurant.primaryColor || '#007bff');
-    const secondary = hexColor(draftConfig.secondaryColor, restaurant.secondaryColor || '#0056b3');
+    const primary = hexColor(
+      draftTemplate === 'solNoche'
+        ? (draftConfig.lightPrimaryColor ?? draftConfig.primaryColor)
+        : draftConfig.primaryColor,
+      restaurant.primaryColor || '#007bff',
+    );
+    const secondary = hexColor(
+      draftTemplate === 'solNoche'
+        ? (draftConfig.lightSecondaryColor ?? draftConfig.secondaryColor)
+        : draftConfig.secondaryColor,
+      restaurant.secondaryColor || '#0056b3',
+    );
     const templateConfig = { ...draftConfig, primaryColor: primary, secondaryColor: secondary };
     const nextName = draftName.trim() || savedName;
     const payloadRestaurant = {
@@ -1946,8 +2012,18 @@ export default function VisualDesignEditor({
         if (typeof coverRes.data?.url === 'string') nextCoverUrl = coverRes.data.url;
       }
 
-      const primary = hexColor(draftConfig.primaryColor, restaurant.primaryColor || '#007bff');
-      const secondary = hexColor(draftConfig.secondaryColor, restaurant.secondaryColor || '#0056b3');
+      const primary = hexColor(
+        draftTemplate === 'solNoche'
+          ? (draftConfig.lightPrimaryColor ?? draftConfig.primaryColor)
+          : draftConfig.primaryColor,
+        restaurant.primaryColor || '#007bff',
+      );
+      const secondary = hexColor(
+        draftTemplate === 'solNoche'
+          ? (draftConfig.lightSecondaryColor ?? draftConfig.secondaryColor)
+          : draftConfig.secondaryColor,
+        restaurant.secondaryColor || '#0056b3',
+      );
       const templateConfig = { ...draftConfig, primaryColor: primary, secondaryColor: secondary };
       const nextName = draftName.trim() || savedName;
       const nextDescription = draftDescription;
@@ -2375,6 +2451,10 @@ export default function VisualDesignEditor({
     if (COMMERCE_EDIT_HITS.has(nextHit)) {
       setEditingProductId(null);
       setEditingSectionId(null);
+      if (draftTemplate === 'solNoche' && (nextHit === 'logo' || nextHit === 'cover')) {
+        setCommerceEdit(null);
+        return;
+      }
       if (nextHit === 'cover' && !templateSupportsCommerceCover(draftTemplate)) {
         setCommerceEdit(null);
         return;
@@ -2888,6 +2968,7 @@ export default function VisualDesignEditor({
             ) : null}
             {editorMode === 'design'
               ? GROUPS.map((id) => {
+                  if (id === 'lightDarkTheme' && draftTemplate !== 'solNoche') return null;
                   const open = group === id;
                   const hasFields =
                     id === 'styles' ||
@@ -2908,11 +2989,13 @@ export default function VisualDesignEditor({
                       >
                         {tx(
                           `adminTemplates.visual.groups.${id}`,
-                          id === 'commerce'
-                            ? 'Datos del comercio'
-                            : id === 'contact'
-                              ? 'Contacto'
-                              : id,
+                          id === 'lightDarkTheme'
+                            ? 'Tema claro y oscuro'
+                            : id === 'commerce'
+                              ? 'Datos del comercio'
+                              : id === 'contact'
+                                ? 'Contacto'
+                                : id,
                         )}
                         <span className={styles.chevron} aria-hidden="true" />
                       </button>
@@ -3019,6 +3102,8 @@ export default function VisualDesignEditor({
                                 />
                               ) : null}
 
+                              {draftTemplate !== 'solNoche' ? (
+                              <>
                               <div className={styles.commerceField} id="field-commerce-logo">
                                 <span>{tx('adminTemplates.visual.commerce.logoLabel', 'Logo')}</span>
                                 <div className={styles.commerceMediaPreview}>
@@ -3103,6 +3188,8 @@ export default function VisualDesignEditor({
                                     })}
                                   </p>
                                 </div>
+                              ) : null}
+                              </>
                               ) : null}
                             </div>
                           ) : null}
@@ -3197,11 +3284,60 @@ export default function VisualDesignEditor({
                               </label>
                             </div>
                           ) : null}
+                          {id === 'colors' &&
+                          draftTemplate === 'solNoche' &&
+                          draftConfig.autoDayNightSwitch === true ? (
+                            <AutoDayNightCallout
+                              text={tx(
+                                'adminTemplates.visual.autoDayNightPreviewHint',
+                                'Con el cambio automático activado, tu carta cambia sola entre día y noche. Revisá cómo quedan el logo, la portada y los colores en ambos temas (Claro y Oscuro) desde el selector de la vista previa.',
+                              )}
+                            />
+                          ) : null}
+                          {id === 'colors' && draftTemplate === 'solNoche' ? (
+                            <div className={styles.themeColorBlocks}>
+                              <div className={styles.themeColorBlock}>
+                                <h4 className={styles.themeColorBlockTitle}>
+                                  {tx('adminTemplates.visual.colorsLightTheme', 'Tema claro')}
+                                </h4>
+                                {grouped.colors
+                                  .filter((opt) => opt.id.startsWith('light'))
+                                  .map((option) => (
+                                    <PreviewTemplateConfigField
+                                      key={option.id}
+                                      option={option}
+                                      value={draftConfig[option.id]}
+                                      onChange={(value) => updateOption(option.id, value)}
+                                      highlighted={focusedOptionId === option.id}
+                                      restaurantId={restaurantId}
+                                    />
+                                  ))}
+                              </div>
+                              <div className={styles.themeColorBlock}>
+                                <h4 className={styles.themeColorBlockTitle}>
+                                  {tx('adminTemplates.visual.colorsDarkTheme', 'Tema oscuro')}
+                                </h4>
+                                {grouped.colors
+                                  .filter((opt) => opt.id.startsWith('dark'))
+                                  .map((option) => (
+                                    <PreviewTemplateConfigField
+                                      key={option.id}
+                                      option={option}
+                                      value={draftConfig[option.id]}
+                                      onChange={(value) => updateOption(option.id, value)}
+                                      highlighted={focusedOptionId === option.id}
+                                      restaurantId={restaurantId}
+                                    />
+                                  ))}
+                              </div>
+                            </div>
+                          ) : null}
                           {grouped[id]
                             .filter(
                               (option) =>
                                 option.id !== 'googleFont' &&
-                                !(id === 'commerce' && COMMERCE_VISIBILITY_OPTION_IDS.has(option.id)),
+                                !(id === 'commerce' && COMMERCE_VISIBILITY_OPTION_IDS.has(option.id)) &&
+                                !(id === 'colors' && draftTemplate === 'solNoche'),
                             )
                             .map((option) =>
                               option.id === 'backgroundId' ? (
@@ -3241,14 +3377,26 @@ export default function VisualDesignEditor({
                                   highlighted={focusedOptionId === option.id}
                                 />
                               ) : (
-                                <PreviewTemplateConfigField
-                                  key={option.id}
-                                  option={option}
-                                  value={draftConfig[option.id]}
-                                  onChange={(value) => updateOption(option.id, value)}
-                                  highlighted={focusedOptionId === option.id}
-                                  restaurantId={restaurantId}
-                                />
+                                <Fragment key={option.id}>
+                                  <PreviewTemplateConfigField
+                                    option={option}
+                                    value={draftConfig[option.id]}
+                                    onChange={(value) => updateOption(option.id, value)}
+                                    highlighted={focusedOptionId === option.id}
+                                    restaurantId={restaurantId}
+                                  />
+                                  {id === 'lightDarkTheme' &&
+                                  option.id === 'dayEndHour' &&
+                                  draftTemplate === 'solNoche' &&
+                                  draftConfig.autoDayNightSwitch === true ? (
+                                    <AutoDayNightCallout
+                                      text={tx(
+                                        'adminTemplates.visual.autoDayNightPreviewHint',
+                                        'Con el cambio automático activado, tu carta cambia sola entre día y noche. Revisá cómo quedan el logo, la portada y los colores en ambos temas (Claro y Oscuro) desde el selector de la vista previa.',
+                                      )}
+                                    />
+                                  ) : null}
+                                </Fragment>
                               ),
                             )}
                         </div>
@@ -3281,6 +3429,30 @@ export default function VisualDesignEditor({
               }}
             />
           </div>
+          {(() => {
+            const previewThemes = getTemplatePreviewThemes(draftTemplate);
+            if (previewThemes.length < 2) return null;
+            const themeDef = getTemplatePreviewThemeDefinition(draftTemplate);
+            const tz =
+              restaurant && typeof (restaurant as { timezone?: unknown }).timezone === 'string'
+                ? ((restaurant as { timezone?: string }).timezone as string)
+                : undefined;
+            const activeThemeId =
+              previewThemeOverride && previewThemes.some((t) => t.id === previewThemeOverride)
+                ? previewThemeOverride
+                : themeDef
+                  ? themeDef.resolveCurrentTheme(draftConfig, tz)
+                  : previewThemes[0]!.id;
+            return (
+              <PreviewThemeSwitcher
+                themes={previewThemes}
+                activeThemeId={activeThemeId}
+                locale={i18n.language || 'es-ES'}
+                title={tx('adminTemplates.visual.previewTheme', 'Tema')}
+                onSelect={(themeId) => setPreviewThemeOverride(themeId)}
+              />
+            );
+          })()}
         </form>
       </div>
 

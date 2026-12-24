@@ -210,9 +210,8 @@ const FoodieTemplate: React.FC<FoodieTemplateProps> = ({
             0 0 20px ${hexToRgba(secondaryColor, 0.28)};
         }
         .template-foodie .foodie-logo-wrap {
-          box-shadow:
-            0 4px 18px ${hexToRgba(secondaryColor, 0.18)},
-            0 0 28px ${hexToRgba(secondaryColor, 0.24)};
+          background: transparent;
+          box-shadow: none;
         }
         .template-foodie .footer {
           background: linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%);

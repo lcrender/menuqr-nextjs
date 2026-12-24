@@ -49,12 +49,30 @@
   min-width: 0;
 }
 
+/* Tamaños de logo: Chico = tamaño histórico (120×52). Mediano ≈1.4×, Grande ≈1.85×. */
 .sol-noche-logo {
   display: block;
   width: auto;
-  max-width: 120px;
+  height: auto;
+  max-width: min(120px, 100%);
   max-height: 52px;
   object-fit: contain;
+  background: transparent;
+}
+
+.sol-noche-logo--small {
+  max-width: min(120px, 100%);
+  max-height: 52px;
+}
+
+.sol-noche-logo--medium {
+  max-width: min(168px, 100%);
+  max-height: 73px;
+}
+
+.sol-noche-logo--large {
+  max-width: min(222px, 100%);
+  max-height: 96px;
 }
 
 .sol-noche-logo-placeholder {
@@ -261,8 +279,11 @@
 .sol-noche-menu-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  padding: 0 1rem 0.75rem;
+  justify-content: center;
+  row-gap: 0.6rem;
+  column-gap: 0.45rem;
+  padding: 1.35rem 1rem;
+  border-top: 1px solid var(--sol-noche-border);
 }
 
 .sol-noche-menu-tab {
@@ -270,8 +291,10 @@
   background: transparent;
   color: var(--sol-noche-primary, #c45c26);
   border-radius: 999px;
-  padding: 0.38rem 0.85rem;
-  font-size: 0.78rem;
+  max-width: 100%;
+  padding: calc(0.38rem * var(--tpl-scale-menu-tab, 1)) calc(0.85rem * var(--tpl-scale-menu-tab, 1));
+  font-size: calc(0.78rem * var(--tpl-scale-menu-tab, 1));
+  line-height: 1.2;
   font-weight: 700;
   cursor: pointer;
 }
@@ -290,32 +313,38 @@
   -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid var(--sol-noche-border);
   border-bottom: 1px solid var(--sol-noche-border);
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .sol-noche-sections-scroll {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.4rem;
+  row-gap: 0.68rem;
+  column-gap: 0.5rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  padding: 0.55rem 1rem;
+  padding: 0.8rem 1rem;
   overflow: visible;
 }
 
 .sol-noche-section-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 1 auto;
   max-width: 100%;
+  min-height: 38px;
   border: 1px solid var(--sol-noche-border);
   background: var(--sol-noche-surface);
   color: var(--sol-noche-muted);
   border-radius: 999px;
-  padding: 0.34rem 0.72rem;
-  font-size: calc(0.72rem * var(--tpl-scale-section, 1));
+  padding: 0.52rem 0.96rem;
+  font-size: calc(0.74rem * var(--tpl-scale-section, 1));
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -472,7 +501,11 @@
   gap: 0.35rem;
   font-size: calc(0.86rem * var(--tpl-scale-price, 1));
   font-weight: 700;
-  color: var(--sol-noche-primary, #c45c26);
+  color: var(--sol-noche-price-color, var(--sol-noche-primary, #c45c26));
+}
+
+.sol-noche-price-value {
+  color: var(--sol-noche-price-color, var(--sol-noche-primary, #c45c26));
 }
 
 .sol-noche-price-label {

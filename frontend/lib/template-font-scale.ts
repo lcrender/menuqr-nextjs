@@ -25,5 +25,6 @@ export function templateFontScaleStyle(
     '--tpl-scale-product': templateFontScale(tc.productNameFontSize),
     '--tpl-scale-product-desc': templateFontScale(tc.productDescriptionFontSize),
     '--tpl-scale-price': templateFontScale(tc.priceFontSize),
+    '--tpl-scale-menu-tab': templateFontScale(tc.menuTabFontSize),
   } as CSSProperties;
 }

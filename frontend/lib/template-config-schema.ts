@@ -331,9 +331,50 @@ const BEACH_BAR_OPTIONS: TemplateConfigOption[] = [
   { id: 'showProductImages', label: 'Mostrar fotos de productos', description: 'Mostrar foto del producto cuando exista.', type: 'boolean', default: true },
 ];
 
-/** Sol & Noche: modo claro/oscuro, portadas día/noche y productos destacados. */
+/** Sol & Noche: modo claro/oscuro, colores independientes, logos/portadas y productos destacados. */
 const SOL_NOCHE_OPTIONS: TemplateConfigOption[] = [
-  ...COMMON_COLOR_OPTIONS,
+  {
+    id: 'lightPrimaryColor',
+    label: 'Color primario (tema claro)',
+    description: 'Color principal de acento y pestañas de menú en modo claro.',
+    type: 'color',
+    default: '#c45c26',
+  },
+  {
+    id: 'lightSecondaryColor',
+    label: 'Color secundario (tema claro)',
+    description: 'Color de categoría activa y detalles secundarios en modo claro.',
+    type: 'color',
+    default: '#1e3a5f',
+  },
+  {
+    id: 'lightPriceColor',
+    label: 'Color del precio (tema claro)',
+    description: 'Color de los precios en modo claro.',
+    type: 'color',
+    default: '#c45c26',
+  },
+  {
+    id: 'darkPrimaryColor',
+    label: 'Color primario (tema oscuro)',
+    description: 'Color principal de acento y pestañas de menú en modo oscuro.',
+    type: 'color',
+    default: '#e8844f',
+  },
+  {
+    id: 'darkSecondaryColor',
+    label: 'Color secundario (tema oscuro)',
+    description: 'Color de categoría activa y detalles secundarios en modo oscuro.',
+    type: 'color',
+    default: '#3b82f6',
+  },
+  {
+    id: 'darkPriceColor',
+    label: 'Color del precio (tema oscuro)',
+    description: 'Color de los precios en modo oscuro.',
+    type: 'color',
+    default: '#e8844f',
+  },
   {
     id: 'colorMode',
     label: 'Modo de color',
@@ -376,32 +417,44 @@ const SOL_NOCHE_OPTIONS: TemplateConfigOption[] = [
   },
   {
     id: 'dayLogoUrl',
-    label: 'Logo (modo claro)',
-    description: 'Logo para el modo claro. Si no se define, usa el logo del comercio.',
+    label: 'Logo claro',
+    description: 'Logo para el tema claro. Si no se define, usa el logo del comercio.',
     type: 'image',
     default: '',
     imageUploadPath: 'template-logo-day',
   },
   {
     id: 'nightLogoUrl',
-    label: 'Logo (modo oscuro)',
-    description: 'Logo para el modo oscuro. Si no se define, usa el logo de día o el del comercio.',
+    label: 'Logo oscuro',
+    description: 'Logo para el tema oscuro. Si no se define, usa el logo claro o el del comercio.',
     type: 'image',
     default: '',
     imageUploadPath: 'template-logo-night',
   },
   {
+    id: 'logoSize',
+    label: 'Tamaño del logo',
+    description: 'Aplica por igual al tema claro y al tema oscuro.',
+    type: 'select',
+    default: 'small',
+    options: [
+      { value: 'small', label: 'Chico' },
+      { value: 'medium', label: 'Mediano' },
+      { value: 'large', label: 'Grande' },
+    ],
+  },
+  {
     id: 'dayCoverImageUrl',
-    label: 'Portada de día',
-    description: 'Imagen de portada para el modo claro. Tiene prioridad sobre la portada del comercio.',
+    label: 'Portada clara',
+    description: 'Imagen de portada para el tema claro. Tiene prioridad sobre la portada del comercio.',
     type: 'image',
     default: '',
     imageUploadPath: 'template-cover-day',
   },
   {
     id: 'nightCoverImageUrl',
-    label: 'Portada de noche',
-    description: 'Imagen de portada para el modo oscuro. Tiene prioridad sobre la portada del comercio.',
+    label: 'Portada oscura',
+    description: 'Imagen de portada para el tema oscuro. Tiene prioridad sobre la portada del comercio.',
     type: 'image',
     default: '',
     imageUploadPath: 'template-cover-night',
@@ -460,7 +513,14 @@ export const TEMPLATE_CONFIG_SCHEMAS: Record<string, TemplateConfigOption[]> = {
   beachBar: withGoogleFont([...BEACH_BAR_OPTIONS, ...TYPOGRAPHY_SIZE_SECTION_TABS]),
   solNoche: withGoogleFont([
     ...SOL_NOCHE_OPTIONS,
-    ...TYPOGRAPHY_SIZE_SECTION_TABS,
+    // Orden en Tipografía: nombre, descripción, botones de menús, categorías, ...
+    ...TYPOGRAPHY_SIZE_SECTION_TABS.slice(0, 2),
+    templateFontSizeOption(
+      'menuTabFontSize',
+      'Tamaño de los botones de menús',
+      'Agrandá o achicá los botones para cambiar de menú.',
+    ),
+    ...TYPOGRAPHY_SIZE_SECTION_TABS.slice(2),
     ...TRANSLATION_FLAGS_TEMPLATE_OPTIONS,
   ]),
 };
@@ -499,6 +559,25 @@ export function buildTemplateConfigDefaults(
       const primary = values.primaryColor;
       values.priceColor = typeof primary === 'string' && /^#[0-9A-Fa-f]{6}$/.test(primary) ? primary : '#9333ea';
     }
+  }
+  if (templateId === 'solNoche') {
+    const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v);
+    const basePrimary = isHex(restaurantColors?.primaryColor)
+      ? restaurantColors!.primaryColor!
+      : isHex(existing?.primaryColor)
+        ? (existing!.primaryColor as string)
+        : '#c45c26';
+    const baseSecondary = isHex(restaurantColors?.secondaryColor)
+      ? restaurantColors!.secondaryColor!
+      : isHex(existing?.secondaryColor)
+        ? (existing!.secondaryColor as string)
+        : '#1e3a5f';
+    if (!isHex(existing?.lightPrimaryColor)) values.lightPrimaryColor = basePrimary;
+    if (!isHex(existing?.lightSecondaryColor)) values.lightSecondaryColor = baseSecondary;
+    if (!isHex(existing?.lightPriceColor)) values.lightPriceColor = values.lightPrimaryColor;
+    if (!isHex(existing?.darkPrimaryColor)) values.darkPrimaryColor = basePrimary;
+    if (!isHex(existing?.darkSecondaryColor)) values.darkSecondaryColor = baseSecondary;
+    if (!isHex(existing?.darkPriceColor)) values.darkPriceColor = values.darkPrimaryColor;
   }
   const migratedFont = migrateLegacyTemplateFont(existing);
   if (migratedFont && values.googleFont === TEMPLATE_GOOGLE_FONT_DEFAULT) {

@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { ADMIN_STYLESHEETS } from '../lib/admin-stylesheets';
 
 /** Bump al cambiar CSS de plantillas (preview mockup, etc.). */
-const MENU_CSS_V = '20260317a';
+const MENU_CSS_V = '20261224d';
 
 const MENU_STYLES = [
   `/css/templates.css?v=${MENU_CSS_V}`,

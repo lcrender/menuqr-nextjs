@@ -227,7 +227,7 @@ const GourmetTemplate: React.FC<GourmetTemplateProps> = ({
               <OptimizedPicture
                 src={restaurant.logoUrl}
                 alt={restaurant.name}
-                style={{ width: '200px', height: '200px', objectFit: 'cover', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}
+                style={{ width: '200px', height: '200px', objectFit: 'contain', borderRadius: '8px', background: 'transparent' }}
               />
             </div>
           )}

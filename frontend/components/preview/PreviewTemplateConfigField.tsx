@@ -10,6 +10,7 @@ import {
 import styles from './PreviewTemplateConfigField.module.css';
 import FontPicker from '../visual-editor/FontPicker';
 import ColorSwatchPicker from './ColorSwatchPicker';
+import LogoCropModal from '../LogoCropModal';
 
 type Props = {
   option: TemplateConfigOption;
@@ -32,19 +33,47 @@ export default function PreviewTemplateConfigField({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [logoCropSrc, setLogoCropSrc] = useState<string | null>(null);
+  const [showLogoCrop, setShowLogoCrop] = useState(false);
   const label = translateTemplateConfigOptionLabel(t, option);
+
+  /** Sube (admin) o guarda como blob (invitado) el archivo ya recortado. */
+  const applyImageFile = async (file: File) => {
+    setUploadError(null);
+    setUploading(true);
+    try {
+      if (restaurantId) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const uploadPath = option.imageUploadPath ?? 'template-background';
+        const res = await api.post(`/media/restaurants/${restaurantId}/${uploadPath}`, fd);
+        if (res.data?.url) onChange(res.data.url);
+      } else {
+        onChange(URL.createObjectURL(file));
+      }
+    } catch (err: any) {
+      setUploadError(err?.response?.data?.message || t('adminTemplates.configure.uploadError'));
+    } finally {
+      setUploading(false);
+    }
+  };
   const description = translateTemplateConfigOptionDescription(t, option);
 
   const fieldClass = `${styles.field}${highlighted ? ` ${styles.fieldHighlighted}` : ''}`;
 
   if (option.type === 'image') {
     const imageUrl = typeof value === 'string' && value.trim() ? value : '';
+    const isLogoField = option.id === 'dayLogoUrl' || option.id === 'nightLogoUrl';
+    const isDarkLogoField = option.id === 'nightLogoUrl';
+    const previewClass = isLogoField
+      ? `${styles.imagePreview} ${isDarkLogoField ? styles.imagePreviewLogoDark : styles.imagePreviewLogoLight}`
+      : styles.imagePreview;
     return (
       <div className={fieldClass} id={`field-${option.id}`} data-field-id={option.id}>
         <label className={styles.label}>{label}</label>
         {description ? <p className={styles.hint}>{description}</p> : null}
         {imageUrl ? (
-          <div className={styles.imagePreview}>
+          <div className={previewClass}>
             <img src={imageUrl} alt="" />
           </div>
         ) : null}
@@ -58,23 +87,21 @@ export default function PreviewTemplateConfigField({
               const file = e.target.files?.[0];
               e.target.value = '';
               if (!file) return;
-              setUploadError(null);
-              setUploading(true);
-              try {
-                if (restaurantId) {
-                  const fd = new FormData();
-                  fd.append('file', file);
-                  const uploadPath = option.imageUploadPath ?? 'template-background';
-                  const res = await api.post(`/media/restaurants/${restaurantId}/${uploadPath}`, fd);
-                  if (res.data?.url) onChange(res.data.url);
-                } else {
-                  onChange(URL.createObjectURL(file));
-                }
-              } catch (err: any) {
-                setUploadError(err?.response?.data?.message || t('adminTemplates.configure.uploadError'));
-              } finally {
-                setUploading(false);
+              if (isLogoField) {
+                // Logo claro / Logo oscuro: abrir el recorte/reencuadre antes de subir.
+                setUploadError(null);
+                const reader = new FileReader();
+                reader.onload = () => {
+                  setLogoCropSrc(String(reader.result || ''));
+                  setShowLogoCrop(true);
+                };
+                reader.onerror = () => {
+                  setUploadError(t('adminTemplates.configure.uploadError'));
+                };
+                reader.readAsDataURL(file);
+                return;
               }
+              await applyImageFile(file);
             }}
           />
           <button
@@ -98,6 +125,21 @@ export default function PreviewTemplateConfigField({
           ) : null}
         </div>
         {uploadError ? <p className={styles.hint} style={{ color: '#b91c1c' }}>{uploadError}</p> : null}
+        {isLogoField ? (
+          <LogoCropModal
+            show={showLogoCrop}
+            imageSrc={logoCropSrc}
+            onClose={() => {
+              setShowLogoCrop(false);
+              setLogoCropSrc(null);
+            }}
+            onComplete={(file) => {
+              setShowLogoCrop(false);
+              setLogoCropSrc(null);
+              void applyImageFile(file);
+            }}
+          />
+        ) : null}
       </div>
     );
   }

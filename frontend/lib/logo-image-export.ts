@@ -1,6 +1,15 @@
 import type { Area } from 'react-easy-crop';
 
-export const LOGO_OUTPUT_PX = 400;
+export const LOGO_OUTPUT_PX = 512;
+/** Cuadrado 1:1 → 512×512 (nítido en pantallas retina). */
+export const LOGO_SQUARE_OUTPUT_PX = 512;
+/** Horizontal 2:1 → 800×400. */
+export const LOGO_HORIZONTAL_OUTPUT_WIDTH_PX = 800;
+export const LOGO_HORIZONTAL_OUTPUT_HEIGHT_PX = 400;
+/** Original: lado mayor hasta 800 px, sin agrandar imágenes más chicas. */
+export const LOGO_ORIGINAL_MAX_SIDE_PX = 800;
+
+export type LogoExportFormat = 'square' | 'horizontal' | 'original';
 export const LOGO_MAX_BYTES = 300 * 1024;
 
 export const COVER_OUTPUT_WIDTH_PX = 1200;
@@ -29,30 +38,50 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Relleno del cuadrado 400×400 cuando el recorte no llena el lienzo (JPEG sin alpha). */
-const LOGO_EXPORT_PAD_COLOR = '#ffffff';
-
 /**
- * Recorta la región en píxeles naturales, la encaja con escala «contain» en 400×400 y exporta JPEG.
- * Si el recorte es más bajo o más ancho que el lienzo, queda margen del color indicado (blanco).
+ * Recorta la región en píxeles naturales y exporta PNG preservando el canal alfa
+ * (fondo transparente) cuando la imagen original es PNG/WebP transparente.
+ * - square: encaja con escala «contain» en 512×512 (márgenes transparentes si hace falta).
+ * - horizontal: encaja con escala «contain» en 800×400.
+ * - original: conserva la proporción del recorte, lado mayor hasta 800 px, sin upscale.
+ * El backend convierte luego a WebP/AVIF conservando la transparencia real.
  */
-export async function exportLogoWebpFile(imageSrc: string, pixelCrop: Area): Promise<File> {
+export async function exportLogoWebpFile(
+  imageSrc: string,
+  pixelCrop: Area,
+  format: LogoExportFormat = 'square',
+): Promise<File> {
   const image = await loadImage(imageSrc);
   const cw = Math.max(1, Math.round(pixelCrop.width));
   const ch = Math.max(1, Math.round(pixelCrop.height));
-  const side = LOGO_OUTPUT_PX;
+
+  let outW: number;
+  let outH: number;
+  let scale: number;
+  if (format === 'original') {
+    scale = Math.min(1, LOGO_ORIGINAL_MAX_SIDE_PX / Math.max(cw, ch));
+    outW = Math.max(1, Math.round(cw * scale));
+    outH = Math.max(1, Math.round(ch * scale));
+  } else if (format === 'horizontal') {
+    outW = LOGO_HORIZONTAL_OUTPUT_WIDTH_PX;
+    outH = LOGO_HORIZONTAL_OUTPUT_HEIGHT_PX;
+    scale = Math.min(outW / cw, outH / ch);
+  } else {
+    outW = LOGO_SQUARE_OUTPUT_PX;
+    outH = LOGO_SQUARE_OUTPUT_PX;
+    scale = Math.min(outW / cw, outH / ch);
+  }
+
   const canvas = document.createElement('canvas');
-  canvas.width = side;
-  canvas.height = side;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas no disponible');
-  ctx.fillStyle = LOGO_EXPORT_PAD_COLOR;
-  ctx.fillRect(0, 0, side, side);
-  const scale = Math.min(side / cw, side / ch);
-  const dw = Math.max(1, Math.round(cw * scale));
-  const dh = Math.max(1, Math.round(ch * scale));
-  const dx = Math.floor((side - dw) / 2);
-  const dy = Math.floor((side - dh) / 2);
+  ctx.clearRect(0, 0, outW, outH);
+  const dw = format === 'original' ? outW : Math.max(1, Math.round(cw * scale));
+  const dh = format === 'original' ? outH : Math.max(1, Math.round(ch * scale));
+  const dx = Math.floor((outW - dw) / 2);
+  const dy = Math.floor((outH - dh) / 2);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(
@@ -67,15 +96,20 @@ export async function exportLogoWebpFile(imageSrc: string, pixelCrop: Area): Pro
     dh,
   );
 
-  const tryBlob = (c: HTMLCanvasElement, q: number): Promise<Blob | null> =>
+  const tryBlob = (c: HTMLCanvasElement, mime: string, q?: number): Promise<Blob | null> =>
     new Promise((resolve) => {
-      c.toBlob((b) => resolve(b), MIME, q);
+      c.toBlob((b) => resolve(b), mime, q);
     });
 
-  const blob =
-    (await tryBlob(canvas, 0.92)) || (await tryBlob(canvas, 0.85)) || (await tryBlob(canvas, 0.78));
-  if (!blob) throw new Error('No se pudo exportar la imagen');
-  return new File([blob], 'logo.jpg', { type: MIME });
+  const pngBlob = await tryBlob(canvas, 'image/png');
+  if (pngBlob) {
+    return new File([pngBlob], 'logo.png', { type: 'image/png' });
+  }
+  const webpBlob = await tryBlob(canvas, 'image/webp', 0.92);
+  if (webpBlob) {
+    return new File([webpBlob], 'logo.webp', { type: 'image/webp' });
+  }
+  throw new Error('No se pudo exportar la imagen');
 }
 
 async function exportCroppedFixedJpegFile(args: {

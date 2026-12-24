@@ -1,4 +1,5 @@
 export type SolNocheColorMode = 'light' | 'dark';
+export type SolNocheLogoSize = 'small' | 'medium' | 'large';
 
 export interface SolNocheTemplateConfig {
   colorMode?: SolNocheColorMode;
@@ -8,13 +9,58 @@ export interface SolNocheTemplateConfig {
   dayEndHour?: number;
   dayLogoUrl?: string;
   nightLogoUrl?: string;
+  logoSize?: SolNocheLogoSize;
   dayCoverImageUrl?: string;
   nightCoverImageUrl?: string;
+  lightPrimaryColor?: string;
+  lightSecondaryColor?: string;
+  lightPriceColor?: string;
+  darkPrimaryColor?: string;
+  darkSecondaryColor?: string;
+  darkPriceColor?: string;
   showCoverImage?: boolean;
   showLogo?: boolean;
   showRestaurantName?: boolean;
   showRestaurantDescription?: boolean;
   showProductImages?: boolean;
+}
+
+const VALID_HEX = /^#[0-9A-Fa-f]{6}$/;
+
+function pickHex(value: unknown, fallback: string): string {
+  return typeof value === 'string' && VALID_HEX.test(value.trim()) ? value.trim() : fallback;
+}
+
+export function resolveSolNocheLogoSize(
+  templateConfig?: SolNocheTemplateConfig | Record<string, unknown>,
+): SolNocheLogoSize {
+  const raw = templateConfig?.logoSize;
+  if (raw === 'small' || raw === 'medium' || raw === 'large') return raw;
+  // Sin configurar: Chico = tamaño histórico del logo en Sol & Noche.
+  return 'small';
+}
+
+export function resolveSolNocheColors(args: {
+  isDark: boolean;
+  templateConfig?: SolNocheTemplateConfig | Record<string, unknown>;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+}): { primaryColor: string; secondaryColor: string; priceColor: string } {
+  const tc = args.templateConfig ?? {};
+  const fallbackPrimary = pickHex(args.primaryColor, '#c45c26');
+  const fallbackSecondary = pickHex(args.secondaryColor, '#1e3a5f');
+
+  if (args.isDark) {
+    const primaryColor = pickHex(tc.darkPrimaryColor, fallbackPrimary);
+    const secondaryColor = pickHex(tc.darkSecondaryColor, fallbackSecondary);
+    const priceColor = pickHex(tc.darkPriceColor, primaryColor);
+    return { primaryColor, secondaryColor, priceColor };
+  }
+
+  const primaryColor = pickHex(tc.lightPrimaryColor, fallbackPrimary);
+  const secondaryColor = pickHex(tc.lightSecondaryColor, fallbackSecondary);
+  const priceColor = pickHex(tc.lightPriceColor, primaryColor);
+  return { primaryColor, secondaryColor, priceColor };
 }
 
 const DEFAULT_DAY_START = 6;

@@ -945,8 +945,35 @@
   margin: 0 0 12px;
   padding: 12px;
   border-radius: 12px;
-  background: #f3f4f6;
+  background-color: #f3f4f6;
+  background-image:
+    linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
   overflow: hidden;
+}
+
+.themeColorBlocks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.themeColorBlock {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.themeColorBlockTitle {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #111827;
 }
 
 .commerceLogoPreview {
@@ -1154,4 +1181,128 @@
   .body {
     grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
   }
+}
+
+/* Selector de tema de vista previa (plantillas multitema), fuera de la pantalla del teléfono. */
+.stageWrap:has(.previewThemeSwitcher) {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stageWrap:has(.previewThemeSwitcher) .stage {
+  margin: 0;
+  flex: 0 1 auto;
+}
+
+.stageWrap:has(.previewThemeSwitcher) .stage:not(.stagePhone) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.previewThemeSwitcher {
+  position: sticky;
+  top: 0;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.08);
+  z-index: 5;
+}
+
+.previewThemeTitle {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+  text-align: center;
+}
+
+.previewThemeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.previewThemeBtn:hover {
+  background: #f3f4f6;
+}
+
+.previewThemeBtnOn {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+
+.previewThemeSwatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+/* Pantallas angostas: selector arriba, centrado y en fila, fuera de la pantalla. */
+@media (max-width: 1200px) {
+  .stageWrap:has(.previewThemeSwitcher) {
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+
+  .stageWrap:has(.previewThemeSwitcher) .stage {
+    width: 100%;
+  }
+
+  .stageWrap:has(.previewThemeSwitcher) .stagePhone {
+    width: min(100%, 390px);
+  }
+
+  .previewThemeSwitcher {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+  }
+}
+
+/* Aviso: cambio automático día/noche (Sol & Noche) */
+.autoDayNightCallout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #dbeafe;
+  background: #f0f7ff;
+  color: #1e3a5f;
+}
+
+.autoDayNightCalloutIcon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #3b82f6;
+}
+
+.autoDayNightCallout p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
 }

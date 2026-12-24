@@ -2,6 +2,7 @@ import type { TemplateConfigOption } from './template-config-schema';
 
 export type VisualEditorGroupId =
   | 'styles'
+  | 'lightDarkTheme'
   | 'commerce'
   | 'colors'
   | 'typography'
@@ -29,12 +30,20 @@ export const COMMERCE_VISIBILITY_OPTION_IDS = new Set([
   'showRestaurantDescription',
 ]);
 
-const HEADER_IDS = new Set([
+const LIGHT_DARK_THEME_IDS = new Set([
+  'colorMode',
+  'autoDayNightSwitch',
+  'templateTimezone',
+  'dayStartHour',
+  'dayEndHour',
   'dayLogoUrl',
   'nightLogoUrl',
+  'logoSize',
   'dayCoverImageUrl',
   'nightCoverImageUrl',
 ]);
+
+const HEADER_IDS = new Set<string>([]);
 
 const BACKGROUND_IDS = new Set(['backgroundId', 'backgroundImageUrl']);
 
@@ -44,6 +53,7 @@ const TYPOGRAPHY_IDS = new Set([
   'fontFamily',
   'restaurantNameFontSize',
   'restaurantDescriptionFontSize',
+  'menuTabFontSize',
   'sectionTabFontSize',
   'productNameFontSize',
   'productDescriptionFontSize',
@@ -53,6 +63,7 @@ const TYPOGRAPHY_IDS = new Set([
 export const FONT_SIZE_OPTION_IDS = new Set([
   'restaurantNameFontSize',
   'restaurantDescriptionFontSize',
+  'menuTabFontSize',
   'sectionTabFontSize',
   'sectionTitleFontSize',
   'productNameFontSize',
@@ -60,15 +71,16 @@ export const FONT_SIZE_OPTION_IDS = new Set([
   'priceFontSize',
 ]);
 
-const STYLE_IDS = new Set([
-  'colorMode',
-  'autoDayNightSwitch',
-  'templateTimezone',
-  'dayStartHour',
-  'dayEndHour',
-]);
+const STYLE_IDS = new Set<string>([]);
 
-export function groupForOption(option: TemplateConfigOption): VisualEditorGroupId {
+export function groupForOption(
+  option: TemplateConfigOption,
+  templateId?: string,
+): VisualEditorGroupId {
+  if (LIGHT_DARK_THEME_IDS.has(option.id)) return 'lightDarkTheme';
+  if (templateId === 'solNoche' && (option.id === 'showLogo' || option.id === 'showCoverImage')) {
+    return 'lightDarkTheme';
+  }
   if (BACKGROUND_IDS.has(option.id)) return 'background';
   if (option.type === 'color') return 'colors';
   if (TYPOGRAPHY_IDS.has(option.id)) return 'typography';
@@ -98,10 +110,11 @@ export function focusForHit(
       }
       return { group: 'commerce' };
     case 'cover':
+      if (has('dayCoverImageUrl')) return { group: 'lightDarkTheme', optionId: 'dayCoverImageUrl' };
       if (has('showCoverImage')) return { group: 'commerce', optionId: 'showCoverImage' };
-      if (has('dayCoverImageUrl')) return { group: 'header', optionId: 'dayCoverImageUrl' };
       return { group: 'commerce' };
     case 'logo':
+      if (has('dayLogoUrl')) return { group: 'lightDarkTheme', optionId: 'dayLogoUrl' };
       if (has('showLogo')) return { group: 'commerce', optionId: 'showLogo' };
       return { group: 'commerce' };
     case 'footer':
@@ -115,6 +128,7 @@ export function focusForHit(
       if (has('showProductImages')) return { group: 'elements', optionId: 'showProductImages' };
       return { group: 'elements' };
     case 'price':
+      if (has('lightPriceColor')) return { group: 'colors', optionId: 'lightPriceColor' };
       if (has('priceColor')) return { group: 'colors', optionId: 'priceColor' };
       if (has('priceFontSize')) return { group: 'typography', optionId: 'priceFontSize' };
       if (has('primaryColor')) return { group: 'colors', optionId: 'primaryColor' };

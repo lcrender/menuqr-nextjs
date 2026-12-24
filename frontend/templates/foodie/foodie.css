@@ -77,29 +77,17 @@
 
 .template-foodie .foodie-logo-wrap {
   position: relative;
-  padding: 3px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 100%);
+  padding: 0;
+  background: transparent;
 }
 
 .template-foodie .foodie-logo-img {
   width: 280px;
   height: 280px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 0;
   display: block;
-}
-
-.template-foodie .foodie-logo-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    transparent 42%,
-    transparent 100%
-  );
-  pointer-events: none;
+  background: transparent;
 }
 
 .template-foodie .menu-section-title {

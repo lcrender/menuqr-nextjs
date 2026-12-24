@@ -1,4 +1,7 @@
-import sharp from 'sharp';
+import * as sharpNamespace from 'sharp';
+
+const sharp: typeof sharpNamespace =
+  (sharpNamespace as unknown as { default?: typeof sharpNamespace }).default ?? sharpNamespace;
 
 export type ImageFit = 'cover' | 'contain' | 'inside' | 'outside' | 'fill';
 
@@ -8,6 +11,8 @@ export interface OptimizeImageArgs {
   height: number;
   maxBytes: number;
   fit?: ImageFit;
+  /** No agrandar imágenes más chicas que width×height. */
+  withoutEnlargement?: boolean;
 }
 
 function pipeline(inputBuffer: Buffer) {
@@ -15,34 +20,44 @@ function pipeline(inputBuffer: Buffer) {
 }
 
 export async function optimizeToWebp(args: OptimizeImageArgs): Promise<Buffer> {
-  const { inputBuffer, width, height, maxBytes, fit = 'cover' } = args;
+  const { inputBuffer, width, height, maxBytes, fit = 'cover', withoutEnlargement } = args;
 
   let quality = 86;
   let last: Buffer | null = null;
 
+  const resizeOpts = { fit, background: { r: 0, g: 0, b: 0, alpha: 0 }, withoutEnlargement: withoutEnlargement === true };
+
   while (quality >= 40) {
     const out = await pipeline(inputBuffer)
-      .resize(width, height, { fit })
-      .webp({ quality, effort: 5, smartSubsample: true })
+      .resize(width, height, resizeOpts)
+      .webp({ quality, effort: 5, smartSubsample: true, alphaQuality: 100 })
       .toBuffer();
     last = out;
     if (out.length <= maxBytes) return out;
     quality -= 6;
   }
 
-  return last ?? (await pipeline(inputBuffer).resize(width, height, { fit }).webp({ quality: 40, effort: 5 }).toBuffer());
+  return (
+    last ??
+    (await pipeline(inputBuffer)
+      .resize(width, height, resizeOpts)
+      .webp({ quality: 40, effort: 5, alphaQuality: 100 })
+      .toBuffer())
+  );
 }
 
 export async function optimizeToAvif(args: OptimizeImageArgs): Promise<Buffer | null> {
-  const { inputBuffer, width, height, maxBytes, fit = 'cover' } = args;
+  const { inputBuffer, width, height, maxBytes, fit = 'cover', withoutEnlargement } = args;
 
   try {
     let quality = 55;
     let last: Buffer | null = null;
 
+    const resizeOpts = { fit, background: { r: 0, g: 0, b: 0, alpha: 0 }, withoutEnlargement: withoutEnlargement === true };
+
     while (quality >= 30) {
       const out = await pipeline(inputBuffer)
-        .resize(width, height, { fit })
+        .resize(width, height, resizeOpts)
         .avif({ quality, effort: 4, chromaSubsampling: '4:2:0' })
         .toBuffer();
       last = out;
@@ -50,7 +65,13 @@ export async function optimizeToAvif(args: OptimizeImageArgs): Promise<Buffer | 
       quality -= 5;
     }
 
-    return last ?? (await pipeline(inputBuffer).resize(width, height, { fit }).avif({ quality: 30, effort: 4 }).toBuffer());
+    return (
+      last ??
+      (await pipeline(inputBuffer)
+        .resize(width, height, resizeOpts)
+        .avif({ quality: 30, effort: 4 })
+        .toBuffer())
+    );
   } catch {
     return null;
   }

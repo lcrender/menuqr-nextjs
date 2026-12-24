@@ -1349,8 +1349,11 @@
       "templateSwitchCancel": "Cancelar",
       "templateResetHint": "Podés volver a las opciones por defecto de la plantilla actual sin tocar productos ni imágenes propias.",
       "templateResetDefaults": "Restablecer opciones de esta plantilla",
+      "colorsLightTheme": "Tema claro",
+      "colorsDarkTheme": "Tema oscuro",
       "groups": {
         "styles": "Plantillas de diseño",
+        "lightDarkTheme": "Tema claro y oscuro",
         "commerce": "Datos del comercio",
         "colors": "Colores",
         "typography": "Tipografía",
@@ -1472,7 +1475,9 @@
         "whatsapp": "WhatsApp",
         "email": "Email",
         "website": "Sitio web"
-      }
+      },
+      "previewTheme": "Tema",
+      "autoDayNightPreviewHint": "Con el cambio automático activado, tu carta cambia sola entre día y noche. Revisá cómo quedan el logo, la portada y los colores en ambos temas (Claro y Oscuro) desde el selector de la vista previa."
     },
     "classicFallback": "Clásica",
     "catalogTitle": "Catálogo de plantillas",
@@ -1554,32 +1559,62 @@
       "restaurantNameFontSize": {
         "label": "Tamaño del nombre",
         "description": "Agrandá o achicá el nombre del comercio.",
-        "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       },
       "restaurantDescriptionFontSize": {
         "label": "Tamaño de la descripción",
         "description": "Agrandá o achicá la descripción del comercio.",
-        "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       },
       "sectionTabFontSize": {
         "label": "Tamaño de las categorías",
         "description": "Agrandá o achicá el texto de las categorías.",
-        "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       },
       "productNameFontSize": {
         "label": "Tamaño del producto",
         "description": "Agrandá o achicá el nombre de los productos.",
-        "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       },
       "productDescriptionFontSize": {
         "label": "Tamaño de la descripción del producto",
         "description": "Agrandá o achicá la descripción de los productos.",
-        "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       },
       "priceFontSize": {
         "label": "Tamaño del precio",
         "description": "Agrandá o achicá los precios.",
-        "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       },
       "secondaryColor": {
         "label": "Color secundario",
@@ -1732,6 +1767,16 @@
       "nightCoverImageUrl": {
         "label": "Portada de noche",
         "description": "Imagen de portada para el modo oscuro. Tiene prioridad sobre la portada del comercio."
+      },
+      "menuTabFontSize": {
+        "label": "Tamaño de los botones de menús",
+        "description": "Agrandá o achicá los botones para cambiar de menú.",
+        "values": {
+          "small": "Pequeño",
+          "medium": "Mediano",
+          "large": "Grande",
+          "xlarge": "Extra grande"
+        }
       }
     }
   },

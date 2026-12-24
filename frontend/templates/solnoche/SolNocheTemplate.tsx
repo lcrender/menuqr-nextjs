@@ -11,8 +11,10 @@ import {
 } from '../../lib/template-footer-link-rel';
 import { shouldShowAppMenuQrBranding } from '../../lib/appmenuqr-branding';
 import {
+  resolveSolNocheColors,
   resolveSolNocheCoverUrl,
   resolveSolNocheIsDark,
+  resolveSolNocheLogoSize,
   resolveSolNocheLogoUrl,
 } from '../../lib/sol-noche-template';
 import { recommendedProductLabelForLocale } from '../../lib/highlighted-menu-items';
@@ -80,7 +82,7 @@ function PriceList({
   formatPrice: SolNocheTemplateProps['formatPrice'];
 }) {
   return (
-    <div className="sol-noche-prices">
+    <div className="sol-noche-prices" data-ve-hit="price">
       {prices.map((price, idx) => (
         <div key={idx} className="sol-noche-price">
           {price.label ? <span className="sol-noche-price-label">{price.label}</span> : null}
@@ -162,9 +164,8 @@ const SolNocheTemplate: React.FC<SolNocheTemplateProps> = ({
   onHotspotSelect,
 }) => {
   const tc = restaurant.templateConfig || {};
-  const primaryColor = restaurant.primaryColor || '#c45c26';
-  const secondaryColor = restaurant.secondaryColor || '#1e3a5f';
   const showLogo = tc.showLogo !== false;
+  const logoSize = resolveSolNocheLogoSize(tc);
   const showCover = tc.showCoverImage !== false;
   const showName = tc.showRestaurantName !== false;
   const showDescription = tc.showRestaurantDescription !== false;
@@ -187,6 +188,17 @@ const SolNocheTemplate: React.FC<SolNocheTemplateProps> = ({
     if (restaurant.timezone) args.restaurantTimezone = restaurant.timezone;
     return resolveSolNocheIsDark(args);
   }, [tc, restaurant.timezone, clockTick]);
+
+  const resolvedColors = useMemo(
+    () =>
+      resolveSolNocheColors({
+        isDark,
+        templateConfig: tc,
+        primaryColor: restaurant.primaryColor ?? null,
+        secondaryColor: restaurant.secondaryColor ?? null,
+      }),
+    [isDark, tc, restaurant.primaryColor, restaurant.secondaryColor],
+  );
 
   const coverUrl = useMemo(() => {
     if (!showCover) return null;
@@ -241,8 +253,9 @@ const SolNocheTemplate: React.FC<SolNocheTemplateProps> = ({
       className={`template-sol-noche ${themeClass}${editMode ? ' sol-noche-edit-mode' : ''}`}
       style={
         {
-          '--sol-noche-primary': primaryColor,
-          '--sol-noche-secondary': secondaryColor,
+          '--sol-noche-primary': resolvedColors.primaryColor,
+          '--sol-noche-secondary': resolvedColors.secondaryColor,
+          '--sol-noche-price-color': resolvedColors.priceColor,
           ...fontScaleStyle,
         } as React.CSSProperties
       }
@@ -260,7 +273,7 @@ const SolNocheTemplate: React.FC<SolNocheTemplateProps> = ({
           >
             <div className="sol-noche-topbar-logo">
               {showLogo && logoUrl ? (
-                <OptimizedPicture src={logoUrl} alt={restaurant.name} className="sol-noche-logo" />
+                <OptimizedPicture src={logoUrl} alt={restaurant.name} className={`sol-noche-logo sol-noche-logo--${logoSize}`} />
               ) : editMode ? (
                 <span className="sol-noche-edit-placeholder">Logo oculto o sin imagen</span>
               ) : (
@@ -412,7 +425,8 @@ const SolNocheTemplate: React.FC<SolNocheTemplateProps> = ({
                 display: 'flex',
                 flexWrap: 'wrap',
                 justifyContent: 'center',
-                gap: '0.4rem',
+                rowGap: '0.68rem',
+                columnGap: '0.5rem',
                 width: '100%',
                 maxWidth: '100%',
                 minWidth: 0,

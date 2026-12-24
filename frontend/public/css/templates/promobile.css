@@ -63,6 +63,7 @@
   max-width: 160px;
   margin: 0 auto;
   overflow: visible;
+  background: transparent;
 }
 
 .template-pro-mobile .pro-mobile-logo img,
@@ -74,7 +75,7 @@
   max-height: 160px !important;
   object-fit: contain !important;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: transparent;
   display: block;
 }
 

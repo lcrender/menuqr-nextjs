@@ -90,32 +90,62 @@
     "restaurantNameFontSize": {
       "label": "Tamaño del nombre",
       "description": "Agrandá o achicá el nombre del comercio.",
-      "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     },
     "restaurantDescriptionFontSize": {
       "label": "Tamaño de la descripción",
       "description": "Agrandá o achicá la descripción del comercio.",
-      "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     },
     "sectionTabFontSize": {
       "label": "Tamaño de las categorías",
       "description": "Agrandá o achicá el texto de las categorías.",
-      "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     },
     "productNameFontSize": {
       "label": "Tamaño del producto",
       "description": "Agrandá o achicá el nombre de los productos.",
-      "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     },
     "productDescriptionFontSize": {
       "label": "Tamaño de la descripción del producto",
       "description": "Agrandá o achicá la descripción de los productos.",
-      "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     },
     "priceFontSize": {
       "label": "Tamaño del precio",
       "description": "Agrandá o achicá los precios.",
-      "values": { "small": "Pequeño", "medium": "Mediano", "large": "Grande", "xlarge": "Extra grande" }
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     },
     "secondaryColor": {
       "label": "Color secundario",
@@ -246,20 +276,63 @@
       "description": "Hora local desde la cual comienza la noche (modo oscuro). Valor de 0 a 23."
     },
     "dayLogoUrl": {
-      "label": "Logo (modo claro)",
-      "description": "Logo para el modo claro. Si no se define, usa el logo del comercio."
+      "label": "Logo claro",
+      "description": "Logo para el tema claro. Si no se define, usa el logo del comercio."
     },
     "nightLogoUrl": {
-      "label": "Logo (modo oscuro)",
-      "description": "Logo para el modo oscuro. Si no se define, usa el logo de día o el del comercio."
+      "label": "Logo oscuro",
+      "description": "Logo para el tema oscuro. Si no se define, usa el logo claro o el del comercio."
     },
     "dayCoverImageUrl": {
-      "label": "Portada de día",
-      "description": "Imagen de portada para el modo claro. Tiene prioridad sobre la portada del comercio."
+      "label": "Portada clara",
+      "description": "Imagen de portada para el tema claro. Tiene prioridad sobre la portada del comercio."
     },
     "nightCoverImageUrl": {
-      "label": "Portada de noche",
-      "description": "Imagen de portada para el modo oscuro. Tiene prioridad sobre la portada del comercio."
+      "label": "Portada oscura",
+      "description": "Imagen de portada para el tema oscuro. Tiene prioridad sobre la portada del comercio."
+    },
+    "logoSize": {
+      "label": "Tamaño del logo",
+      "description": "Aplica por igual al tema claro y al tema oscuro.",
+      "options": {
+        "small": "Chico",
+        "medium": "Mediano",
+        "large": "Grande"
+      }
+    },
+    "lightPrimaryColor": {
+      "label": "Color primario",
+      "description": "Color principal de acento y pestañas de menú en modo claro."
+    },
+    "lightSecondaryColor": {
+      "label": "Color secundario",
+      "description": "Color de categoría activa y detalles secundarios en modo claro."
+    },
+    "lightPriceColor": {
+      "label": "Color del precio",
+      "description": "Color de los precios en modo claro."
+    },
+    "darkPrimaryColor": {
+      "label": "Color primario",
+      "description": "Color principal de acento y pestañas de menú en modo oscuro."
+    },
+    "darkSecondaryColor": {
+      "label": "Color secundario",
+      "description": "Color de categoría activa y detalles secundarios en modo oscuro."
+    },
+    "darkPriceColor": {
+      "label": "Color del precio",
+      "description": "Color de los precios en modo oscuro."
+    },
+    "menuTabFontSize": {
+      "label": "Tamaño de los botones de menús",
+      "description": "Agrandá o achicá los botones para cambiar de menú.",
+      "values": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "xlarge": "Extra grande"
+      }
     }
   }
 }

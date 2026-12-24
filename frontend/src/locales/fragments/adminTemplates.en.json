@@ -90,32 +90,62 @@
     "restaurantNameFontSize": {
       "label": "Name size",
       "description": "Make the business name larger or smaller.",
-      "values": { "small": "Small", "medium": "Medium", "large": "Large", "xlarge": "Extra large" }
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     },
     "restaurantDescriptionFontSize": {
       "label": "Description size",
       "description": "Make the business description larger or smaller.",
-      "values": { "small": "Small", "medium": "Medium", "large": "Large", "xlarge": "Extra large" }
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     },
     "sectionTabFontSize": {
       "label": "Category size",
       "description": "Make the category labels larger or smaller.",
-      "values": { "small": "Small", "medium": "Medium", "large": "Large", "xlarge": "Extra large" }
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     },
     "productNameFontSize": {
       "label": "Product name size",
       "description": "Make product names larger or smaller.",
-      "values": { "small": "Small", "medium": "Medium", "large": "Large", "xlarge": "Extra large" }
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     },
     "productDescriptionFontSize": {
       "label": "Product description size",
       "description": "Make product descriptions larger or smaller.",
-      "values": { "small": "Small", "medium": "Medium", "large": "Large", "xlarge": "Extra large" }
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     },
     "priceFontSize": {
       "label": "Price size",
       "description": "Make prices larger or smaller.",
-      "values": { "small": "Small", "medium": "Medium", "large": "Large", "xlarge": "Extra large" }
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     },
     "secondaryColor": {
       "label": "Secondary color",
@@ -246,20 +276,63 @@
       "description": "Local hour from which night begins (dark mode). Value from 0 to 23."
     },
     "dayLogoUrl": {
-      "label": "Logo (light mode)",
-      "description": "Logo for light mode. If unset, the business logo is used."
+      "label": "Light logo",
+      "description": "Logo for light theme. Falls back to the business logo if empty."
     },
     "nightLogoUrl": {
-      "label": "Logo (dark mode)",
-      "description": "Logo for dark mode. If unset, the day logo or business logo is used."
+      "label": "Dark logo",
+      "description": "Logo for dark theme. Falls back to the light logo or business logo if empty."
     },
     "dayCoverImageUrl": {
-      "label": "Day cover",
-      "description": "Cover image for light mode. Takes priority over the business cover."
+      "label": "Light cover",
+      "description": "Cover image for light theme. Overrides the business cover image."
     },
     "nightCoverImageUrl": {
-      "label": "Night cover",
-      "description": "Cover image for dark mode. Takes priority over the business cover."
+      "label": "Dark cover",
+      "description": "Cover image for dark theme. Overrides the business cover image."
+    },
+    "logoSize": {
+      "label": "Logo size",
+      "description": "Applies equally to both light and dark themes.",
+      "options": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      }
+    },
+    "lightPrimaryColor": {
+      "label": "Primary color",
+      "description": "Main accent and menu tab color in light mode."
+    },
+    "lightSecondaryColor": {
+      "label": "Secondary color",
+      "description": "Active category pill and secondary accent color in light mode."
+    },
+    "lightPriceColor": {
+      "label": "Price color",
+      "description": "Price text color in light mode."
+    },
+    "darkPrimaryColor": {
+      "label": "Primary color",
+      "description": "Main accent and menu tab color in dark mode."
+    },
+    "darkSecondaryColor": {
+      "label": "Secondary color",
+      "description": "Active category pill and secondary accent color in dark mode."
+    },
+    "darkPriceColor": {
+      "label": "Price color",
+      "description": "Price text color in dark mode."
+    },
+    "menuTabFontSize": {
+      "label": "Menu buttons size",
+      "description": "Make the buttons used to switch menus larger or smaller.",
+      "values": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      }
     }
   }
 }
