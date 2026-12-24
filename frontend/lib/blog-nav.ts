@@ -97,7 +97,7 @@ export const BLOG_ARTICLES: BlogArticleMeta[] = [
     enSlug: 'create-menu-from-photo-with-ai',
     publishedAt: '2026-12-21',
     category: 'nuevas-funciones',
-    thumbnail: '/blog/crear-menu-desde-foto-con-ia.jpg',
+    thumbnail: '/blog/blog-index-foto-ia.jpg',
     thumbnailAlign: 'center',
     ogImage: '/blog/crear-menu-desde-foto-con-ia.jpg',
     ogImageAlt: {
