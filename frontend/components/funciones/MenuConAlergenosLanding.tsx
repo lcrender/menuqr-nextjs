@@ -216,9 +216,11 @@ export default function MenuConAlergenosLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{ui.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <h1 className="fx-h1">{ui.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <h1 className="fx-h1">{ui.h1}</h1>
                 <p className="fx-lead">
                   Añade información sobre los alérgenos de cada plato y bebida directamente desde el
                   panel de gestión.

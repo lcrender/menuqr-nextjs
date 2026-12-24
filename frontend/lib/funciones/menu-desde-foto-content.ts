@@ -3,16 +3,17 @@ import { type FuncionesSlug } from '../funciones-nav';
 export const MENU_FOTO_IA_PATH = '/funciones/crear-menu-desde-foto-ia' as const;
 
 /**
- * Medios: null = placeholder hasta tener capturas propias.
- * Sustituir por assets en /funciones/crear-menu-desde-foto-ia/ cuando estén listos.
+ * Medios reales en /funciones/crear-menu-desde-foto-ia/ (plantilla Smart Food).
  */
 export const MENU_FOTO_IA_MEDIA = {
-  heroVisual: null as string | null,
-  block1Visual: null as string | null,
-  block2Visual: null as string | null,
-  stepsVisual: null as string | null,
-  benefitsVisual: '/funciones/constructor-visual/constructor-visual.avif' as string | null,
-  ctaFinal: null as string | null,
+  heroVideoWebm: '/funciones/crear-menu-desde-foto-ia/hero-menu-foto-ia.webm',
+  heroVideoMp4: '/funciones/crear-menu-desde-foto-ia/hero-menu-foto-ia.mp4',
+  heroPoster: '/funciones/crear-menu-desde-foto-ia/hero-menu-foto-ia-poster.avif',
+  block1Visual: '/funciones/crear-menu-desde-foto-ia/bloque-1-foto-a-menu-gourmet.avif',
+  block2Visual: '/funciones/crear-menu-desde-foto-ia/bloque-2-borrador-editable.avif',
+  stepsVisual: '/funciones/crear-menu-desde-foto-ia/como-funciona-tres-pasos.avif',
+  benefitsVisual: '/funciones/crear-menu-desde-foto-ia/que-ganas-menu-foto-ia.avif',
+  ctaFinal: '/funciones/crear-menu-desde-foto-ia/cta-final-gourmet-qr.avif',
 } as const;
 
 export const MENU_FOTO_IA_SEO = {
@@ -67,7 +68,7 @@ export const MENU_FOTO_IA_COPY = {
   stepsMediaLabel: 'Crear menú con foto (IA) en el panel',
   stepsMediaAlt: 'Pantalla Crear menú con foto (IA) del panel de AppMenuQR con las fotos subidas y la vista previa del borrador',
   benefitsMediaLabel: 'Menú digital en el dispositivo',
-  benefitsMediaAlt: 'Mockup del panel de AppMenuQR en el portátil junto a la carta digital en el teléfono',
+  benefitsMediaAlt: 'Borrador editable creado desde foto con IA en el panel de AppMenuQR junto a la carta Smart Food en el teléfono',
   ctaMediaLabel: 'Menú QR creado desde una foto',
   ctaMediaAlt: 'Carta digital creada desde una foto con el mismo código QR',
 } as const;

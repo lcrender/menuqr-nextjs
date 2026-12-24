@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -24,7 +24,9 @@ import i18n from '../../src/i18n/config';
 import LandingNav from '../LandingNav';
 import LandingFooter from '../LandingFooter';
 import FxIcon from './media/FxIcon';
+import FxHeroLoopVideo from './media/FxHeroLoopVideo';
 import FxMediaSlot from './media/FxMediaSlot';
+import FxImageLightbox, { type FxLightboxMedia } from './media/FxImageLightbox';
 
 type Props = { locale?: FuncionesUiLocale };
 
@@ -33,6 +35,10 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
   const homeHref = useLandingHomeHref(locale === 'en' ? '/en' : undefined);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showFloatCta, setShowFloatCta] = useState(false);
+  const [lightbox, setLightbox] = useState<FxLightboxMedia | null>(null);
+  const closeLightbox = useCallback(() => setLightbox(null), []);
+  const zoomLabel = locale === 'en' ? 'Enlarge image' : 'Ampliar imagen';
+  const zoomProps = { onZoom: setLightbox, zoomLabel };
 
   const {
     MENU_FOTO_IA_BENEFITS,
@@ -133,10 +139,12 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{copy.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
+              <h1 className="fx-h1">{copy.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
-                <h1 className="fx-h1">{copy.h1}</h1>
                 <p className="fx-lead">{copy.lead}</p>
                 <p className="fx-lead fx-lead--secondary">{copy.leadSecondary}</p>
                 <div className="fx-hero-cta">
@@ -150,12 +158,15 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
                 <p className="fx-hero-note fx-hero-note--emphasis">{copy.heroNote}</p>
               </div>
               <div className="fx-hero-media">
-                <FxMediaSlot
-                  className="fx-media--photo fx-media--bare"
-                  label={copy.heroMediaLabel}
-                  aspect="auto"
-                  src={MENU_FOTO_IA_MEDIA.heroVisual}
+                <FxHeroLoopVideo
+                  webmSrc={MENU_FOTO_IA_MEDIA.heroVideoWebm}
+                  mp4Src={MENU_FOTO_IA_MEDIA.heroVideoMp4}
+                  poster={MENU_FOTO_IA_MEDIA.heroPoster}
                   alt={copy.heroMediaAlt}
+                  caption={copy.heroMediaLabel}
+                  fullscreenLabel={
+                    locale === 'en' ? 'Watch video fullscreen' : 'Ver video en pantalla completa'
+                  }
                 />
               </div>
             </div>
@@ -184,6 +195,7 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
                 aspect="auto"
                 src={MENU_FOTO_IA_MEDIA.block1Visual}
                 alt={copy.block1MediaAlt}
+                {...zoomProps}
               />
             </div>
           </div>
@@ -193,11 +205,12 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
           <div className="container">
             <div className="fx-split fx-split--vcenter">
               <FxMediaSlot
-                className="fx-media--photo fx-media--bare fx-phone-media"
+                className="fx-media--photo fx-media--bare fx-csv-block2-media"
                 label={copy.block2MediaLabel}
                 aspect="auto"
                 src={MENU_FOTO_IA_MEDIA.block2Visual}
                 alt={copy.block2MediaAlt}
+                {...zoomProps}
               />
               <div>
                 <h2 className="fx-h2">{copy.h2Block2}</h2>
@@ -271,6 +284,7 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
                 aspect="auto"
                 src={MENU_FOTO_IA_MEDIA.stepsVisual}
                 alt={copy.stepsMediaAlt}
+                {...zoomProps}
               />
             </div>
             <div className="fx-center fx-steps-cta">
@@ -314,6 +328,7 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
                   aspect="auto"
                   src={MENU_FOTO_IA_MEDIA.benefitsVisual}
                   alt={copy.benefitsMediaAlt}
+                  {...zoomProps}
                 />
               </div>
             </div>
@@ -403,6 +418,7 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
                 aspect="auto"
                 src={MENU_FOTO_IA_MEDIA.ctaFinal}
                 alt={copy.ctaMediaAlt}
+                {...zoomProps}
               />
             </div>
           </div>
@@ -417,6 +433,12 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
             </button>
           </div>
         ) : null}
+        <FxImageLightbox
+          media={lightbox}
+          onClose={closeLightbox}
+          dialogLabel={locale === 'en' ? 'Enlarged view' : 'Vista ampliada'}
+          closeLabel={locale === 'en' ? 'Close enlarged image' : 'Cerrar imagen ampliada'}
+        />
       </div>
     </>
   );

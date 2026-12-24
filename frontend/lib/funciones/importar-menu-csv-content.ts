@@ -2,17 +2,18 @@ import { type FuncionesSlug } from '../funciones-nav';
 
 export const IMPORTAR_CSV_PATH = '/funciones/importar-menu-csv' as const;
 
-/**
- * Medios: null = placeholder hasta tener capturas propias.
- * Sustituir por assets en /funciones/importar-menu-csv/ cuando estén listos.
- */
+/** Medios en /funciones/importar-menu-csv/ (AVIF + fallback WebP con el mismo nombre base). */
+const IMPORTAR_CSV_MEDIA_BASE = '/funciones/importar-menu-csv' as const;
+
 export const IMPORTAR_CSV_MEDIA = {
-  heroVisual: null as string | null,
-  block1Visual: null as string | null,
-  block2Visual: null as string | null,
-  stepsVisual: null as string | null,
-  benefitsVisual: '/funciones/constructor-visual/constructor-visual.avif' as string | null,
-  ctaFinal: null as string | null,
+  heroVideoWebm: IMPORTAR_CSV_MEDIA_BASE + '/hero-importar-csv.webm',
+  heroVideoMp4: IMPORTAR_CSV_MEDIA_BASE + '/hero-importar-csv.mp4',
+  heroPoster: IMPORTAR_CSV_MEDIA_BASE + '/hero-importar-csv-poster.avif',
+  block1Visual: IMPORTAR_CSV_MEDIA_BASE + '/bloque-1-csv-a-menu-qr.avif',
+  block2Visual: IMPORTAR_CSV_MEDIA_BASE + '/bloque-2-detalle-producto.avif',
+  block3Visual: IMPORTAR_CSV_MEDIA_BASE + '/bloque-3-vias-de-carga.avif',
+  benefitsVisual: '/funciones/importar-menu-csv/que-ganas-importar-csv.avif' as string,
+  ctaFinal: IMPORTAR_CSV_MEDIA_BASE + '/cta-final-menu-qr.avif',
 } as const;
 
 export const IMPORTAR_CSV_SEO = {
@@ -66,18 +67,23 @@ export const IMPORTAR_CSV_COPY = {
   ctaFinalGuide: 'Guía paso a paso',
   home: 'Inicio',
   features: 'Funciones',
-  heroMediaLabel: 'Planilla y menú QR creado con la importación CSV',
-  heroMediaAlt: 'Hoja de cálculo con secciones, productos y precios junto al menú QR creado con la importación CSV',
+  heroMediaLabel: 'Video: importar el CSV de ejemplo y abrir el menú en el editor visual',
+  heroMediaAlt:
+    'Video en loop: se sube menu-import-ejemplo.csv en el importador de prueba y se abre el menú importado en el editor visual',
   block1MediaLabel: 'De la planilla al menú QR',
-  block1MediaAlt: 'Hoja de cálculo con secciones, productos y precios junto al menú QR creado con la importación CSV',
-  block2MediaLabel: 'Filas del CSV organizadas en secciones',
-  block2MediaAlt: 'Archivo CSV con una fila por producto y el menú digital ordenado por secciones',
-  stepsMediaLabel: 'Importar menú con CSV en el panel',
-  stepsMediaAlt: 'Pantalla Importar menú con CSV en el panel de AppMenuQR con la plantilla de ejemplo',
+  block1MediaAlt:
+    'Planilla menu-import-ejemplo.csv con secciones, productos y precios junto al celular con el menú QR creado a partir de ese archivo',
+  block2MediaLabel: 'Detalle de producto: precios y alérgenos',
+  block2MediaAlt:
+    'Detalle del menú importado: Pizza muzzarella marcada como destacada con cinco precios y Ensalada mixta con dos alérgenos',
+  block3MediaLabel: 'Tres formas de cargar tu carta',
+  block3MediaAlt:
+    'Importar menú con CSV, Crear menú desde foto con IA y Te la armamos nosotros convergen en un borrador y terminan en el mismo menú QR',
+  stepsMediaLabel: 'Importar menú con CSV en tres pasos',
   benefitsMediaLabel: 'Menú digital en el dispositivo',
-  benefitsMediaAlt: 'Mockup del panel de AppMenuQR en el portátil junto a la carta digital en el teléfono',
+  benefitsMediaAlt: 'Constructor visual de AppMenuQR con borrador importado desde CSV junto al menú QR en el teléfono',
   ctaMediaLabel: 'Menú QR creado desde un CSV',
-  ctaMediaAlt: 'Carta digital creada desde un archivo CSV con el mismo código QR',
+  ctaMediaAlt: 'Celular con la carta digital creada desde un archivo CSV junto a la tarjeta QR imprimible',
 } as const;
 
 export const IMPORTAR_CSV_BLOCK1_POINTS = [
@@ -107,14 +113,22 @@ export const IMPORTAR_CSV_STEPS = [
   {
     title: 'Descarga la plantilla y completa tu carta',
     body: 'En el panel, entra a Menús, elige Nuevo menú y luego Importar menú con CSV. Descarga la plantilla de ejemplo y completa una fila por producto con su sección, nombre, descripción y precios.',
+    image: '/funciones/importar-menu-csv/paso-1-plantilla-csv.avif',
+    imageAlt:
+      'Descarga de la plantilla menu-import-ejemplo.csv y la planilla abierta con sus secciones, productos, precios y alérgenos',
   },
   {
     title: 'Sube el archivo CSV',
     body: 'Elige el comercio al que pertenece el menú, ponle nombre y, si quieres, una descripción. Después sube el archivo CSV (hasta 3 MB).',
+    image: '/funciones/importar-menu-csv/paso-2-subir-csv.avif',
+    imageAlt: 'Pantalla para importar menú con CSV con la zona para subir el archivo y el botón Importar',
   },
   {
     title: 'Revisa y publica',
     body: 'El menú se crea en borrador. Revísalo y edítalo con el editor visual: ajusta secciones, productos y precios, añade las fotos si tu plan las incluye y pulsa Publicar en Menús.',
+    image: '/funciones/importar-menu-csv/paso-3-editor-visual.avif',
+    imageAlt:
+      'Editor visual en modo Contenido con el menú importado desde CSV, sus secciones y la vista previa en el celular',
   },
 ] as const;
 

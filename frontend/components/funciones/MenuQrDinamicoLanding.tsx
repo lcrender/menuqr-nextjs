@@ -216,9 +216,11 @@ export default function MenuQrDinamicoLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{ui.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <h1 className="fx-h1">{ui.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <h1 className="fx-h1">{ui.h1}</h1>
                 <p className="fx-lead">
                   Crea la carta digital de tu restaurante, compártela mediante un código QR y modifica
                   su contenido siempre que lo necesites.

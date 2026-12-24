@@ -2,17 +2,18 @@ import { type FuncionesSlug } from '../funciones-nav';
 
 export const IMPORTAR_CSV_PATH = '/en/features/import-menu-csv' as const;
 
-/**
- * Media: null = placeholder until custom screenshots are ready.
- * Replace with assets in /funciones/importar-menu-csv/ when available.
- */
+/** Media in /funciones/importar-menu-csv/ (AVIF + WebP fallback with the same base name). */
+const IMPORTAR_CSV_MEDIA_BASE = '/funciones/importar-menu-csv' as const;
+
 export const IMPORTAR_CSV_MEDIA = {
-  heroVisual: null as string | null,
-  block1Visual: null as string | null,
-  block2Visual: null as string | null,
-  stepsVisual: null as string | null,
-  benefitsVisual: '/funciones/constructor-visual/constructor-visual.avif' as string | null,
-  ctaFinal: null as string | null,
+  heroVideoWebm: IMPORTAR_CSV_MEDIA_BASE + '/hero-importar-csv.webm',
+  heroVideoMp4: IMPORTAR_CSV_MEDIA_BASE + '/hero-importar-csv.mp4',
+  heroPoster: IMPORTAR_CSV_MEDIA_BASE + '/hero-importar-csv-poster.avif',
+  block1Visual: IMPORTAR_CSV_MEDIA_BASE + '/bloque-1-csv-a-menu-qr.avif',
+  block2Visual: IMPORTAR_CSV_MEDIA_BASE + '/bloque-2-detalle-producto.avif',
+  block3Visual: IMPORTAR_CSV_MEDIA_BASE + '/bloque-3-vias-de-carga.avif',
+  benefitsVisual: '/funciones/importar-menu-csv/que-ganas-importar-csv.avif' as string,
+  ctaFinal: IMPORTAR_CSV_MEDIA_BASE + '/cta-final-menu-qr.avif',
 } as const;
 
 export const IMPORTAR_CSV_SEO = {
@@ -66,18 +67,23 @@ export const IMPORTAR_CSV_COPY = {
   ctaFinalGuide: 'Step-by-step guide',
   home: 'Home',
   features: 'Features',
-  heroMediaLabel: 'Spreadsheet and QR menu created with CSV import',
-  heroMediaAlt: 'Spreadsheet with sections, products, and prices next to the QR menu created with CSV import',
+  heroMediaLabel: 'Video: importing the sample CSV and opening the menu in the visual editor',
+  heroMediaAlt:
+    'Looping video: the sample CSV is uploaded in the trial importer and the imported menu opens in the visual editor',
   block1MediaLabel: 'From the spreadsheet to the QR menu',
-  block1MediaAlt: 'Spreadsheet with sections, products, and prices next to the QR menu created with CSV import',
-  block2MediaLabel: 'CSV rows organized into sections',
-  block2MediaAlt: 'CSV file with one row per product and the digital menu organized by section',
-  stepsMediaLabel: 'Import menu with CSV in the panel',
-  stepsMediaAlt: 'Import menu with CSV screen in the AppMenuQR panel with the sample template',
+  block1MediaAlt:
+    'Sample CSV spreadsheet with sections, products, and prices next to a phone showing the QR menu created from that file',
+  block2MediaLabel: 'Product detail: prices and allergens',
+  block2MediaAlt:
+    'Detail of the imported menu: a featured pizza with five prices and a mixed salad with two allergens',
+  block3MediaLabel: 'Three ways to load your menu',
+  block3MediaAlt:
+    'Import menu with CSV, Create a menu from a photo with AI, and We do it for you converge into a draft and end up as the same QR menu',
+  stepsMediaLabel: 'Import menu with CSV in three steps',
   benefitsMediaLabel: 'Digital menu on a device',
-  benefitsMediaAlt: 'Mockup of the AppMenuQR panel on a laptop next to the digital menu on a phone',
+  benefitsMediaAlt: 'AppMenuQR visual builder with a CSV-imported draft next to the digital QR menu on a phone',
   ctaMediaLabel: 'QR menu created from a CSV',
-  ctaMediaAlt: 'Digital menu created from a CSV file on the same QR code',
+  ctaMediaAlt: 'Phone with the digital menu created from a CSV file next to the printable QR card',
 } as const;
 
 export const IMPORTAR_CSV_BLOCK1_POINTS = [
@@ -107,14 +113,22 @@ export const IMPORTAR_CSV_STEPS = [
   {
     title: 'Download the template and fill in your menu',
     body: 'In the panel, go to Menus, choose New menu, then Import menu with CSV. Download the sample template and fill in one row per product with its section, name, description, and prices.',
+    image: '/funciones/importar-menu-csv/paso-1-plantilla-csv.avif',
+    imageAlt:
+      'Downloading the sample CSV template and the spreadsheet open with its sections, products, prices, and allergens',
   },
   {
     title: 'Upload the CSV file',
     body: 'Choose the venue the menu belongs to, give it a name and, if you want, a description. Then upload the CSV file (up to 3 MB).',
+    image: '/funciones/importar-menu-csv/paso-2-subir-csv.avif',
+    imageAlt: 'Import menu with CSV screen with the upload area for the file and the Import button',
   },
   {
     title: 'Review and publish',
     body: 'The menu is created as a draft. Review and edit it with the visual editor: adjust sections, products, and prices, add photos if your plan includes them, and click Publish in Menus.',
+    image: '/funciones/importar-menu-csv/paso-3-editor-visual.avif',
+    imageAlt:
+      'Visual editor in Content mode with the menu imported from CSV, its sections, and the phone preview',
   },
 ] as const;
 

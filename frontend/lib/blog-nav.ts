@@ -97,16 +97,15 @@ export const BLOG_ARTICLES: BlogArticleMeta[] = [
     enSlug: 'create-menu-from-photo-with-ai',
     publishedAt: '2026-12-21',
     category: 'nuevas-funciones',
-    // Imagen provisoria (reutiliza una existente). Reemplazar por /blog/crear-menu-desde-foto-con-ia.jpg cuando esté el gráfico propio.
-    thumbnail: '/blog/menu-qr-vs-pdf-imprimir-carta.jpg',
+    thumbnail: '/blog/crear-menu-desde-foto-con-ia.jpg',
     thumbnailAlign: 'center',
-    ogImage: '/blog/menu-qr-vs-pdf-imprimir-carta.jpg',
+    ogImage: '/blog/crear-menu-desde-foto-con-ia.jpg',
     ogImageAlt: {
       es: 'Nueva función de AppMenuQR: crear menú desde foto con IA',
       en: 'New AppMenuQR feature: create a menu from a photo with AI',
     },
-    ogImageWidth: 1024,
-    ogImageHeight: 656,
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
     thumbnailAlt: {
       es: 'Foto de una carta impresa junto al borrador del menú digital creado con IA en AppMenuQR',
       en: 'Photo of a printed menu next to the digital menu draft created with AI in AppMenuQR',

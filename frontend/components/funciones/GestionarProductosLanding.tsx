@@ -177,9 +177,11 @@ export default function GestionarProductosLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{ui.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <h1 className="fx-h1">{ui.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <h1 className="fx-h1">{ui.h1}</h1>
                 <p className="fx-lead">Gestiona los productos de tu carta desde un único panel.</p>
                 <p className="fx-lead fx-lead--secondary">
                   Desactiva temporalmente platos agotados, vuelve a mostrarlos cuando estén

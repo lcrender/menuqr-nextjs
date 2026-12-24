@@ -229,9 +229,11 @@ export default function ProgramarMenusLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{ui.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <h1 className="fx-h1">{ui.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <h1 className="fx-h1">{ui.h1}</h1>
                 <p className="fx-lead">
                   Selecciona uno de los menús de tu restaurante, define los días y horarios en los
                   que debe estar disponible y deja que la carta digital se actualice

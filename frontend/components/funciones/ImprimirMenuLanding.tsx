@@ -231,9 +231,11 @@ export default function ImprimirMenuLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{ui.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <h1 className="fx-h1">{ui.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <h1 className="fx-h1">{ui.h1}</h1>
                 <p className="fx-lead">
                   Utiliza los productos, categorías, precios y descripciones de tu carta digital
                   para preparar una versión lista para imprimir.

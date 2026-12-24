@@ -3,16 +3,17 @@ import { type FuncionesSlug } from '../funciones-nav';
 export const MENU_FOTO_IA_PATH = '/en/features/create-menu-from-photo-ai' as const;
 
 /**
- * Media: null = placeholder until custom screenshots are ready.
- * Replace with assets in /funciones/crear-menu-desde-foto-ia/ when available.
+ * Production media in /funciones/crear-menu-desde-foto-ia/ (Smart Food template).
  */
 export const MENU_FOTO_IA_MEDIA = {
-  heroVisual: null as string | null,
-  block1Visual: null as string | null,
-  block2Visual: null as string | null,
-  stepsVisual: null as string | null,
-  benefitsVisual: '/funciones/constructor-visual/constructor-visual.avif' as string | null,
-  ctaFinal: null as string | null,
+  heroVideoWebm: '/funciones/crear-menu-desde-foto-ia/hero-menu-foto-ia.webm',
+  heroVideoMp4: '/funciones/crear-menu-desde-foto-ia/hero-menu-foto-ia.mp4',
+  heroPoster: '/funciones/crear-menu-desde-foto-ia/hero-menu-foto-ia-poster.avif',
+  block1Visual: '/funciones/crear-menu-desde-foto-ia/bloque-1-foto-a-menu-gourmet.avif',
+  block2Visual: '/funciones/crear-menu-desde-foto-ia/bloque-2-borrador-editable.avif',
+  stepsVisual: '/funciones/crear-menu-desde-foto-ia/como-funciona-tres-pasos.avif',
+  benefitsVisual: '/funciones/crear-menu-desde-foto-ia/que-ganas-menu-foto-ia.avif',
+  ctaFinal: '/funciones/crear-menu-desde-foto-ia/cta-final-gourmet-qr.avif',
 } as const;
 
 export const MENU_FOTO_IA_SEO = {
@@ -67,7 +68,7 @@ export const MENU_FOTO_IA_COPY = {
   stepsMediaLabel: 'Create menu with photo (AI) in the panel',
   stepsMediaAlt: 'Create menu with photo (AI) screen in the AppMenuQR panel with uploaded photos and the draft preview',
   benefitsMediaLabel: 'Digital menu on a device',
-  benefitsMediaAlt: 'Mockup of the AppMenuQR panel on a laptop next to the digital menu on a phone',
+  benefitsMediaAlt: 'Editable draft created from a photo with AI in the AppMenuQR panel next to the Smart Food QR menu on a phone',
   ctaMediaLabel: 'QR menu created from a photo',
   ctaMediaAlt: 'Digital menu created from a photo with the same QR code',
 } as const;

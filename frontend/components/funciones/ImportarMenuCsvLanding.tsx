@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -24,7 +24,9 @@ import i18n from '../../src/i18n/config';
 import LandingNav from '../LandingNav';
 import LandingFooter from '../LandingFooter';
 import FxIcon from './media/FxIcon';
+import FxHeroLoopVideo from './media/FxHeroLoopVideo';
 import FxMediaSlot from './media/FxMediaSlot';
+import FxImageLightbox, { type FxLightboxMedia } from './media/FxImageLightbox';
 
 type Props = { locale?: FuncionesUiLocale };
 
@@ -33,6 +35,10 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
   const homeHref = useLandingHomeHref(locale === 'en' ? '/en' : undefined);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showFloatCta, setShowFloatCta] = useState(false);
+  const [lightbox, setLightbox] = useState<FxLightboxMedia | null>(null);
+  const closeLightbox = useCallback(() => setLightbox(null), []);
+  const zoomLabel = locale === 'en' ? 'Enlarge image' : 'Ampliar imagen';
+  const zoomProps = { onZoom: setLightbox, zoomLabel };
 
   const {
     IMPORTAR_CSV_BENEFITS,
@@ -137,10 +143,12 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{copy.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
+              <h1 className="fx-h1">{copy.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
-                <h1 className="fx-h1">{copy.h1}</h1>
                 <p className="fx-lead">{copy.lead}</p>
                 <p className="fx-lead fx-lead--secondary">{copy.leadSecondary}</p>
                 <div className="fx-hero-cta">
@@ -154,12 +162,15 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
                 <p className="fx-hero-note fx-hero-note--emphasis">{copy.heroNote}</p>
               </div>
               <div className="fx-hero-media">
-                <FxMediaSlot
-                  className="fx-media--photo fx-media--bare"
-                  label={copy.heroMediaLabel}
-                  aspect="auto"
-                  src={IMPORTAR_CSV_MEDIA.heroVisual}
+                <FxHeroLoopVideo
+                  webmSrc={IMPORTAR_CSV_MEDIA.heroVideoWebm}
+                  mp4Src={IMPORTAR_CSV_MEDIA.heroVideoMp4}
+                  poster={IMPORTAR_CSV_MEDIA.heroPoster}
                   alt={copy.heroMediaAlt}
+                  caption={copy.heroMediaLabel}
+                  fullscreenLabel={
+                    locale === 'en' ? 'Watch video fullscreen' : 'Ver video en pantalla completa'
+                  }
                 />
               </div>
             </div>
@@ -193,6 +204,7 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
                 aspect="auto"
                 src={IMPORTAR_CSV_MEDIA.block1Visual}
                 alt={copy.block1MediaAlt}
+                {...zoomProps}
               />
             </div>
           </div>
@@ -202,11 +214,12 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
           <div className="container">
             <div className="fx-split fx-split--vcenter">
               <FxMediaSlot
-                className="fx-media--photo fx-media--bare fx-phone-media"
+                className="fx-media--photo fx-media--bare fx-csv-block2-media"
                 label={copy.block2MediaLabel}
                 aspect="auto"
                 src={IMPORTAR_CSV_MEDIA.block2Visual}
                 alt={copy.block2MediaAlt}
+                {...zoomProps}
               />
               <div>
                 <h2 className="fx-h2">{copy.h2Block2}</h2>
@@ -263,6 +276,14 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
                 </Link>
                 {copy.plansP2Parts.after}
               </p>
+              <FxMediaSlot
+                className="fx-media--photo fx-media--bare fx-csv-plans-media"
+                label={copy.block3MediaLabel}
+                aspect="auto"
+                src={IMPORTAR_CSV_MEDIA.block3Visual}
+                alt={copy.block3MediaAlt}
+                {...zoomProps}
+              />
             </div>
           </div>
         </section>
@@ -270,28 +291,27 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
         <section className="fx-section fx-section--soft">
           <div className="container">
             <h2 className="fx-h2">{copy.h2Steps}</h2>
-            <div className="fx-split fx-split--vcenter fx-steps-split">
-              <ol className="fx-steps fx-steps--stack">
-                {IMPORTAR_CSV_STEPS.map((step, index) => (
-                  <li key={step.title} className="fx-step">
-                    <span className="fx-step-num" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    <div className="fx-step-body">
-                      <h3 className="fx-h3">{step.title}</h3>
-                      <p>{step.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <FxMediaSlot
-                className="fx-media--photo fx-media--bare fx-steps-shot"
-                label={copy.stepsMediaLabel}
-                aspect="auto"
-                src={IMPORTAR_CSV_MEDIA.stepsVisual}
-                alt={copy.stepsMediaAlt}
-              />
-            </div>
+            <ol className="fx-steps fx-steps--csv" aria-label={copy.stepsMediaLabel}>
+              {IMPORTAR_CSV_STEPS.map((step, index) => (
+                <li key={step.title} className="fx-step">
+                  <span className="fx-step-num" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <div className="fx-step-body">
+                    <h3 className="fx-h3">{step.title}</h3>
+                    <p>{step.body}</p>
+                    <FxMediaSlot
+                      className="fx-media--photo fx-media--bare fx-steps-shot"
+                      label={step.imageAlt}
+                      aspect="auto"
+                      src={step.image}
+                      alt={step.imageAlt}
+                      {...zoomProps}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
             <div className="fx-center fx-steps-cta">
               <button type="button" className="fx-btn fx-btn-primary" onClick={handleCta}>
                 {copy.ctaSteps}
@@ -333,6 +353,7 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
                   aspect="auto"
                   src={IMPORTAR_CSV_MEDIA.benefitsVisual}
                   alt={copy.benefitsMediaAlt}
+                  {...zoomProps}
                 />
               </div>
             </div>
@@ -422,6 +443,7 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
                 aspect="auto"
                 src={IMPORTAR_CSV_MEDIA.ctaFinal}
                 alt={copy.ctaMediaAlt}
+                {...zoomProps}
               />
             </div>
           </div>
@@ -436,6 +458,12 @@ export default function ImportarMenuCsvLanding({ locale = 'es' }: Props) {
             </button>
           </div>
         ) : null}
+        <FxImageLightbox
+          media={lightbox}
+          onClose={closeLightbox}
+          dialogLabel={locale === 'en' ? 'Enlarged view' : 'Vista ampliada'}
+          closeLabel={locale === 'en' ? 'Close enlarged image' : 'Cerrar imagen ampliada'}
+        />
       </div>
     </>
   );

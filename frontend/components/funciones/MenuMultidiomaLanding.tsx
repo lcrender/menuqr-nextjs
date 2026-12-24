@@ -219,9 +219,11 @@ export default function MenuMultidiomaLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{ui.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <h1 className="fx-h1">{ui.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <h1 className="fx-h1">{ui.h1}</h1>
                 <p className="fx-lead">
                   Traduce la carta digital de tu restaurante y permite que cada cliente consulte
                   productos, categorías y descripciones en su idioma.

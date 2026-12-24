@@ -1119,3 +1119,250 @@
     transform: rotate(90deg);
   }
 }
+
+/* Importar menú con CSV: video en loop del hero, imagen del bloque de planes y pasos con captura */
+.fx-hero-loop-video {
+  border-radius: calc(var(--fx-radius) + 2px);
+  border: 1px solid rgba(85, 83, 226, 0.16);
+  box-shadow:
+    0 18px 40px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(85, 83, 226, 0.08);
+}
+
+.fx-csv-plans-media {
+  width: 100%;
+  max-width: 960px;
+  margin: 2rem auto 0;
+}
+
+.fx-steps--csv .fx-step-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.fx-steps--csv .fx-steps-shot {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+@media (min-width: 992px) {
+  .fx-steps--csv {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* Importar menú con CSV: Bloque 2 más grande dentro de su columna */
+.fx-csv-block2-media {
+  width: 100%;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Imágenes ampliables (zoom al hacer clic) */
+.fx-zoom-trigger,
+.fx-zoom-trigger[type='button'] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fx-zoom-trigger picture,
+.fx-media--auto .fx-zoom-trigger picture {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fx-zoom-trigger .fx-media-img {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.fx-zoom-trigger:hover .fx-media-img {
+  transform: scale(1.012);
+}
+
+.fx-zoom-trigger:focus-visible {
+  outline: 2px solid var(--fx-primary);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-zoom-trigger .fx-media-img {
+    transition: none;
+  }
+
+  .fx-zoom-trigger:hover .fx-media-img {
+    transform: none;
+  }
+}
+
+/* Lightbox minimalista de imágenes */
+.fx-img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10900; /* por encima del banner de cookies (10850) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1rem 1.5rem;
+  background: rgba(10, 12, 28, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: fx-img-lightbox-fade 0.18s ease-out;
+  cursor: zoom-out;
+}
+
+.fx-img-lightbox-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(92vw, 1280px);
+  cursor: default;
+  animation: fx-img-lightbox-pop 0.2s ease-out;
+}
+
+.fx-img-lightbox-figure picture {
+  display: block;
+  line-height: 0;
+}
+
+.fx-img-lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1280px);
+  max-height: 86vh;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  background: #fff;
+}
+
+.fx-img-lightbox-caption {
+  max-width: min(92vw, 760px);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.fx-img-lightbox-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.fx-img-lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.fx-img-lightbox-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@keyframes fx-img-lightbox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fx-img-lightbox-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-img-lightbox,
+  .fx-img-lightbox-figure {
+    animation: none;
+  }
+}
+
+/* Contenedor y botón de pantalla completa para videos loop del hero */
+.fx-hero-video-wrap {
+  position: relative;
+}
+
+.fx-hero-video-fs-btn {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  width: 2.35rem;
+  height: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.68);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.fx-hero-video-fs-btn:hover {
+  background: rgba(15, 23, 42, 0.88);
+  transform: scale(1.05);
+}
+
+.fx-hero-video-fs-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Encabezado de hero a ancho completo (100% sobre texto y video en desktop) */
+.fx-hero-header {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.fx-hero-header .fx-h1 {
+  max-width: none;
+  margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+  .fx-hero-header {
+    margin-bottom: 2rem;
+  }
+}

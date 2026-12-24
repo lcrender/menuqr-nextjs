@@ -134,10 +134,12 @@ export default function ConstructorVisualLanding({ locale = 'es' }: Props) {
               <span aria-hidden="true"> · </span>
               <span>{copy.breadcrumbCurrent}</span>
             </p>
+            <div className="fx-hero-header">
+              <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
+              <h1 className="fx-h1">{copy.h1}</h1>
+            </div>
             <div className="fx-hero-grid">
               <div className="fx-hero-copy">
-                <p className="fx-hero-eyebrow">{copy.breadcrumbCurrent}</p>
-                <h1 className="fx-h1">{copy.h1}</h1>
                 <p className="fx-lead">{copy.lead}</p>
                 <p className="fx-lead fx-lead--secondary">{copy.leadSecondary}</p>
                 <div className="fx-hero-cta">
