@@ -213,6 +213,12 @@ export function DocIntroBody({ basePath }: BodyProps): ReactNode {
             </li>
             <li className="mb-2">
               <Trans
+                i18nKey="documentationBodies.intro.stepFotoIa"
+                components={{ link: <Link href={docHref(basePath, 'importar-menu-foto-ia')} className="fw-bold text-decoration-underline" /> }}
+              />
+            </li>
+            <li className="mb-2">
+              <Trans
                 i18nKey="documentationBodies.intro.step7"
                 components={{ link: <Link href={docHref(basePath, 'plantillas')} className="fw-bold text-decoration-underline" /> }}
               />
@@ -434,6 +440,8 @@ export function DocCrearMenuBody({ basePath }: BodyProps): ReactNode {
 
 export function DocImportarMenuCsvBody(): ReactNode {
   const { t } = useTranslation();
+  const { i18n } = useTranslation();
+  const csvTemplateHref = i18n.language?.toLowerCase().startsWith('en') ? '/templates/menu-import-sample.csv' : '/templates/menu-import-ejemplo.csv';
   return (
     <div className="card mb-4">
       <div className="card-header bg-secondary text-white">
@@ -454,7 +462,7 @@ export function DocImportarMenuCsvBody(): ReactNode {
           <li className="mb-2">
             <Trans
               i18nKey="documentationBodies.importarMenuCsv.fromAppStep3"
-              components={{ a: <a href="/templates/menu-import-ejemplo.csv" download /> }}
+              components={{ a: <a href={csvTemplateHref} download /> }}
             />
           </li>
         </ol>
@@ -1725,6 +1733,231 @@ export function DocCatalogoPlantillasBody({ basePath }: BodyProps): ReactNode {
   );
 }
 
+export function DocImportarMenuFotoIaBody({ basePath }: BodyProps): ReactNode {
+  const { t } = useTranslation();
+  const k = (key: string) => `documentationBodies.importarMenuFotoIa.${key}`;
+  const strong = { strong: <strong /> };
+  const planRows = [0, 1, 2];
+  return (
+    <>
+      <DocAudienceBlock title={t(k('audienceTitle'))}>
+        <p className="mb-0">
+          <Trans i18nKey={k('audienceP1')} components={strong} />
+        </p>
+      </DocAudienceBlock>
+
+      <div className="card mb-4">
+        <div className="card-header bg-secondary text-white">
+          <h2 className="h4 mb-0">{t(k('cardTitle'))}</h2>
+        </div>
+        <div className="card-body">
+          <p className="mb-4">
+            <Trans
+              i18nKey={k('p1')}
+              components={{
+                ...strong,
+                link: <Link href={docHref(basePath, 'importar-menu-csv')} />,
+              }}
+            />
+          </p>
+
+          <h3 className="h6 text-uppercase text-muted mb-2">{t(k('requirementsHeading'))}</h3>
+          <ul className="mb-4 ps-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <li key={n} className="mb-2">
+                <Trans i18nKey={k(`reqLi${n}`)} components={strong} />
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="h6 text-uppercase text-muted mb-2">{t(k('plansHeading'))}</h3>
+          <div className="table-responsive mb-3">
+            <table className="table table-bordered table-sm align-middle">
+              <thead className="table-light">
+                <tr>
+                  <th scope="col">{t(k('plansTh1'))}</th>
+                  <th scope="col">{t(k('plansTh2'))}</th>
+                  <th scope="col">{t(k('plansTh3'))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {planRows.map((i) => (
+                  <tr key={i}>
+                    <th scope="row">{t(k(`plans.${i}.plan`))}</th>
+                    <td>
+                      <Trans i18nKey={k(`plans.${i}.uses`)} components={strong} />
+                    </td>
+                    <td>{t(k(`plans.${i}.renewal`))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mb-0">
+            <Trans i18nKey={k('plansNote')} components={strong} />
+          </p>
+        </div>
+      </div>
+
+      <div className="card mb-4">
+        <div className="card-header bg-info text-white">
+          <h2 className="h4 mb-0">{t(k('stepsHeading'))}</h2>
+        </div>
+        <div className="card-body">
+          <h3 className="h5 mb-2">{t(k('step1Title'))}</h3>
+          <ul className="mb-4 ps-3">
+            <li className="mb-2">
+              <Trans i18nKey={k('step1Li1')} components={{ ...strong, code: <code /> }} />
+            </li>
+            <li className="mb-2">
+              <Trans i18nKey={k('step1Li2')} components={strong} />
+            </li>
+          </ul>
+
+          <h3 className="h5 mb-2">{t(k('step2Title'))}</h3>
+          <ul className="mb-4 ps-3">
+            {[1, 2, 3].map((n) => (
+              <li key={n} className="mb-2">
+                <Trans i18nKey={k(`step2Li${n}`)} components={strong} />
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="h5 mb-2">{t(k('step3Title'))}</h3>
+          <ul className="mb-4 ps-3">
+            {[1, 2, 3].map((n) => (
+              <li key={n} className="mb-2">
+                <Trans i18nKey={k(`step3Li${n}`)} components={strong} />
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="h5 mb-2">{t(k('step4Title'))}</h3>
+          <p className="mb-2">
+            <Trans i18nKey={k('step4Intro')} components={strong} />
+          </p>
+          <ul className="mb-3 ps-3">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <li key={n} className="mb-2">
+                <Trans i18nKey={k(`step4Li${n}`)} components={strong} />
+              </li>
+            ))}
+          </ul>
+          <div className="alert alert-warning mb-4">
+            <Trans i18nKey={k('step4Warning')} components={strong} />
+          </div>
+
+          <h3 className="h5 mb-2">{t(k('step5Title'))}</h3>
+          <ul className="mb-4 ps-3">
+            <li className="mb-2">
+              <Trans i18nKey={k('step5Li1')} components={strong} />
+            </li>
+            <li className="mb-2">
+              <Trans i18nKey={k('step5Li2')} components={strong} />
+            </li>
+            <li className="mb-2">
+              <Trans
+                i18nKey={k('step5Li3')}
+                components={{ ...strong, link: <Link href={docHref(basePath, 'publicar-menu')} /> }}
+              />
+            </li>
+            <li className="mb-2">
+              <Trans
+                i18nKey={k('step5Li4')}
+                components={{ ...strong, link: <Link href={docHref(basePath, 'editar-productos-detalle')} /> }}
+              />
+            </li>
+            <li className="mb-2">
+              <Trans i18nKey={k('step5Li5')} components={strong} />
+            </li>
+          </ul>
+
+          <h3 className="h5 mb-2">{t(k('step6Title'))}</h3>
+          <ul className="mb-0 ps-3">
+            {[1, 2, 3, 4].map((n) => (
+              <li key={n} className="mb-2">
+                <Trans i18nKey={k(`step6Li${n}`)} components={strong} />
+              </li>
+            ))}
+            <li className="mb-2">
+              <Trans
+                i18nKey={k('step6Li5')}
+                components={{
+                  ...strong,
+                  link1: <Link href={docHref(basePath, 'importar-menu-csv')} />,
+                  link2: <Link href={docHref(basePath, 'suscripciones-y-pagos')} />,
+                }}
+              />
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="card mb-4">
+        <div className="card-header bg-secondary text-white">
+          <h2 className="h4 mb-0">{t(k('tipsHeading'))}</h2>
+        </div>
+        <div className="card-body">
+          <ul className="mb-0 ps-3">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <li key={n} className="mb-2">
+                <Trans i18nKey={k(`tipLi${n}`)} components={strong} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="card mb-4">
+        <div className="card-header bg-secondary text-white">
+          <h2 className="h4 mb-0">{t(k('afterHeading'))}</h2>
+        </div>
+        <div className="card-body">
+          <p className="mb-0">
+            <Trans
+              i18nKey={k('afterP')}
+              components={{ ...strong, link: <Link href={docHref(basePath, 'editor-visual')} /> }}
+            />
+          </p>
+        </div>
+      </div>
+
+      <DocSeeAlso
+        basePath={basePath}
+        slugs={[
+          'importar-menu-csv',
+          'crear-menu',
+          'publicar-menu',
+          'editar-productos-detalle',
+          'suscripciones-y-pagos',
+        ]}
+      />
+
+      <DocFaqBlock
+        items={[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+          q: t(k(`faq.${n - 1}.q`)),
+          a: (
+            <Trans
+              i18nKey={k(`faq.${n - 1}.a`)}
+              components={{
+                ...strong,
+                link: (
+                  <Link
+                    href={docHref(
+                      basePath,
+                      n === 6 ? 'publicar-menu' : n === 7 ? 'editar-productos-detalle' : 'suscripciones-y-pagos',
+                    )}
+                  />
+                ),
+              }}
+            />
+          ),
+        }))}
+      />
+    </>
+  );
+}
+
 export const DOC_BODY_BY_SLUG: Record<
   DocSection['slug'],
   (props: BodyProps) => ReactNode
@@ -1733,6 +1966,7 @@ export const DOC_BODY_BY_SLUG: Record<
   'crear-restaurante': () => <DocCrearRestauranteBody />,
   'crear-menu': (p) => <DocCrearMenuBody {...p} />,
   'importar-menu-csv': () => <DocImportarMenuCsvBody />,
+  'importar-menu-foto-ia': (p) => <DocImportarMenuFotoIaBody {...p} />,
   'crear-secciones': (p) => <DocCrearSeccionesBody {...p} />,
   'crear-productos': () => <DocCrearProductosBody />,
   'reordenar-productos': (p) => <DocReordenarProductosBody {...p} />,

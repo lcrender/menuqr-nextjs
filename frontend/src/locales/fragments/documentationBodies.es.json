@@ -39,7 +39,8 @@
     "admin4": "<link>Traducciones</link> — Pasos y límites según plan (solo si tu suscripción lo permite).",
     "admin5": "<link>Edición masiva de productos</link> — Borrar, mover entre menús o comercios; cuidado con duplicados y límites del plan.",
     "admin6": "<link>Editar un producto</link> — Activar/desactivar, textos, precios y foto (según plan).",
-    "admin7": "<link>Suscripciones y pagos</link> — Medios de pago, mercados y baja cuando quieras."
+    "admin7": "<link>Suscripciones y pagos</link> — Medios de pago, mercados y baja cuando quieras.",
+    "stepFotoIa": "<link>Crear menú desde foto con IA</link> → Subí fotos de tu carta, revisá el borrador que arma la IA e importalo (alternativa al flujo paso a paso y al CSV)"
   },
   "crearRestaurante": {
     "cardTitle": "1️⃣ Crear un Comercio",
@@ -547,5 +548,117 @@
     "audienceP1": "Resumen de las <strong>plantillas de carta digital</strong> disponibles. Cada una tiene una página con sus características; usá el enlace para ver el detalle, ejemplos y para qué tipo de negocio encaja mejor.",
     "cardTitle": "Plantillas disponibles",
     "viewFeatures": "Ver características"
+  },
+  "importarMenuFotoIa": {
+    "audienceTitle": "Qué cubre esta guía",
+    "audienceP1": "Cómo crear un menú nuevo a partir de <strong>fotos de tu carta</strong> con inteligencia artificial: qué imágenes subir, cómo revisar el borrador antes de importarlo y cuántos usos incluye cada plan.",
+    "cardTitle": "Crear menú desde foto con IA",
+    "p1": "Con <strong>Crear menú con foto (IA)</strong> podés armar un menú completo subiendo fotos de tu carta impresa, de un pizarrón o de tu menú actual. La IA detecta <strong>secciones, productos, descripciones y precios</strong> (incluidos varios precios por producto con su etiqueta) y te muestra un <strong>borrador</strong> en una vista previa para que lo revises. Cuando tocás <strong>Importar menú</strong>, se crea un <strong>menú nuevo</strong> y <strong>se publica automáticamente</strong>. Es una alternativa a cargar todo a mano o a <link>importar el menú con CSV</link>.",
+    "requirementsHeading": "Requisitos y límites de las fotos",
+    "reqLi1": "<strong>Hasta 8 fotos por carga.</strong>",
+    "reqLi2": "<strong>Máximo 3 MB por foto.</strong>",
+    "reqLi3": "<strong>Formatos:</strong> imágenes estándar (JPG, PNG, WebP y otros formatos de imagen).",
+    "reqLi4": "<strong>No se aceptan archivos PDF.</strong> Si tu carta está en PDF, sacá una captura de pantalla o exportá cada página como imagen antes de subirla.",
+    "reqLi5": "Las fotos tienen que ser <strong>legibles</strong>: la IA solo puede extraer lo que se lee bien.",
+    "reqLi6": "Podés elegir un <strong>comercio existente</strong> o <strong>crear uno nuevo</strong> en la misma pantalla.",
+    "plansHeading": "Cupos por plan",
+    "plansTh1": "Plan",
+    "plansTh2": "Usos de \"Crear menú desde foto con IA\"",
+    "plansTh3": "Renovación",
+    "plans": [
+      {
+        "plan": "Free",
+        "uses": "<strong>1 uso gratis</strong> (en total)",
+        "renewal": "No se renueva"
+      },
+      {
+        "plan": "Starter",
+        "uses": "<strong>5 usos por mes</strong>",
+        "renewal": "El día 1 de cada mes (mes calendario UTC)"
+      },
+      {
+        "plan": "Pro",
+        "uses": "<strong>15 usos por mes</strong>",
+        "renewal": "El día 1 de cada mes (mes calendario UTC)"
+      }
+    ],
+    "plansNote": "El uso se descuenta recién cuando la vista previa se genera <strong>sin error</strong>. Si el análisis falla, <strong>no</strong> se consume ningún uso.",
+    "stepsHeading": "Paso a paso",
+    "step1Title": "1. Abrí la opción en el panel",
+    "step1Li1": "En la barra lateral del panel, entrá a <strong>Crear menú con foto (IA)</strong> (<code>/admin/herramientas/importar-menu-foto</code>). También podés llegar desde el <strong>asistente de creación de menú</strong>.",
+    "step1Li2": "Elegí el <strong>comercio</strong> al que va a pertenecer el menú o <strong>creá uno nuevo</strong> ahí mismo, y completá el <strong>nombre del menú</strong>.",
+    "step2Title": "2. Subí las fotos",
+    "step2Li1": "Subí hasta <strong>8 fotos</strong>, de <strong>3 MB como máximo</strong> cada una.",
+    "step2Li2": "Si tu carta tiene varias páginas, subilas <strong>en orden</strong> para que las secciones queden ordenadas igual.",
+    "step2Li3": "Quitá las fotos repetidas o borrosas antes de continuar.",
+    "step3Title": "3. Analizá con IA",
+    "step3Li1": "Tocá <strong>Analizar fotos con IA</strong>. La IA procesa las fotos y arma una propuesta con secciones, productos, descripciones y precios.",
+    "step3Li2": "Esperá a que termine: no cierres la pantalla mientras se procesan las imágenes.",
+    "step3Li3": "Si el análisis falla, no se descuenta ningún uso: probá de nuevo con fotos más legibles.",
+    "step4Title": "4. Revisá y editá el borrador",
+    "step4Intro": "En la <strong>vista previa del borrador</strong> podés:",
+    "step4Li1": "Corregir nombres de <strong>secciones</strong> y de <strong>productos</strong>.",
+    "step4Li2": "Completar o ajustar <strong>descripciones</strong>.",
+    "step4Li3": "Revisar <strong>precios</strong>, incluidos los productos con varios precios y etiquetas (por ejemplo \"Chico\" / \"Grande\" o \"Copa\" / \"Botella\"). Comparalos con tu carta original.",
+    "step4Li4": "Mover productos a otra sección o cambiar el orden.",
+    "step4Li5": "Eliminar lo que la IA haya leído mal o duplicado.",
+    "step4Warning": "<strong>Importante:</strong> la IA puede confundir precios, acentos o textos chicos. Revisá <strong>todo el borrador</strong> antes de importar, sobre todo los precios, porque al importar el menú se publica automáticamente.",
+    "step5Title": "5. Importá el menú",
+    "step5Li1": "Cuando el borrador esté bien, tocá <strong>Importar menú</strong>.",
+    "step5Li2": "Se crea un <strong>menú nuevo</strong> en el comercio elegido, con sus <strong>secciones</strong> y <strong>productos</strong> (descripciones y precios), y <strong>se publica automáticamente</strong>: tus clientes ya pueden verlo en la carta.",
+    "step5Li3": "Si todavía no querés mostrarlo, despublicalo desde <strong>Menús</strong> (ver <link>Publicar el menú</link>) y volvé a publicarlo cuando esté listo.",
+    "step5Li4": "Los <strong>alérgenos</strong> no se detectan automáticamente: cargalos después editando cada producto (ver <link>Editar un producto</link>).",
+    "step5Li5": "Las fotos de los productos tampoco se cargan desde las fotos de la carta: si tu plan incluye fotos, agregalas después desde la edición del producto.",
+    "step6Title": "6. Controlá tus cupos",
+    "step6Li1": "<strong>Free:</strong> 1 uso gratis en total, que no se renueva.",
+    "step6Li2": "<strong>Starter:</strong> 5 usos por mes.",
+    "step6Li3": "<strong>Pro:</strong> 15 usos por mes.",
+    "step6Li4": "En Starter y Pro, el cupo se renueva <strong>el día 1 de cada mes</strong> (mes calendario UTC).",
+    "step6Li5": "<strong>Si se agota el cupo:</strong> podés seguir cargando productos a mano o con <link1>CSV</link1>. Si estás en Free, podés pasar a Starter o Pro; si estás en Starter, a Pro, desde <link2>Suscripciones y pagos</link2>.",
+    "tipsHeading": "Buenas prácticas para sacar fotos legibles",
+    "tipLi1": "Sacá la foto <strong>de frente</strong>, sin inclinar el teléfono.",
+    "tipLi2": "Usá <strong>buena luz</strong> y evitá sombras, reflejos y flashes sobre superficies brillantes o plastificadas.",
+    "tipLi3": "Que el texto se vea <strong>nítido</strong>: acercate lo suficiente y esperá a que enfoque.",
+    "tipLi4": "Si la letra es chica, sacá <strong>una foto por página</strong> o por sección en lugar de toda la carta junta.",
+    "tipLi5": "Recortá bordes de la mesa o de otras cartas para que solo se vea el menú.",
+    "tipLi6": "En pizarrones, borrá lo que ya no esté vigente antes de sacar la foto.",
+    "tipLi7": "Si tu carta está en PDF, usá capturas o imágenes exportadas de buena calidad, no fotos de la pantalla.",
+    "tipLi8": "Revisá que los <strong>precios</strong> se lean antes de subir.",
+    "afterHeading": "Después de importar",
+    "afterP": "Una vez importado, el menú se edita como cualquier otro: podés cambiar secciones, productos, precios, alérgenos y orden desde el panel o el <link>editor visual</link>. No hace falta volver a usar la IA para cambios chicos del día a día.",
+    "faq": [
+      {
+        "q": "Quiero subir un PDF de mi carta.",
+        "a": "La función acepta solo imágenes. Sacá una captura de cada página del PDF o exportalas como imagen (JPG o PNG) y subilas."
+      },
+      {
+        "q": "Subo una foto y me dice que supera el tamaño permitido.",
+        "a": "Cada foto puede pesar hasta <strong>3 MB</strong>. Comprimila o sacala con menor resolución y volvé a subirla."
+      },
+      {
+        "q": "No me deja subir más fotos.",
+        "a": "Podés subir <strong>hasta 8 fotos por carga</strong>. Si tu carta tiene más páginas, hacé otra carga para crear otro menú (cada vista previa sin error consume un uso) o completá el resto a mano o con CSV."
+      },
+      {
+        "q": "El análisis falló. ¿Perdí un uso?",
+        "a": "No. El uso se descuenta solo cuando la vista previa se genera sin error."
+      },
+      {
+        "q": "La IA leyó mal algunos productos o precios.",
+        "a": "Corregilos en la <strong>vista previa del borrador</strong> antes de tocar <strong>Importar menú</strong>. Si pasa seguido, sacá fotos más nítidas, de frente y con mejor luz."
+      },
+      {
+        "q": "Importé el menú y ya aparece en la carta. ¿Puedo ocultarlo?",
+        "a": "Sí. Al importar, el menú nuevo se publica automáticamente. Si querés revisarlo con más calma, despublicalo desde <strong>Menús</strong> y publicalo cuando esté listo (ver <link>Publicar el menú</link>)."
+      },
+      {
+        "q": "No aparecen los alérgenos de los productos.",
+        "a": "La IA no detecta alérgenos. Cargalos editando cada producto (ver <link>Editar un producto</link>)."
+      },
+      {
+        "q": "No me quedan usos disponibles.",
+        "a": "Revisá el cupo de tu plan: 1 uso gratis en total en Free (no se renueva), 5 por mes en Starter y 15 por mes en Pro (se renuevan el día 1 de cada mes, UTC). Mientras tanto podés cargar a mano o con CSV, o cambiar de plan en <link>Suscripciones y pagos</link>."
+      }
+    ]
   }
 }

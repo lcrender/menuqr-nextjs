@@ -16,6 +16,60 @@ function normHeader(k: string): string {
     .replace(/\s+/g, '_');
 }
 
+export type CsvDelimiter = ',' | ';';
+
+/**
+ * Detecta el separador del CSV mirando solo la primera línea con contenido (la cabecera),
+ * ignorando un BOM UTF-8 inicial y los separadores que estén dentro de campos entre comillas.
+ * Devuelve ';' solo si en la cabecera hay más ';' que ',' fuera de comillas (export de Excel
+ * en configuración regional española/argentina); en cualquier otro caso, ','.
+ */
+export function detectCsvDelimiter(buffer: Buffer | string): CsvDelimiter {
+  let text = typeof buffer === 'string' ? buffer : buffer.toString('utf8');
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  let header = '';
+  for (const line of text.split(/\r\n|\n|\r/)) {
+    if (line.trim() !== '') {
+      header = line;
+      break;
+    }
+  }
+  let inQuotes = false;
+  let commas = 0;
+  let semicolons = 0;
+  for (let i = 0; i < header.length; i++) {
+    const ch = header[i];
+    if (ch === '"') {
+      if (inQuotes && header[i + 1] === '"') {
+        i++;
+        continue;
+      }
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (inQuotes) continue;
+    if (ch === ',') commas++;
+    else if (ch === ';') semicolons++;
+  }
+  return semicolons > commas ? ';' : ',';
+}
+
+/**
+ * Nombres de alérgenos/iconos en inglés → código del sistema.
+ * Claves normalizadas: minúsculas y separadores (espacio, _ o -) convertidos a '-'.
+ * 'celiac'/'coeliac' solo se resuelven si el icono 'celiaco' está activo (compatibilidad).
+ */
+const ALLERGEN_EN_ALIASES: Record<string, string> = {
+  spicy: 'picante',
+  vegan: 'vegano',
+  vegetarian: 'vegetariano',
+  'gluten-free': 'sin-gluten',
+  'lactose-free': 'sin-lactosa',
+  'dairy-free': 'sin-lactosa',
+  celiac: 'celiaco',
+  coeliac: 'celiaco',
+};
+
 function trimCell(v: unknown): string {
   return String(v ?? '').trim();
 }
@@ -52,6 +106,49 @@ const HEADER_SYNONYMS: Record<string, string> = {
   moneda_5: 'moneda_5',
   etiqueta_5: 'etiqueta_5',
   precio_5: 'precio_5',
+  // Encabezados en inglés (plantilla EN menu-import-sample.csv)
+  restaurant_name: 'nombre_restaurante',
+  restaurant: 'nombre_restaurante',
+  menu_name: 'nombre_menu',
+  menu_description: 'descripcion_menu',
+  section_name: 'nombre_seccion',
+  section: 'nombre_seccion',
+  category: 'nombre_seccion',
+  category_name: 'nombre_seccion',
+  section_order: 'orden_seccion',
+  product_name: 'nombre_producto',
+  product: 'nombre_producto',
+  item_name: 'nombre_producto',
+  item: 'nombre_producto',
+  product_description: 'descripcion_producto',
+  item_description: 'descripcion_producto',
+  description: 'descripcion_producto',
+  featured: 'destacado',
+  highlighted: 'destacado',
+  allergens: 'alergenos',
+  allergen: 'alergenos',
+  icons: 'alergenos',
+  tags: 'alergenos',
+  currency_1: 'moneda_1',
+  label_1: 'etiqueta_1',
+  price_label_1: 'etiqueta_1',
+  price_1: 'precio_1',
+  currency_2: 'moneda_2',
+  label_2: 'etiqueta_2',
+  price_label_2: 'etiqueta_2',
+  price_2: 'precio_2',
+  currency_3: 'moneda_3',
+  label_3: 'etiqueta_3',
+  price_label_3: 'etiqueta_3',
+  price_3: 'precio_3',
+  currency_4: 'moneda_4',
+  label_4: 'etiqueta_4',
+  price_label_4: 'etiqueta_4',
+  price_4: 'precio_4',
+  currency_5: 'moneda_5',
+  label_5: 'etiqueta_5',
+  price_label_5: 'etiqueta_5',
+  price_5: 'precio_5',
 };
 
 function canonRow(raw: Record<string, unknown>): Record<string, string> {
@@ -109,6 +206,25 @@ export type StructuredMenuImportResult = {
   warnings: string[];
 };
 
+export type PublicCsvParseResult = {
+  delimiter: CsvDelimiter;
+  menuName: string;
+  menuDescription: string;
+  sections: Array<{
+    name: string;
+    items: Array<{
+      name: string;
+      description?: string;
+      prices: Array<{ currency: string; label?: string; amount: number }>;
+      icons: string[];
+      highlighted: boolean;
+    }>;
+  }>;
+  sectionsCount: number;
+  productsCount: number;
+  warnings: string[];
+};
+
 @Injectable()
 export class MenusCsvImportService {
   private readonly logger = new Logger(MenusCsvImportService.name);
@@ -137,7 +253,14 @@ export class MenusCsvImportService {
     const parts = raw.split(/[,;|]/).map((p) => p.trim()).filter(Boolean);
     const codes: string[] = [];
     for (const p of parts) {
-      const canon = iconByLower.get(p.toLowerCase());
+      const lower = p.toLowerCase();
+      let canon = iconByLower.get(lower);
+      if (!canon) {
+        // Alias en inglés: espacios, guiones bajos y guiones se tratan igual ("gluten free" = "gluten-free").
+        const aliasKey = lower.replace(/[\s_-]+/g, '-');
+        const alias = ALLERGEN_EN_ALIASES[aliasKey];
+        if (alias) canon = iconByLower.get(alias);
+      }
       if (canon) {
         codes.push(canon);
       } else {
@@ -355,6 +478,7 @@ export class MenusCsvImportService {
     let records: Record<string, unknown>[];
     try {
       records = parse(buffer, {
+        delimiter: detectCsvDelimiter(buffer),
         columns: true,
         skip_empty_lines: true,
         trim: true,
@@ -438,5 +562,94 @@ export class MenusCsvImportService {
       { menuName, menuDescription },
       rows as StructuredMenuImportRow[],
     );
+  }
+  /**
+   * Parseo público de solo lectura (sin login y sin escribir en la base).
+   * Usa el mismo parser, la misma detección de separador (, o ;) y la misma
+   * resolución de alérgenos que la importación autenticada.
+   */
+  async parseCsvBufferPublic(
+    buffer: Buffer,
+    menuFromForm?: { menuName?: string; menuDescription?: string },
+  ): Promise<PublicCsvParseResult> {
+    let records: Record<string, unknown>[];
+    try {
+      records = parse(buffer, {
+        delimiter: detectCsvDelimiter(buffer),
+        columns: true,
+        skip_empty_lines: true,
+        trim: true,
+        bom: true,
+        relax_column_count: true,
+      }) as Record<string, unknown>[];
+    } catch (e: any) {
+      throw new BadRequestException(`CSV inválido: ${e?.message || e}`);
+    }
+    if (!records.length) {
+      throw new BadRequestException('El CSV no tiene filas de datos');
+    }
+
+    const rows = records.map((r) => canonRow(r));
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]!;
+      for (const k of ['nombre_seccion', 'nombre_producto'] as const) {
+        if (!row[k]) {
+          throw new BadRequestException(`Fila ${i + 2}: falta la columna "${k}"`);
+        }
+      }
+    }
+
+    const warnings: string[] = [];
+    const formName = (menuFromForm?.menuName || '').trim();
+    const csvNames = Array.from(new Set(rows.map((r) => (r.nombre_menu || '').trim()).filter(Boolean)));
+    const menuName = formName || csvNames[0] || '';
+    const menuDescription =
+      (menuFromForm?.menuDescription || '').trim() || (rows[0]!.descripcion_menu || '').trim();
+
+    const iconByLower = await this.loadIconCodesLowerMap();
+    const sections: PublicCsvParseResult['sections'] = [];
+    const sectionIndex = new Map<string, number>();
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]! as StructuredMenuImportRow;
+      let prices: Array<{ currency: string; label?: string; amount: number }>;
+      try {
+        prices = this.buildPrices(row);
+      } catch (e: any) {
+        throw new BadRequestException(`Fila ${i + 2}: ${e?.message || e}`);
+      }
+      if (prices.length === 0) {
+        throw new BadRequestException(
+          `Fila ${i + 2}: el producto "${row.nombre_producto}" necesita al menos moneda_1 y precio_1 (> 0).`,
+        );
+      }
+      const rowWarnings: string[] = [];
+      const icons = this.resolveAlergenos(row.alergenos || '', iconByLower, rowWarnings);
+      for (const w of rowWarnings) warnings.push(`Fila ${i + 2}: ${w}`);
+
+      const sectionName = String(row.nombre_seccion || '').trim();
+      if (!sectionIndex.has(sectionName)) {
+        sectionIndex.set(sectionName, sections.length);
+        sections.push({ name: sectionName, items: [] });
+      }
+      const description = (row.descripcion_producto || '').trim();
+      sections[sectionIndex.get(sectionName)!]!.items.push({
+        name: row.nombre_producto.trim(),
+        ...(description ? { description } : {}),
+        prices,
+        icons,
+        highlighted: parseDestacado(row.destacado || ''),
+      });
+    }
+
+    return {
+      delimiter: detectCsvDelimiter(buffer),
+      menuName,
+      menuDescription,
+      sections,
+      sectionsCount: sections.length,
+      productsCount: rows.length,
+      warnings,
+    };
   }
 }

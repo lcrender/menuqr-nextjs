@@ -7,10 +7,11 @@ import {
   fetchPublicPlanLimits,
 } from '../lib/public-plan-limits';
 import { appendPromoToCheckoutUrl } from '../lib/promo-query';
-import { resolveLandingHomeHref } from '../lib/landing-region';
+import { resolveLandingHomeHref, type LandingRegion } from '../lib/landing-region';
 import { buildSubscriptionCheckoutHref, normalizePricingCountryParam } from '../lib/subscription-checkout-url';
 import {
   getPricingPlansUiCopy,
+  getSetupBlockCopy,
   type PricingPlansUiCopy,
   type PricingUiLocale,
 } from '../lib/pricing-plans-copy';
@@ -238,6 +239,11 @@ interface PricingPlansGridProps {
   landingPlanTaglines?: boolean;
   /** Idioma de la UI de la grilla (precios USD/PayPal en `en`). */
   locale?: PricingUiLocale;
+  /**
+   * Región de la home para el bloque "Te la armamos nosotros" (AR en ARS/voseo, ES en USD/tuteo).
+   * Si falta, se usa AR cuando los precios están en ARS y, si no, ES o EN según locale.
+   */
+  setupRegion?: LandingRegion | undefined;
   /** Límites públicos cargados en SSR (Super Admin). Si faltan, se usan los valores por defecto y se refrescan en cliente. */
   initialPlanLimits?: typeof DEFAULT_PUBLIC_PLAN_LIMITS | null;
 }
@@ -250,6 +256,7 @@ export default function PricingPlansGrid({
   promoCode,
   landingPlanTaglines = false,
   locale = 'es',
+  setupRegion,
   initialPlanLimits = null,
 }: PricingPlansGridProps) {
   const router = useRouter();
@@ -264,6 +271,9 @@ export default function PricingPlansGrid({
   const planPro = pricingData?.plans?.find((p) => p.slug === 'pro');
   const paymentProvider = pricingData?.paymentProvider ?? 'paypal';
   const isMercadoPago = paymentProvider === 'mercadopago';
+  const setupCopy = getSetupBlockCopy(
+    setupRegion ?? (locale === 'en' ? 'EN' : isMercadoPago ? 'AR' : 'ES'),
+  );
 
   const [lim, setLim] = useState(initialPlanLimits ?? DEFAULT_PUBLIC_PLAN_LIMITS);
 
@@ -692,11 +702,12 @@ export default function PricingPlansGrid({
         <div className="landing-pricing-extras">
           <div id="te-la-armamos" className="landing-pricing-custom-card landing-pricing-setup-card">
             <div className="landing-pricing-custom-copy">
-              <h3 className="landing-pricing-custom-title">{ui.customTitle}</h3>
-              <p className="landing-pricing-custom-body">{ui.customBody}</p>
+              <h3 className="landing-pricing-custom-title">{setupCopy.customTitle}</h3>
+              <p className="landing-pricing-custom-body">{setupCopy.customBody}</p>
               <p className="landing-pricing-setup-price">
-                <strong>{ui.setupWhatsappPrice}</strong>
+                <strong>{setupCopy.setupPlanDetail}</strong>
               </p>
+              <p className="landing-pricing-setup-note">{setupCopy.setupNote}</p>
             </div>
             <a
               href="https://wa.me/5491135068709?text=Hola!%20Quiero%20que%20me%20armen%20la%20carta%20digital%20para%20mi%20local.%20Te%20paso%20mi%20men%C3%BA%20actual:"
@@ -704,7 +715,7 @@ export default function PricingPlansGrid({
               rel="noopener noreferrer"
               className="landing-btn-primary landing-pricing-custom-cta landing-pricing-whatsapp-cta"
             >
-              {ui.setupWhatsappCta}
+              {setupCopy.setupWhatsappCta}
             </a>
           </div>
         </div>

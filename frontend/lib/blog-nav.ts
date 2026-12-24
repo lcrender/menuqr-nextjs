@@ -93,6 +93,46 @@ export const BLOG_INDEX = {
 
 export const BLOG_ARTICLES: BlogArticleMeta[] = [
   {
+    slug: 'crear-menu-desde-foto-con-ia',
+    enSlug: 'create-menu-from-photo-with-ai',
+    publishedAt: '2026-12-21',
+    category: 'nuevas-funciones',
+    // Imagen provisoria (reutiliza una existente). Reemplazar por /blog/crear-menu-desde-foto-con-ia.jpg cuando esté el gráfico propio.
+    thumbnail: '/blog/menu-qr-vs-pdf-imprimir-carta.jpg',
+    thumbnailAlign: 'center',
+    ogImage: '/blog/menu-qr-vs-pdf-imprimir-carta.jpg',
+    ogImageAlt: {
+      es: 'Nueva función de AppMenuQR: crear menú desde foto con IA',
+      en: 'New AppMenuQR feature: create a menu from a photo with AI',
+    },
+    ogImageWidth: 1024,
+    ogImageHeight: 656,
+    thumbnailAlt: {
+      es: 'Foto de una carta impresa junto al borrador del menú digital creado con IA en AppMenuQR',
+      en: 'Photo of a printed menu next to the digital menu draft created with AI in AppMenuQR',
+    },
+    title: {
+      es: 'Nuevo: creá tu menú desde una foto con IA',
+      en: 'New: create your menu from a photo with AI',
+    },
+    excerpt: {
+      es: 'Subí fotos de tu carta impresa, pizarrón o menú actual y la IA arma categorías, platos, descripciones y precios. Revisás el borrador y, al importarlo, tu menú nuevo queda publicado.',
+      en: "Upload photos of your printed menu, chalkboard, or current menu and AI builds categories, dishes, descriptions, and prices. Review the draft and, when you import it, your new menu is published.",
+    },
+    metaTitle: {
+      es: 'Crear menú desde foto con IA: nueva función | App Menu QR',
+      en: 'Create a menu from a photo with AI: new feature | App Menu QR',
+    },
+    metaDescription: {
+      es: 'Conocé la nueva función de AppMenuQR: subí fotos de tu carta y la IA arma tu menú QR. 1 uso gratis en Free, 5 por mes en Starter y 15 en Pro.',
+      en: 'Meet the new AppMenuQR feature: upload photos of your menu and AI builds your QR menu. 1 free use on Free, 5 per month on Starter, and 15 on Pro.',
+    },
+    tags: {
+      es: ['Menú desde foto', 'Inteligencia artificial', 'Novedades'],
+      en: ['Menu from photo', 'Artificial intelligence', 'Product updates'],
+    },
+  },
+  {
     slug: 'constructor-visual-menu-digital',
     enSlug: 'visual-menu-builder',
     publishedAt: '2026-11-19',

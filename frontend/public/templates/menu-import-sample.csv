@@ -1,0 +1,13 @@
+section_name,product_name,product_description,featured,allergens,currency_1,label_1,price_1,currency_2,label_2,price_2,currency_3,label_3,price_3,currency_4,label_4,price_4,currency_5,label_5,price_5
+Starters,Mixed salad,Lettuce tomato and fresh vegetables,no,"vegan,gluten-free",USD,,8.5,,,,,,,,,,,,,,
+Starters,Homemade croquettes,Ham croquettes with aioli,yes,,USD,,7.2,,,,,,,,,,,,,,
+Starters,Beef empanadas,Hand-cut beef with a spicy touch,no,"spicy",USD,Single,1.8,USD,Half portion (6 pcs),9.5,,,,,,,,,,,,
+Pizzas,Mozzarella pizza,Tomato sauce mozzarella and olives,yes,"vegetarian",USD,Slice,2.5,USD,Small,9,USD,Large,14,USD,Family,18,USD,Gluten-free,16
+Pasta,Potato gnocchi,Homemade gnocchi with your choice of sauce,no,,USD,Bolognese,11,USD,Tomato,10.5,USD,Four cheese,12.5,,,,,,,,,
+Pasta,Ham & cheese sorrentinos,Fresh filled pasta,no,,USD,Bolognese,12,USD,Tomato,11.5,USD,Four cheese,13.5,,,,,,,,,
+Wines,Malbec reserve,Winery from Mendoza,yes,,USD,Glass,4.5,USD,Bottle,22,,,,,,,,,,,,
+Wines,Torrontes,Aromatic white wine,no,,USD,Glass,4,USD,Bottle,19,,,,,,,,,,,,
+Coffee & Bakery,Specialty coffee,Freshly brewed specialty coffee,no,,USD,Small,2.5,USD,Medium,3,USD,Large,3.5,,,,,,,,,,
+Coffee & Bakery,Croissants,Butter croissant each,no,,USD,,1.5,,,,,,,,,,,,,,
+Desserts,Homemade flan,With caramel sauce and cream,no,"gluten-free",USD,,5.5,,,,,,,,,,,,,,
+Desserts,Lemon sorbet,Artisan water-based ice cream,no,"vegan,lactose-free",USD,,4.8,,,,,,,,,,,,,,

@@ -1,7 +1,9 @@
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import ConstructorVisualLanding from '../../../components/funciones/ConstructorVisualLanding';
 import FuncionesFeaturePage from '../../../components/funciones/FuncionesFeaturePage';
+import MenuDesdeFotoLanding from '../../../components/funciones/MenuDesdeFotoLanding';
 import GestionarProductosLanding from '../../../components/funciones/GestionarProductosLanding';
+import ImportarMenuCsvLanding from '../../../components/funciones/ImportarMenuCsvLanding';
 import ImprimirMenuLanding from '../../../components/funciones/ImprimirMenuLanding';
 import MenuConAlergenosLanding from '../../../components/funciones/MenuConAlergenosLanding';
 import MenuMultidiomaLanding from '../../../components/funciones/MenuMultidiomaLanding';
@@ -39,6 +41,12 @@ export default function FeaturesSlugEnPage({ section }: Props) {
   }
   if (section.slug === 'constructor-visual') {
     return <ConstructorVisualLanding locale="en" />;
+  }
+  if (section.slug === 'crear-menu-desde-foto-ia') {
+    return <MenuDesdeFotoLanding locale="en" />;
+  }
+  if (section.slug === 'importar-menu-csv') {
+    return <ImportarMenuCsvLanding locale="en" />;
   }
   return <FuncionesFeaturePage section={section} locale="en" region="EN" />;
 }

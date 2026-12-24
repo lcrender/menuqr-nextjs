@@ -85,6 +85,16 @@
       "keywords": "csv import template sections products prices",
       "searchText": "section_name product_name currency price import edit later"
     },
+    "importar-menu-foto-ia": {
+      "title": "Create a menu from a photo with AI",
+      "shortTitle": "Photo with AI",
+      "group": "Menu",
+      "metaTitlePublic": "Create menu from photo with AI | AppMenuQR Documentation",
+      "metaTitleAdmin": "Create menu from photo with AI | AppMenuQR Help",
+      "metaDescription": "How to create a menu by uploading photos of your menu with AI in AppMenuQR: up to 8 photos of 3 MB, draft review, import, and usage limits by plan.",
+      "keywords": "create menu from photo, import menu from photo, AI, artificial intelligence, menu photo, chalkboard, draft, usage limit, Free, Starter, Pro",
+      "searchText": "create menu from photo with ai import menu photo image chalkboard scan analyze photos with ai import menu draft review usage limits free starter pro 8 photos 3 mb"
+    },
     "plantillas": {
       "title": "Design templates",
       "shortTitle": "Design",

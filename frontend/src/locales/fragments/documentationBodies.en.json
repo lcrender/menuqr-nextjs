@@ -39,7 +39,8 @@
     "admin4": "<link>Translations</link> — Steps and limits depending on your plan (only if your subscription allows it).",
     "admin5": "<link>Bulk product editing</link> — Delete or move products between menus or businesses; watch out for duplicates and plan limits.",
     "admin6": "<link>Edit a product</link> — Activate/deactivate, texts, prices and photo (depending on your plan).",
-    "admin7": "<link>Subscriptions and payments</link> — Payment methods, markets and cancellation whenever you want."
+    "admin7": "<link>Subscriptions and payments</link> — Payment methods, markets and cancellation whenever you want.",
+    "stepFotoIa": "<link>Create a menu from a photo with AI</link> → Upload photos of your menu, review the draft AI builds, and import it (an alternative to the step-by-step flow and CSV)"
   },
   "crearRestaurante": {
     "cardTitle": "1️⃣ Create a Business",
@@ -547,5 +548,117 @@
     "audienceP1": "A summary of the available <strong>digital menu templates</strong>. Each one has a page with its features; use the link to see details, examples and which type of business it fits best.",
     "cardTitle": "Available templates",
     "viewFeatures": "View features"
+  },
+  "importarMenuFotoIa": {
+    "audienceTitle": "What this guide covers",
+    "audienceP1": "How to create a new menu from <strong>photos of your menu</strong> with artificial intelligence: which images to upload, how to review the draft before importing it, and how many uses each plan includes.",
+    "cardTitle": "Create a menu from a photo with AI",
+    "p1": "With <strong>Create menu with photo (AI)</strong> you can build a complete menu by uploading photos of your printed menu, a chalkboard, or your current menu. AI detects <strong>sections, products, descriptions, and prices</strong> (including several prices per product with their label) and shows you a <strong>draft</strong> in a preview so you can review it. When you click <strong>Import menu</strong>, a <strong>new menu</strong> is created and <strong>published automatically</strong>. It is an alternative to adding everything by hand or to <link>importing the menu with CSV</link>.",
+    "requirementsHeading": "Photo requirements and limits",
+    "reqLi1": "<strong>Up to 8 photos per upload.</strong>",
+    "reqLi2": "<strong>3 MB max per photo.</strong>",
+    "reqLi3": "<strong>Formats:</strong> standard images (JPG, PNG, WebP, and other image formats).",
+    "reqLi4": "<strong>PDF files are not accepted.</strong> If your menu is a PDF, take a screenshot or export each page as an image before uploading.",
+    "reqLi5": "Photos must be <strong>readable</strong>: AI can only extract what can be read clearly.",
+    "reqLi6": "You can choose an <strong>existing venue</strong> or <strong>create a new one</strong> on the same screen.",
+    "plansHeading": "Usage limits by plan",
+    "plansTh1": "Plan",
+    "plansTh2": "\"Create a menu from a photo with AI\" uses",
+    "plansTh3": "Renewal",
+    "plans": [
+      {
+        "plan": "Free",
+        "uses": "<strong>1 free use</strong> (total)",
+        "renewal": "Does not renew"
+      },
+      {
+        "plan": "Starter",
+        "uses": "<strong>5 uses per month</strong>",
+        "renewal": "1st of each month (UTC calendar month)"
+      },
+      {
+        "plan": "Pro",
+        "uses": "<strong>15 uses per month</strong>",
+        "renewal": "1st of each month (UTC calendar month)"
+      }
+    ],
+    "plansNote": "A use is deducted only when the preview is generated <strong>without errors</strong>. If the analysis fails, <strong>no</strong> use is consumed.",
+    "stepsHeading": "Step by step",
+    "step1Title": "1. Open the option in the panel",
+    "step1Li1": "In the panel sidebar, open <strong>Create menu with photo (AI)</strong> (<code>/admin/herramientas/importar-menu-foto</code>). You can also get there from the <strong>menu creation wizard</strong>.",
+    "step1Li2": "Choose the <strong>venue</strong> the menu will belong to or <strong>create a new one</strong> right there, and fill in the <strong>menu name</strong>.",
+    "step2Title": "2. Upload the photos",
+    "step2Li1": "Upload up to <strong>8 photos</strong>, <strong>3 MB max</strong> each.",
+    "step2Li2": "If your menu has several pages, upload them <strong>in order</strong> so the sections keep the same order.",
+    "step2Li3": "Remove duplicate or blurry photos before continuing.",
+    "step3Title": "3. Analyze with AI",
+    "step3Li1": "Click <strong>Analyze photos with AI</strong>. AI processes the photos and builds a proposal with sections, products, descriptions, and prices.",
+    "step3Li2": "Wait until it finishes: don't close the screen while the images are being processed.",
+    "step3Li3": "If the analysis fails, no use is deducted: try again with more readable photos.",
+    "step4Title": "4. Review and edit the draft",
+    "step4Intro": "In the <strong>draft preview</strong> you can:",
+    "step4Li1": "Fix <strong>section</strong> and <strong>product</strong> names.",
+    "step4Li2": "Complete or adjust <strong>descriptions</strong>.",
+    "step4Li3": "Check <strong>prices</strong>, including products with several prices and labels (for example \"Small\" / \"Large\" or \"Glass\" / \"Bottle\"). Compare them with your original menu.",
+    "step4Li4": "Move products to another section or change the order.",
+    "step4Li5": "Delete anything AI misread or duplicated.",
+    "step4Warning": "<strong>Important:</strong> AI can misread prices, accents, or small text. Review <strong>the whole draft</strong> before importing, especially prices, because the menu is published automatically when you import it.",
+    "step5Title": "5. Import the menu",
+    "step5Li1": "When the draft looks right, click <strong>Import menu</strong>.",
+    "step5Li2": "A <strong>new menu</strong> is created in the chosen venue, with its <strong>sections</strong> and <strong>products</strong> (descriptions and prices), and it is <strong>published automatically</strong>: your guests can already see it on the menu.",
+    "step5Li3": "If you don't want to show it yet, unpublish it from <strong>Menus</strong> (see <link>Publish the menu</link>) and publish it again when it's ready.",
+    "step5Li4": "<strong>Allergens</strong> are not detected automatically: add them later by editing each product (see <link>Edit a product</link>).",
+    "step5Li5": "Product photos are not loaded from the menu photos either: if your plan includes photos, add them later from the product editor.",
+    "step6Title": "6. Keep track of your uses",
+    "step6Li1": "<strong>Free:</strong> 1 free use in total, which doesn't renew.",
+    "step6Li2": "<strong>Starter:</strong> 5 uses per month.",
+    "step6Li3": "<strong>Pro:</strong> 15 uses per month.",
+    "step6Li4": "On Starter and Pro, the allowance renews on the <strong>1st of each month</strong> (UTC calendar month).",
+    "step6Li5": "<strong>If you run out of uses:</strong> you can keep adding products by hand or with <link1>CSV</link1>. If you are on Free, you can upgrade to Starter or Pro; if you are on Starter, to Pro, from <link2>Subscriptions and payments</link2>.",
+    "tipsHeading": "Best practices for readable photos",
+    "tipLi1": "Take the photo <strong>straight on</strong>, without tilting the phone.",
+    "tipLi2": "Use <strong>good light</strong> and avoid shadows, glare, and flash on glossy or laminated surfaces.",
+    "tipLi3": "Make sure the text is <strong>sharp</strong>: get close enough and wait for it to focus.",
+    "tipLi4": "If the print is small, take <strong>one photo per page</strong> or per section instead of the whole menu at once.",
+    "tipLi5": "Crop out the table or other menus so only the menu is visible.",
+    "tipLi6": "On chalkboards, erase anything no longer available before taking the photo.",
+    "tipLi7": "If your menu is a PDF, use good-quality screenshots or exported images, not photos of the screen.",
+    "tipLi8": "Check that <strong>prices</strong> are readable before uploading.",
+    "afterHeading": "After importing",
+    "afterP": "Once imported, the menu is edited like any other: you can change sections, products, prices, allergens, and order from the panel or the <link>visual editor</link>. You don't need to use AI again for small day-to-day changes.",
+    "faq": [
+      {
+        "q": "I want to upload a PDF of my menu.",
+        "a": "The feature only accepts images. Take a screenshot of each PDF page or export them as images (JPG or PNG) and upload them."
+      },
+      {
+        "q": "I upload a photo and it says it exceeds the allowed size.",
+        "a": "Each photo can be up to <strong>3 MB</strong>. Compress it or take it at a lower resolution and upload it again."
+      },
+      {
+        "q": "It won't let me upload more photos.",
+        "a": "You can upload <strong>up to 8 photos per upload</strong>. If your menu has more pages, do another upload to create another menu (each preview without errors uses one credit) or complete the rest by hand or with CSV."
+      },
+      {
+        "q": "The analysis failed. Did I lose a use?",
+        "a": "No. A use is deducted only when the preview is generated without errors."
+      },
+      {
+        "q": "AI misread some products or prices.",
+        "a": "Fix them in the <strong>draft preview</strong> before clicking <strong>Import menu</strong>. If it happens often, take sharper photos, straight on and with better light."
+      },
+      {
+        "q": "I imported the menu and it already appears on the menu. Can I hide it?",
+        "a": "Yes. When you import, the new menu is published automatically. If you want to review it more calmly, unpublish it from <strong>Menus</strong> and publish it when it's ready (see <link>Publish the menu</link>)."
+      },
+      {
+        "q": "My products' allergens don't appear.",
+        "a": "AI doesn't detect allergens. Add them by editing each product (see <link>Edit a product</link>)."
+      },
+      {
+        "q": "I have no uses left.",
+        "a": "Check your plan's limit: 1 free use in total on Free (doesn't renew), 5 per month on Starter, and 15 per month on Pro (renew on the 1st of each month, UTC). Meanwhile you can add products by hand or with CSV, or change plans in <link>Subscriptions and payments</link>."
+      }
+    ]
   }
 }

@@ -20,6 +20,8 @@ import { loadLandingSsrData, type LandingSsrData } from '../lib/landing-ssr-data
 
 type PreciosPageProps = {
   stayOnPage: boolean;
+  /** Región de la cookie de landing (para el bloque "Te la armamos nosotros"). */
+  initialRegion?: LandingRegion;
 } & Partial<LandingSsrData>;
 
 /**
@@ -45,11 +47,12 @@ export const getServerSideProps: GetServerSideProps<PreciosPageProps> = async ({
     };
   }
   const data = await loadLandingSsrData(pricingCountryForRegion(region) === 'AR' ? 'AR' : 'GLOBAL');
-  return { props: { stayOnPage: true, ...data } };
+  return { props: { stayOnPage: true, initialRegion: region, ...data } };
 };
 
 export default function PreciosPage({
   stayOnPage = true,
+  initialRegion,
   initialPricingData = null,
   initialPlanLimits = null,
 }: PreciosPageProps) {
@@ -132,6 +135,8 @@ export default function PreciosPage({
                 variant="landing"
                 pricingData={pricingData}
                 landingPlanTaglines
+                locale={initialRegion === 'EN' ? 'en' : 'es'}
+                setupRegion={initialRegion}
                 initialPlanLimits={initialPlanLimits}
               />
             </div>

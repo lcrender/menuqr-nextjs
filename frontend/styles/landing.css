@@ -730,7 +730,7 @@
 .landing-hero-split-bg {
   position: absolute;
   right: 4%;
-  bottom: -6%;
+  bottom: 0;
   width: min(48%, 360px);
   height: 96%;
   pointer-events: none;
@@ -789,7 +789,7 @@
 }
 
 .landing-hero-title--split {
-  font-size: clamp(2rem, 3.8vw, 2.85rem);
+  font-size: clamp(2rem, 3.8vw, 2.4rem);
   margin-bottom: 1rem;
   text-align: left;
 }
@@ -3371,6 +3371,12 @@
 .landing-pricing-setup-price {
   margin: 10px 0 0;
   font-size: 1.05rem;
+}
+.landing-pricing-setup-note {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--landing-text-secondary);
 }
 .landing-pricing-whatsapp-cta {
   text-decoration: none;

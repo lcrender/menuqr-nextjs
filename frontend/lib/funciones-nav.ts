@@ -11,7 +11,9 @@ export type FuncionesSlug =
   | 'programar-menus'
   | 'imprimir-menu'
   | 'gestionar-productos-menu'
-  | 'constructor-visual';
+  | 'constructor-visual'
+  | 'crear-menu-desde-foto-ia'
+  | 'importar-menu-csv';
 
 export type FuncionesUiLocale = 'es' | 'en';
 
@@ -69,6 +71,65 @@ export const FUNCIONES_LEGACY_REDIRECTS: Record<string, FuncionesSlug> = {
 
 export const FUNCIONES_SECTIONS: FuncionesSection[] = [
   {
+    slug: 'crear-menu-desde-foto-ia',
+    enSlug: 'create-menu-from-photo-ai',
+    navLabel: {
+      AR: 'Menú desde foto con IA',
+      ES: 'Carta desde foto con IA',
+      EN: 'Menu from photo with AI',
+    },
+    navBadge: {
+      AR: 'Novedad',
+      ES: 'Novedad',
+      EN: 'New',
+    },
+    title: {
+      AR: 'Creá tu menú desde una foto con IA',
+      ES: 'Crea tu carta desde una foto con IA',
+      EN: 'Create your menu from a photo with AI',
+    },
+    ctaLabel: {
+      AR: 'Crear menú desde una foto',
+      ES: 'Crear carta desde una foto',
+      EN: 'Create a menu from a photo',
+    },
+    metaTitle: {
+      AR: 'Crear menú desde foto con IA | Cargá tu carta en minutos',
+      ES: 'Crear carta desde foto con IA | Monta tu menú en minutos',
+      EN: 'Create a Menu from a Photo with AI | Digital QR Menu',
+    },
+    metaDescription: {
+      AR: 'Subí fotos de tu carta y la IA arma categorías, platos y precios. 1 uso gratis en Free, 5 por mes en Starter y 15 en Pro. Revisás el borrador antes de importar.',
+      ES: 'Sube fotos de tu carta y la IA crea categorías, platos y precios. 1 uso gratis en Free, 5 al mes en Starter y 15 en Pro. Revisa el borrador antes de importar.',
+      EN: 'Upload photos of your menu and AI builds categories, dishes, and prices. 1 free use on Free, 5/month on Starter, 15/month on Pro. Review the draft before importing.',
+    },
+    lead: {
+      AR: 'Sacale una foto a tu carta impresa, al pizarrón o a tu menú actual y dejá que la IA arme las categorías, los platos, las descripciones y los precios por vos.',
+      ES: 'Haz una foto de tu carta impresa, de la pizarra o de tu menú actual y deja que la IA prepare las categorías, los platos, las descripciones y los precios por ti.',
+      EN: 'Take a photo of your printed menu, chalkboard, or current menu and let AI prepare the categories, dishes, descriptions, and prices for you.',
+    },
+    bullets: {
+      AR: [
+        'Hasta 8 fotos por carga',
+        'La IA detecta categorías, platos y precios',
+        'Revisás y editás el borrador antes de importar',
+        '1 uso gratis en Free, 5/mes en Starter, 15/mes en Pro',
+      ],
+      ES: [
+        'Hasta 8 fotos por carga',
+        'La IA detecta categorías, platos y precios',
+        'Revisas y editas el borrador antes de importar',
+        '1 uso gratis en Free, 5/mes en Starter, 15/mes en Pro',
+      ],
+      EN: [
+        'Up to 8 photos per upload',
+        'AI detects categories, dishes, and prices',
+        'You review and edit the draft before importing',
+        '1 free use on Free, 5/month on Starter, 15/month on Pro',
+      ],
+    },
+  },
+  {
     slug: 'constructor-visual',
     enSlug: 'visual-builder',
     navLabel: {
@@ -124,6 +185,60 @@ export const FUNCIONES_SECTIONS: FuncionesSection[] = [
         'Content mode: prices, photos, allergens, and dish order.',
         'The preview updates with each change.',
         'The public menu waits for Save and publish.',
+      ],
+    },
+  },
+  {
+    slug: 'importar-menu-csv',
+    enSlug: 'import-menu-csv',
+    navLabel: {
+      AR: 'Importar menú con CSV',
+      ES: 'Importar carta con CSV',
+      EN: 'Import menu with CSV',
+    },
+    title: {
+      AR: 'Importá tu menú desde Excel, Google Sheets o CSV',
+      ES: 'Importa tu carta desde Excel, Google Sheets o CSV',
+      EN: 'Import your menu from Excel, Google Sheets, or CSV',
+    },
+    ctaLabel: {
+      AR: 'Importar mi menú',
+      ES: 'Importar mi carta',
+      EN: 'Import my menu',
+    },
+    metaTitle: {
+      AR: 'Importar menú con CSV desde Excel o Google Sheets | App Menu QR',
+      ES: 'Importar carta con CSV desde Excel o Google Sheets | App Menu QR',
+      EN: 'Import a Menu with CSV from Excel or Google Sheets | App Menu QR',
+    },
+    metaDescription: {
+      AR: 'Importá tu carta desde Excel, Google Sheets o CSV y creá tu menú QR en minutos. Cargá secciones, platos, descripciones y precios de una vez. Incluido desde el plan Free.',
+      ES: 'Importa tu carta desde Excel, Google Sheets o CSV y crea tu menú QR en minutos. Carga secciones, platos, descripciones y precios de una vez. Incluido desde el plan Free.',
+      EN: 'Import your menu from Excel, Google Sheets, or CSV and create your QR menu in minutes. Load sections, dishes, descriptions, and prices at once. Included from the Free plan.',
+    },
+    lead: {
+      AR: '¿Ya tenés tu carta en una planilla? Subila como archivo CSV y armá tu menú digital completo, con secciones, platos, descripciones y precios, sin cargar producto por producto.',
+      ES: '¿Ya tienes tu carta en una hoja de cálculo? Súbela como archivo CSV y monta tu menú digital completo, con secciones, platos, descripciones y precios, sin cargar producto por producto.',
+      EN: 'Already have your menu in a spreadsheet? Upload it as a CSV file and build your complete digital menu, with sections, dishes, descriptions, and prices, without adding products one by one.',
+    },
+    bullets: {
+      AR: [
+        'Descargás la plantilla de ejemplo y completás tus filas',
+        'Hasta 5 precios por producto, con etiqueta',
+        'El menú queda en borrador para que lo revises antes de publicar',
+        'Incluido en Free, Starter y Pro',
+      ],
+      ES: [
+        'Descargas la plantilla de ejemplo y rellenas tus filas',
+        'Hasta 5 precios por producto, con etiqueta',
+        'El menú queda en borrador para que lo revises antes de publicar',
+        'Incluido en Free, Starter y Pro',
+      ],
+      EN: [
+        'Download the sample template and fill in your rows',
+        'Up to 5 prices per product, with labels',
+        'The menu stays as a draft so you can review it before publishing',
+        'Included on Free, Starter, and Pro',
       ],
     },
   },

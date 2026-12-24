@@ -1,4 +1,13 @@
-nombre_seccion,nombre_producto,descripcion_producto,destacado,alergenos,moneda_1,etiqueta_1,precio_1,moneda_2,etiqueta_2,precio_2,moneda_3,etiqueta_3,precio_3
-Entradas,Ensalada mixta,Lechuga y vegetales frescos,no,vegetariano,USD,Normal,8.50,EUR,Menu del día,8.00,,
-Entradas,Croquetas,Croquetas caseras,si,,ARS,,1200,,,
-Principales,Pasta del día,Pasta con salsa de la casa,no,,ARS,Chica,4500,ARS,Grande,5500,,
+nombre_seccion,nombre_producto,descripcion_producto,destacado,alergenos,moneda_1,etiqueta_1,precio_1,moneda_2,etiqueta_2,precio_2,moneda_3,etiqueta_3,precio_3,moneda_4,etiqueta_4,precio_4,moneda_5,etiqueta_5,precio_5
+Entradas,Ensalada mixta,Lechuga tomate y vegetales frescos,no,"vegano,sin-gluten",ARS,,8500,,,,,,,,,,,,,,
+Entradas,Croquetas caseras,Croquetas de jamón con alioli,si,,ARS,,7200,,,,,,,,,,,,,,
+Entradas,Empanadas de carne,Carne cortada a cuchillo con toque picante,no,"picante",ARS,Unidad,1800,ARS,Media porción (6 u.),9500,,,,,,,,,,,,
+Pizzas,Pizza muzzarella,Salsa de tomate muzzarella y aceitunas,si,"vegetariano",ARS,Porción,2500,ARS,Chica,9000,ARS,Grande,14000,ARS,Familiar,18000,ARS,Sin tacc,16000
+Pastas,Ñoquis de papa,Ñoquis caseros con la salsa a elección,no,,ARS,Boloñesa,11000,ARS,Fileto,10500,ARS,Cuatro quesos,12500,,,,,,,,,
+Pastas,Sorrentinos de jamón y queso,Masa fresca rellena,no,,ARS,Boloñesa,12000,ARS,Fileto,11500,ARS,Cuatro quesos,13500,,,,,,,,,
+Vinos,Malbec reserva,Bodega de Mendoza,si,,ARS,Copa,4500,ARS,Botella,22000,,,,,,,,,,,,
+Vinos,Torrontés,Blanco aromático,no,,ARS,Copa,4000,ARS,Botella,19000,,,,,,,,,,,,
+Cafetería,Café,Café de especialidad,no,,ARS,Chico,2500,ARS,Mediano,3000,ARS,Grande,3500,,,,,,,,,,
+Cafetería,Medialunas,Manteca o grasa x unidad,no,,ARS,,1500,,,,,,,,,,,,,,
+Postres,Flan casero,Con dulce de leche y crema,no,"sin-gluten",ARS,,5500,,,,,,,,,,,,,,
+Postres,Sorbete de limón,Helado artesanal al agua,no,"vegano,sin-lactosa",ARS,,4800,,,,,,,,,,,,,,

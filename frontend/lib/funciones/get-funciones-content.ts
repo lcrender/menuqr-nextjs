@@ -12,6 +12,10 @@ import * as gestionarProductosEs from './gestionar-productos-content';
 import * as gestionarProductosEn from './gestionar-productos-content.en';
 import * as constructorVisualEs from './constructor-visual-content';
 import * as constructorVisualEn from './constructor-visual-content.en';
+import * as menuDesdeFotoEs from './menu-desde-foto-content';
+import * as menuDesdeFotoEn from './menu-desde-foto-content.en';
+import * as importarMenuCsvEs from './importar-menu-csv-content';
+import * as importarMenuCsvEn from './importar-menu-csv-content.en';
 
 export type FuncionesUiLocale = 'es' | 'en';
 
@@ -41,4 +45,12 @@ export function getGestionarProductosContent(locale: FuncionesUiLocale) {
 
 export function getConstructorVisualContent(locale: FuncionesUiLocale) {
   return locale === 'en' ? constructorVisualEn : constructorVisualEs;
+}
+
+export function getMenuDesdeFotoContent(locale: FuncionesUiLocale) {
+  return locale === 'en' ? menuDesdeFotoEn : menuDesdeFotoEs;
+}
+
+export function getImportarMenuCsvContent(locale: FuncionesUiLocale) {
+  return locale === 'en' ? importarMenuCsvEn : importarMenuCsvEs;
 }

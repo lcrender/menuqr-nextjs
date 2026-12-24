@@ -240,6 +240,7 @@ export default function HomeLanding({
               pricingData={pricingData}
               landingPlanTaglines
               locale={region === 'EN' ? 'en' : 'es'}
+              setupRegion={region}
               initialPlanLimits={initialPlanLimits}
             />
           </div>

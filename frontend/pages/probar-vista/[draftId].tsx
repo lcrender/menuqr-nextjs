@@ -2,6 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import MenuTemplatePreview from '../../components/visual-editor/MenuTemplatePreview';
 import { getApiErrorMessage } from '../../lib/api-error-message';
 import { fetchGuestDraft, type GuestDraftPayload } from '../../lib/guest-draft';
@@ -56,6 +57,8 @@ function asMenus(payload: GuestDraftPayload) {
 
 export default function GuestDraftPreviewPage() {
   const router = useRouter();
+  const { i18n } = useTranslation();
+  const previewLocale = i18n.language || 'es-ES';
   const draftId = typeof router.query.draftId === 'string' ? router.query.draftId : '';
   const token = typeof router.query.t === 'string' ? router.query.t : '';
   const [boot, setBoot] = useState<BootState>({ status: 'loading' });
@@ -181,7 +184,7 @@ export default function GuestDraftPreviewPage() {
               ...(description ? { description } : {}),
             }))}
             selectedMenu={selectedMenu}
-            locale="es-ES"
+            locale={previewLocale}
             onMenuSelect={(slug) => {
               const found = menus.find((menu) => menu.slug === slug);
               if (found) setSelectedMenuId(found.id);

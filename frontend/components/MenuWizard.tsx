@@ -749,7 +749,9 @@ export default function MenuWizard({
   }
 
   if (useEntryPickFlow && entryPhase === 'importCsv') {
-    const templateHref = '/templates/menu-import-ejemplo.csv';
+    const templateHref = i18n.language?.toLowerCase().startsWith('en')
+      ? '/templates/menu-import-sample.csv'
+      : '/templates/menu-import-ejemplo.csv';
     return (
       <div className="restaurant-wizard">
         <div className="wizard-header">

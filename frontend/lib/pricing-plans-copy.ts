@@ -76,6 +76,8 @@ export type PricingPlansUiCopy = {
   restaurants: (n: number) => string;
   menus: (n: number) => string;
   setupWhatsappPrice: string;
+  /** Nota / condiciones del bloque "Te la armamos nosotros" (texto chico). */
+  setupNote: string;
   setupWhatsappCta: string;
   products: (n: number) => string;
 };
@@ -148,11 +150,14 @@ const ES: PricingPlansUiCopy = {
   consultPlan: 'Consultar plan',
   securePaymentsMp: 'Pagos seguros con',
   securePaymentsPaypal: 'Pagos seguros con',
-  customTitle: '¿No tenés tiempo para cargar tu carta? Lo hacemos por vos.',
+  customTitle: '¿No tienes tiempo para cargar tu carta? Te la armamos nosotros.',
   customBody:
-    'Nos mandás tu menú actual (PDF, foto o Word) y en 48 hs te lo devolvemos cargado, diseñado con la estética de tu local y con el QR listo para imprimir.',
+    'Nos envías tu menú actual (PDF, foto, Word o hoja de cálculo) y en 48 h te lo devolvemos cargado, diseñado con la estética de tu local y con el QR listo para imprimir.',
   customCta: 'Pedir mi carta por WhatsApp',
-  setupWhatsappPrice: 'Consultar por WhatsApp',
+  setupWhatsappPrice:
+    'Gratis en Starter (hasta 160 productos) y Pro (hasta 460) · USD 15 pago único en Free (hasta 60 productos, sin fotos).',
+  setupNote:
+    'Incluye únicamente la carga inicial (no incluye actualizaciones posteriores). Tú nos envías todo el material y las fotos si tu plan incluye fotos.',
   setupWhatsappCta: 'Pedir mi carta por WhatsApp',
   affiliateTitle: 'Afiliados',
   affiliateLead:
@@ -252,9 +257,12 @@ const EN: PricingPlansUiCopy = {
   securePaymentsPaypal: 'Secure payments with',
   customTitle: "Don't have time to upload your menu? We do it for you.",
   customBody:
-    'Send us your current menu (PDF, photo or Word) and within 48 hours we send it back loaded, designed to match your venue, with the QR ready to print.',
+    "Send us your current menu (PDF, photo, Word, or spreadsheet) and within 48 hours we'll send it back loaded, styled to match your venue, with your QR code ready to print.",
   customCta: 'Get my menu via WhatsApp',
-  setupWhatsappPrice: 'Ask via WhatsApp',
+  setupWhatsappPrice:
+    'Free on Starter (up to 160 products) & Pro (up to 460) · USD 15 one-time on Free (up to 60 products, no photos).',
+  setupNote:
+    'Covers initial menu setup only (future updates not included). You provide all menu content, plus product photos on plans that include photos.',
   setupWhatsappCta: 'Get my menu via WhatsApp',
   affiliateTitle: 'Affiliates',
   affiliateLead:
@@ -286,4 +294,45 @@ const EN: PricingPlansUiCopy = {
 
 export function getPricingPlansUiCopy(locale: PricingUiLocale = 'es'): PricingPlansUiCopy {
   return locale === 'en' ? EN : ES;
+}
+
+/**
+ * Copy del bloque "Te la armamos nosotros" por región de la home.
+ * /ar: voseo y precios en ARS · /es: tuteo y precios en USD · /en: inglés y precios en USD.
+ */
+export type SetupBlockRegion = 'AR' | 'ES' | 'EN';
+
+export type SetupBlockCopy = {
+  customTitle: string;
+  customBody: string;
+  setupPlanDetail: string;
+  setupNote: string;
+  setupWhatsappCta: string;
+};
+
+const SETUP_BLOCK_AR: SetupBlockCopy = {
+  customTitle: '¿No tenés tiempo para cargar tu carta? Te la armamos nosotros.',
+  customBody:
+    'Nos mandás tu menú actual (PDF, foto, Word o planilla) y en 48 hs te lo devolvemos cargado, diseñado con la estética de tu local y con el QR listo para imprimir.',
+  setupPlanDetail:
+    'Gratis en Starter (hasta 160 productos) y Pro (hasta 460) · $20.000 ARS pago único en Free (hasta 60 productos, sin fotos).',
+  setupNote:
+    'Incluye únicamente la carga inicial (no incluye actualizaciones posteriores). Vos nos enviás todo el material y las fotos si tu plan incluye fotos.',
+  setupWhatsappCta: ES.setupWhatsappCta,
+};
+
+function setupBlockFromUi(ui: PricingPlansUiCopy): SetupBlockCopy {
+  return {
+    customTitle: ui.customTitle,
+    customBody: ui.customBody,
+    setupPlanDetail: ui.setupWhatsappPrice,
+    setupNote: ui.setupNote,
+    setupWhatsappCta: ui.setupWhatsappCta,
+  };
+}
+
+export function getSetupBlockCopy(region: SetupBlockRegion): SetupBlockCopy {
+  if (region === 'AR') return SETUP_BLOCK_AR;
+  if (region === 'EN') return setupBlockFromUi(EN);
+  return setupBlockFromUi(ES);
 }

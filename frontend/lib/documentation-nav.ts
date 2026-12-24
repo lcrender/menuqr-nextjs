@@ -128,6 +128,20 @@ export const DOCUMENTATION_SECTIONS: DocSection[] = [
     searchText: 'nombre_seccion nombre_producto moneda precio importación editar después',
   },
   {
+    slug: 'importar-menu-foto-ia',
+    title: 'Crear menú desde foto con IA',
+    shortTitle: 'Foto con IA',
+    metaTitlePublic: 'Crear menú desde foto con IA | Documentación AppMenuQR',
+    metaTitleAdmin: 'Crear menú desde foto con IA | Ayuda AppMenuQR',
+    metaDescription:
+      'Cómo crear un menú subiendo fotos de tu carta con IA en AppMenuQR: hasta 8 fotos de 3 MB, revisión del borrador, importación y cupos por plan.',
+    group: 'Menú',
+    keywords:
+      'crear menú desde foto, crear menú con foto IA, importar menú con foto, IA, inteligencia artificial, foto de la carta, pizarrón, borrador, cupo, Free, Starter, Pro',
+    searchText:
+      'crear menú desde foto con ia crear menú con foto ia importar carta foto imagen pizarrón escanear analizar fotos con ia importar menú borrador revisar cupos límite usos free starter pro 8 fotos 3 mb',
+  },
+  {
     slug: 'plantillas',
     title: 'Plantillas de diseño',
     shortTitle: 'Diseño',
