@@ -62,6 +62,8 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
   const canonicalBase = (process.env.NEXT_PUBLIC_APP_URL || '').trim().replace(/\/$/, '');
   const hasBase = Boolean(canonicalBase && /^https?:\/\//i.test(canonicalBase));
   const canonicalUrl = hasBase ? `${canonicalBase}${MENU_FOTO_IA_PATH}` : null;
+  const ogImagePath = '/blog/crear-menu-desde-foto-con-ia.jpg';
+  const ogImageUrl = hasBase ? `${canonicalBase}${ogImagePath}` : ogImagePath;
   const hreflangLinks = hasBase
     ? buildFuncionesHreflangLinks(canonicalBase, 'crear-menu-desde-foto-ia')
     : [];
@@ -118,9 +120,15 @@ export default function MenuDesdeFotoLanding({ locale = 'es' }: Props) {
         {canonicalUrl ? <meta property="og:url" content={canonicalUrl} /> : null}
         <meta property="og:title" content={MENU_FOTO_IA_SEO.title} />
         <meta property="og:description" content={MENU_FOTO_IA_SEO.description} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={MENU_FOTO_IA_SEO.title} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={MENU_FOTO_IA_SEO.title} />
         <meta name="twitter:description" content={MENU_FOTO_IA_SEO.description} />
+        <meta name="twitter:image" content={ogImageUrl} />
+        <meta name="twitter:image:alt" content={MENU_FOTO_IA_SEO.title} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {jsonLd ? (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
